@@ -7216,6 +7216,7 @@ function speakSchoolQuantity(school, opts = {}) {
     var syncSnap = null, syncHasSnap = false, syncTimer = null, syncPushing = false, syncAgain = false;
     var syncLastAt = null, syncPullTimer = null, syncRenderTimer = null, syncPulling = null, syncConflictResolve = null;
     var syncRemoteQueue = [], syncWatchTimer = null, syncLastSubscribeAt = 0;
+    var syncDeltaTimer = null, syncDeltaPulling = false, syncMaxUpdatedAt = '';
     var SYNC_CLIENT_ID = (function () {
       try {
         let v = localStorage.getItem('entercoding_client_id');
@@ -7357,10 +7358,16 @@ function speakSchoolQuantity(school, opts = {}) {
         try {
           renderList();
           if (typeof renderPickups === 'function') { if (currentView === 'pickup') renderPickups(); else renderPickupFilters(); }
-          if (!document.getElementById('itemsModal').classList.contains('hidden')) renderItemsModal();
-          if (activeModalSchoolId && !document.getElementById('arrivalModal').classList.contains('hidden')) {
+          if (typeof window.nkUpdateDoneCleanupBar === 'function') { try { window.nkUpdateDoneCleanupBar(); } catch (e) {} }
+          const itemsEl = document.getElementById('itemsModal');
+          if (itemsEl && !itemsEl.classList.contains('hidden')) renderItemsModal();
+          const editEl = document.getElementById('editModal');
+          if (editEl && !editEl.classList.contains('hidden') && typeof renderEditModalList === 'function') renderEditModalList();
+          const arrEl = document.getElementById('arrivalModal');
+          if (activeModalSchoolId && arrEl && !arrEl.classList.contains('hidden')) {
             const s = SCHOOLS.find(x => x.id === activeModalSchoolId);
             if (s) renderModalItems(s);
+            else if (typeof closeArrivalModal === 'function') closeArrivalModal();
           }
           if (typeof window.nkOnProDataUpdated === 'function') window.nkOnProDataUpdated();
         } catch (e) { console.warn('sync render', e); }
@@ -7387,32 +7394,63 @@ function speakSchoolQuantity(school, opts = {}) {
       renderSyncModal();
     }
 
+    function syncBumpMaxUpdatedAt(rows) {
+      if (!Array.isArray(rows)) return;
+      rows.forEach(r => {
+        if (!r || !r.updated_at) return;
+        const ts = String(r.updated_at);
+        if (!syncMaxUpdatedAt || ts > syncMaxUpdatedAt) syncMaxUpdatedAt = ts;
+      });
+    }
+
     function scheduleSync(delay) {
       if (!sb || !syncUser) return;
       clearTimeout(syncTimer);
-      syncTimer = setTimeout(syncPush, delay == null ? 400 : delay);
+      syncTimer = setTimeout(syncPush, delay == null ? 250 : delay);
     }
 
     async function syncPush() {
       if (!sb || !syncUser) return;
-      if (syncPulling) { scheduleSync(500); return; }
+      if (syncPulling) { scheduleSync(400); return; }
       if (syncPushing) { syncAgain = true; return; }
       syncPushing = true;
       try {
         const cur = syncLocalRecords(); const rows = [];
+        const pushIso = new Date().toISOString();
         Object.keys(cur).forEach(k => {
           const j = stableStr(cur[k]);
-          if (syncSnap[k] !== j) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: JSON.parse(JSON.stringify(cur[k])), deleted: false, updated_by: SYNC_CLIENT_ID, _j: j }); }
+          if (syncSnap[k] !== j) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: JSON.parse(JSON.stringify(cur[k])), deleted: false, updated_by: SYNC_CLIENT_ID, updated_at: pushIso, _j: j }); }
         });
         Object.keys(syncSnap).forEach(k => {
-          if (!(k in cur)) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: null, deleted: true, updated_by: SYNC_CLIENT_ID }); }
+          if (!(k in cur)) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: null, deleted: true, updated_by: SYNC_CLIENT_ID, updated_at: pushIso }); }
         });
         for (let i = 0; i < rows.length; i += 200) {
           const chunk = rows.slice(i, i + 200);
-          const { error } = await sb.from('ec_records').upsert(chunk.map(({ _j, ...r }) => r), { onConflict: 'kind,rid' });
+          const payloadRows = chunk.map(({ _j, ...r }) => r);
+          const { data: upserted, error } = await sb.from('ec_records')
+            .upsert(payloadRows, { onConflict: 'kind,rid' })
+            .select('kind,rid,updated_at');
           if (error) throw error;
+          if (Array.isArray(upserted) && upserted.length) {
+            syncBumpMaxUpdatedAt(upserted);
+            const tsByKey = new Map(upserted.map(u => [u.kind + '|' + u.rid, u.updated_at]));
+            payloadRows.forEach(r => { const ts = tsByKey.get(r.kind + '|' + r.rid); if (ts) r.updated_at = ts; });
+          } else {
+            syncBumpMaxUpdatedAt(payloadRows);
+          }
           chunk.forEach(r => { const k = r.kind + '|' + r.rid; if (r.deleted) delete syncSnap[k]; else syncSnap[k] = r._j; });
           saveSyncSnap();
+          // postgres_changes 설정/지연 여부와 무관하게 같은 채널의 다른 기기에 즉시 전파합니다.
+          if (syncChannelOk() && typeof syncChannel.send === 'function') {
+            try {
+              const approxSize = JSON.stringify(payloadRows).length;
+              if (approxSize <= 60000) {
+                syncChannel.send({ type: 'broadcast', event: 'ec_rows', payload: { from: SYNC_CLIENT_ID, rows: payloadRows } }).catch(() => {});
+              } else {
+                syncChannel.send({ type: 'broadcast', event: 'ec_pull', payload: { from: SYNC_CLIENT_ID } }).catch(() => {});
+              }
+            } catch (e) {}
+          }
         }
         if (rows.length) syncLastAt = new Date();
         setSyncState(syncChannelOk() ? 'live' : (navigator.onLine === false ? 'offline' : syncState === 'error' ? 'error' : 'loading'));
@@ -7442,6 +7480,7 @@ function speakSchoolQuantity(school, opts = {}) {
       syncPulling = (async () => {
         try {
           const rows = await syncFetchAll();
+          syncBumpMaxUpdatedAt(rows);
           const server = {};
           rows.forEach(r => { if (!r.deleted && r.value !== null) server[r.kind + '|' + r.rid] = r.value; });
           const cur = syncLocalRecords();
@@ -7485,65 +7524,122 @@ function speakSchoolQuantity(school, opts = {}) {
           syncPulling = null;
           // 전체 받기 도중 도착한 실시간 변경은 받기가 끝난 뒤 다시 적용해야 사라지지 않습니다.
           const queued = syncRemoteQueue.splice(0);
-          queued.forEach(r => { try { syncOnRemote(r); } catch (e) { console.warn('sync replay', e); } });
+          if (queued.length) {
+            try { syncOnRemoteBatch(queued); } catch (e) { console.warn('sync replay', e); }
+          }
         }
       })();
       return syncPulling.then(() => syncPush(), e => { console.warn('sync pull', e); setSyncState(navigator.onLine === false ? 'offline' : 'error', e.message || String(e)); });
     }
 
-    function syncOnRemote(r) {
-      if (!r || !r.kind) return;
-      if (r.updated_by === SYNC_CLIENT_ID) return;
-      if (syncPulling) { syncRemoteQueue.push(r); return; }
-      const k = r.kind + '|' + r.rid;
-      const cur = syncLocalRecords();
-      const hasLocal = k in cur;
-      const localVal = hasLocal ? cur[k] : undefined;
-      const localStr = hasLocal ? stableStr(localVal) : undefined;
-      const localDirty = syncHasSnap && (localStr !== syncSnap[k]);
-      const remoteEmpty = !!(r.deleted || r.value === null);
-      const remoteStr = remoteEmpty ? undefined : stableStr(r.value);
-      if (localDirty && localStr !== remoteStr) {
-        let acceptRemote = false;
-        if (r.kind === 'pickup' && localVal && localVal.worksTaskId && (localVal.worksSyncPending || localVal.worksAssigneePending)) {
-          const doneSatisfied = !localVal.worksSyncPending || (!remoteEmpty && !r.value.worksSyncPending && !!r.value.done === !!localVal.done);
-          const assigneeSatisfied = !localVal.worksAssigneePending || (!remoteEmpty && !r.value.worksAssigneePending && String(r.value.assignee || '') === String(localVal.assignee || ''));
-          acceptRemote = doneSatisfied && assigneeSatisfied;
+    async function syncPullDelta() {
+      if (!sb || !syncUser || syncPulling || syncPushing || syncDeltaPulling || navigator.onLine === false) return;
+      if (!syncHasSnap || !syncMaxUpdatedAt) return;
+      syncDeltaPulling = true;
+      try {
+        const baseMs = Date.parse(syncMaxUpdatedAt);
+        const since = Number.isFinite(baseMs) ? new Date(baseMs - 15000).toISOString() : syncMaxUpdatedAt;
+        const { data, error } = await sb.from('ec_records')
+          .select('kind,rid,value,deleted,updated_at,updated_by')
+          .gt('updated_at', since)
+          .order('updated_at', { ascending: true })
+          .limit(200);
+        if (error) return;
+        if (Array.isArray(data) && data.length) {
+          syncBumpMaxUpdatedAt(data);
+          const remoteRows = data.filter(r => r && r.kind && r.updated_by !== SYNC_CLIENT_ID);
+          if (remoteRows.length) syncOnRemoteBatch(remoteRows);
         }
-        if (!acceptRemote && r.kind === 'school' && !remoteEmpty && localVal && syncSnap[k]) {
-          const mergedVal = syncMerge3(syncSnap[k], localVal, r.value);
-          cur[k] = mergedVal; syncSnap[k] = remoteStr;
-          saveSyncSnap();
-          syncApplyState(cur);
-          syncRerender();
-          syncLastAt = new Date();
-          renderSyncModal();
-          scheduleSync(150);
-          return;
-        }
-        if (!acceptRemote && ['school', 'done', 'check', 'coord', 'pickup'].includes(r.kind)) {
-          if (remoteEmpty) delete syncSnap[k];
-          else syncSnap[k] = remoteStr;
-          saveSyncSnap();
-          scheduleSync(150);
-          return;
-        }
+      } catch (e) {
+      } finally {
+        syncDeltaPulling = false;
       }
-      if (remoteEmpty) { delete cur[k]; delete syncSnap[k]; }
-      else { cur[k] = r.value; syncSnap[k] = remoteStr; }
-      saveSyncSnap();
-      syncApplyState(cur);
-      syncRerender();
-      syncLastAt = new Date();
-      renderSyncModal();
     }
 
+    function syncOnRemoteBatch(rows) {
+      if (!Array.isArray(rows) || !rows.length) return;
+      const valid = rows.filter(r => r && r.kind && r.updated_by !== SYNC_CLIENT_ID);
+      if (!valid.length) return;
+      if (syncPulling) { syncRemoteQueue.push(...valid); return; }
+      syncBumpMaxUpdatedAt(valid);
+      const cur = syncLocalRecords();
+      let snapChanged = false;
+      let stateChanged = false;
+      let needPush = false;
+      for (const r of valid) {
+        const k = r.kind + '|' + r.rid;
+        const remoteEmpty = !!(r.deleted || r.value === null);
+        const remoteStr = remoteEmpty ? undefined : stableStr(r.value);
+        // 이미 현재 스냅샷에 반영된 동일 데이터(중복 broadcast/postgres_changes/delta 재수신)는 무시합니다.
+        if (syncHasSnap && remoteStr === syncSnap[k]) continue;
+        const hasLocal = k in cur;
+        const localVal = hasLocal ? cur[k] : undefined;
+        const localStr = hasLocal ? stableStr(localVal) : undefined;
+        const localDirty = syncHasSnap && (localStr !== syncSnap[k]);
+        if (localDirty && localStr !== remoteStr) {
+          let acceptRemote = false;
+          if (r.kind === 'pickup' && localVal && localVal.worksTaskId && (localVal.worksSyncPending || localVal.worksAssigneePending)) {
+            const doneSatisfied = !localVal.worksSyncPending || (!remoteEmpty && !r.value.worksSyncPending && !!r.value.done === !!localVal.done);
+            const assigneeSatisfied = !localVal.worksAssigneePending || (!remoteEmpty && !r.value.worksAssigneePending && String(r.value.assignee || '') === String(localVal.assignee || ''));
+            acceptRemote = doneSatisfied && assigneeSatisfied;
+          }
+          if (!acceptRemote && r.kind === 'school' && !remoteEmpty && localVal && syncSnap[k]) {
+            cur[k] = syncMerge3(syncSnap[k], localVal, r.value);
+            syncSnap[k] = remoteStr;
+            snapChanged = true; stateChanged = true; needPush = true;
+            continue;
+          }
+          if (!acceptRemote && ['school', 'done', 'check', 'coord', 'pickup'].includes(r.kind)) {
+            if (remoteEmpty) delete syncSnap[k];
+            else syncSnap[k] = remoteStr;
+            snapChanged = true; needPush = true;
+            continue;
+          }
+        }
+        if (remoteEmpty) { delete cur[k]; delete syncSnap[k]; }
+        else { cur[k] = r.value; syncSnap[k] = remoteStr; }
+        snapChanged = true; stateChanged = true;
+      }
+      if (snapChanged) saveSyncSnap();
+      if (stateChanged) {
+        syncApplyState(cur);
+        syncRerender();
+        syncLastAt = new Date();
+        renderSyncModal();
+      }
+      if (needPush) scheduleSync(150);
+    }
+
+    function syncOnRemote(r) {
+      if (!r || !r.kind) return;
+      syncOnRemoteBatch([r]);
+    }
+
+    var syncSubSeq = 0;
     function syncChannelOk() { return !!(syncChannel && syncChannel.state === 'joined'); }
-    function syncSubscribe() {
+    async function syncSubscribe() {
+      const seq = ++syncSubSeq;
       syncLastSubscribeAt = Date.now();
+      if (!sb || !syncUser) return;
+      try {
+        const sRes = await sb.auth.getSession();
+        const token = sRes && sRes.data && sRes.data.session && sRes.data.session.access_token;
+        if (token && sb.realtime && typeof sb.realtime.setAuth === 'function') {
+          await sb.realtime.setAuth(token);
+        }
+      } catch (e) {}
+      if (seq !== syncSubSeq || !syncUser || !sb) return;
       if (syncChannel) { try { sb.removeChannel(syncChannel); } catch (e) {} syncChannel = null; }
-      syncChannel = sb.channel('ec_records_live')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'ec_records' }, p => syncOnRemote(p.new && p.new.kind ? p.new : null))
+      syncChannel = sb.channel('ec_records_live', { config: { broadcast: { self: false, ack: false } } })
+        .on('broadcast', { event: 'ec_rows' }, ({ payload }) => {
+          if (payload && payload.from !== SYNC_CLIENT_ID && Array.isArray(payload.rows)) {
+            syncOnRemoteBatch(payload.rows);
+          }
+        })
+        .on('broadcast', { event: 'ec_pull' }, ({ payload }) => {
+          if (payload && payload.from !== SYNC_CLIENT_ID) syncPullAll();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'ec_records' }, p => syncOnRemote(p && p.new && p.new.kind ? p.new : null))
         .subscribe(status => {
           if (status === 'SUBSCRIBED') { setSyncState('live'); syncPullAll(); }
           else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setSyncState(navigator.onLine === false ? 'offline' : 'error', '실시간 연결이 끊겼습니다. 자동으로 다시 연결합니다.');
@@ -7572,6 +7668,11 @@ function speakSchoolQuantity(school, opts = {}) {
       await syncPullAll();
       if (typeof pkEnrichWorks === 'function') pkEnrichWorks();
       syncSubscribe();
+      // 앱이 켜져 있는 동안 5초마다 경량 증분 확인(웹소켓·publication 장애 시에도 5초 이내 자동 반영)
+      clearInterval(syncDeltaTimer);
+      syncDeltaTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') syncPullDelta();
+      }, 5000);
       clearInterval(syncPullTimer);
       syncPullTimer = setInterval(() => {
         // 앱(APK)에서 미니창·내비를 띄워 화면이 가려져 있어도 다른 폰의 완료를 받아오도록
@@ -7589,7 +7690,8 @@ function speakSchoolQuantity(school, opts = {}) {
     }
     function syncStop() {
       syncUser = null;
-      clearInterval(syncPullTimer); clearInterval(syncWatchTimer); clearTimeout(syncTimer);
+      syncSubSeq++;
+      clearInterval(syncDeltaTimer); clearInterval(syncPullTimer); clearInterval(syncWatchTimer); clearTimeout(syncTimer);
       if (syncChannel) { try { sb.removeChannel(syncChannel); } catch (e) {} syncChannel = null; }
       setSyncState(sb ? 'login' : 'off');
     }
@@ -7606,6 +7708,9 @@ function speakSchoolQuantity(school, opts = {}) {
       }
       sb.auth.onAuthStateChange((ev, session) => {
         if (ev === 'SIGNED_OUT') syncStop();
+        else if (session && session.access_token && sb.realtime && typeof sb.realtime.setAuth === 'function') {
+          try { Promise.resolve(sb.realtime.setAuth(session.access_token)).catch(() => {}); } catch (e) {}
+        }
       });
       const { data } = await sb.auth.getSession();
       if (data && data.session) await syncStart(data.session.user);
@@ -8559,7 +8664,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-01.4';
+    var NK_APP_VERSION = '2026-12-01.5';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-11-27.8';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [

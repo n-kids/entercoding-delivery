@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-01.4",
+  "appVersion": "2026-12-01.5",
   "overlayVersion": "2026-11-27.8",
-  "swBuild": "integrated-20261201-syncfix2",
-  "updatedAt": "2026-12-01T07:25:00Z",
-  "notes": "기기간 실시간 동기화 보완: 완료 원 전체 일괄 삭제 후 타 기기 복귀 시 부활 방지 및 화면 복귀·네트워크 복구 시 실시간 채널 즉시 재연결"
+  "swBuild": "integrated-20261201-livesync1",
+  "updatedAt": "2026-12-01T07:35:00Z",
+  "notes": "기기간 실시간 동기화 3중화: Realtime 인증 토큰 명시 적용 + 완료/삭제 즉시 Broadcast 전파(<150ms) + 5초 경량 증분 동기화 안전망"
 }
