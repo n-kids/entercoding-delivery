@@ -8478,7 +8478,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-11-28.1';
+    var NK_APP_VERSION = '2026-12-01.1';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-11-27.8';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
@@ -8487,6 +8487,7 @@ function speakSchoolQuantity(school, opts = {}) {
       'delivery-pro-features.js',
       'delivery-ui-redesign.js',
       'delivery-field-skills.js',
+      'completed-cleanup.js',
       'save-sync-status.js',
       'pickup-extra-ui.js',
       'return-card-status.js',
@@ -12444,5 +12445,6 @@ window.__nkBridge = {
   <script src="delivery-pro-features.js"></script>
   <script src="delivery-ui-redesign.js"></script>
   <script src="delivery-field-skills.js"></script>
+  <script src="completed-cleanup.js"></script>
 </body>
 </html>

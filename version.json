@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-11-28.1",
+  "appVersion": "2026-12-01.1",
   "overlayVersion": "2026-11-27.8",
-  "swBuild": "integrated-20261128-loadpick1",
-  "updatedAt": "2026-11-28T10:15:00Z",
-  "notes": "정기 납품 적재 확인(적재 요약·품목 확인·상차 체크)에서 원하는 품목·단계만 다중 선택해 개별/일괄 체크 가능하도록 개선"
+  "swBuild": "integrated-20261201-donecleanup1",
+  "updatedAt": "2026-12-01T03:00:00Z",
+  "notes": "정기 납품 완료된 원 일괄 숨기기·일괄 삭제(선택 삭제, 오늘 이전 완료만 선택, 3일간 되돌리기) 추가"
 }
