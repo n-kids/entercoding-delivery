@@ -7212,6 +7212,7 @@ function speakSchoolQuantity(school, opts = {}) {
     var sb = null, syncUser = null, syncChannel = null, syncState = 'off', syncDetail = '';
     var syncSnap = null, syncHasSnap = false, syncTimer = null, syncPushing = false, syncAgain = false;
     var syncLastAt = null, syncPullTimer = null, syncRenderTimer = null, syncPulling = null, syncConflictResolve = null;
+    var syncRemoteQueue = [], syncWatchTimer = null, syncLastSubscribeAt = 0;
     var SYNC_CLIENT_ID = (function () {
       try {
         let v = localStorage.getItem('entercoding_client_id');
@@ -7228,6 +7229,39 @@ function speakSchoolQuantity(school, opts = {}) {
     }
     function syncSplit(k) { const i = k.indexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; }
     function saveSyncSnap() { try { localStorage.setItem(SYNC_SNAP_KEY, JSON.stringify(syncSnap)); syncHasSnap = true; } catch (e) {} }
+
+    // 두 기기가 같은 원 정보를 동시에 바꿨을 때 원 전체를 한쪽으로 덮어쓰지 않고
+    // 마지막 동기화본(base)과 비교해 각자 바꾼 항목만 합칩니다. (fieldOps는 한 단계 더 깊게 합침)
+    // 예) A폰 '납품 완료(완료 시각)' + B폰 '메모 수정' → 둘 다 유지
+    function syncMerge3(baseStr, local, remote) {
+      if (!local || typeof local !== 'object' || !remote || typeof remote !== 'object' || Array.isArray(local) || Array.isArray(remote)) return local;
+      let base = null;
+      try { base = baseStr ? JSON.parse(baseStr) : null; } catch (e) { base = null; }
+      if (!base || typeof base !== 'object') base = {};
+      const out = { ...remote };
+      Object.keys(local).forEach(key => {
+        const lv = local[key], rv = remote[key], bv = base[key];
+        if (stableStr(lv) === stableStr(bv)) return; // 이 기기에서 안 바꾼 항목 → 상대 기기 값
+        if (key === 'fieldOps' && lv && rv && typeof lv === 'object' && typeof rv === 'object') {
+          const b2 = (bv && typeof bv === 'object') ? bv : {};
+          const f = { ...rv };
+          Object.keys(lv).forEach(k2 => { if (stableStr(lv[k2]) !== stableStr(b2[k2])) f[k2] = lv[k2]; });
+          Object.keys(b2).forEach(k2 => { if (!(k2 in lv) && stableStr(rv[k2]) === stableStr(b2[k2])) delete f[k2]; });
+          // 완료 정보는 한 묶음으로: 더 최근에 상태를 바꾼 쪽의 완료 상태/시각을 함께 씁니다.
+          const lAt = Number(lv.updatedAt) || 0, rAt = Number(rv.updatedAt) || 0;
+          const src = lAt >= rAt ? lv : rv;
+          if (stableStr(lv.deliveryStatus) !== stableStr(rv.deliveryStatus) || stableStr(lv.completedAt) !== stableStr(rv.completedAt)) {
+            f.deliveryStatus = src.deliveryStatus; f.completedAt = src.completedAt === undefined ? null : src.completedAt;
+          }
+          f.updatedAt = Math.max(lAt, rAt) || f.updatedAt;
+          out.fieldOps = f;
+          return;
+        }
+        out[key] = lv;
+      });
+      Object.keys(base).forEach(key => { if (!(key in local) && stableStr(remote[key]) === stableStr(base[key])) delete out[key]; });
+      return out;
+    }
 
     function syncLocalRecords() {
       const m = {};
@@ -7428,7 +7462,14 @@ function speakSchoolQuantity(school, opts = {}) {
           }
           const merged = {};
           new Set([...Object.keys(server), ...Object.keys(cur)]).forEach(k => {
-            if (dirty.has(k)) { if (k in cur) merged[k] = cur[k]; }
+            if (dirty.has(k)) {
+              if (k in cur) {
+                // 원 정보는 양쪽 변경을 합치고, 나머지는 기존처럼 이 기기 변경을 우선합니다.
+                merged[k] = (k.indexOf('school|') === 0 && k in server && syncHasSnap && syncSnap[k] && stableStr(server[k]) !== syncSnap[k])
+                  ? syncMerge3(syncSnap[k], cur[k], server[k])
+                  : cur[k];
+              }
+            }
             else if (k in server) merged[k] = server[k];
           });
           // a school that disappeared must also drop from order list handled by syncApplyState
@@ -7436,7 +7477,12 @@ function speakSchoolQuantity(school, opts = {}) {
           syncApplyState(merged);
           syncRerender();
           syncLastAt = new Date();
-        } finally { syncPulling = null; }
+        } finally {
+          syncPulling = null;
+          // 전체 받기 도중 도착한 실시간 변경은 받기가 끝난 뒤 다시 적용해야 사라지지 않습니다.
+          const queued = syncRemoteQueue.splice(0);
+          queued.forEach(r => { try { syncOnRemote(r); } catch (e) { console.warn('sync replay', e); } });
+        }
       })();
       return syncPulling.then(() => syncPush(), e => { console.warn('sync pull', e); setSyncState(navigator.onLine === false ? 'offline' : 'error', e.message || String(e)); });
     }
@@ -7444,6 +7490,7 @@ function speakSchoolQuantity(school, opts = {}) {
     function syncOnRemote(r) {
       if (!r || !r.kind) return;
       if (r.updated_by === SYNC_CLIENT_ID) return;
+      if (syncPulling) { syncRemoteQueue.push(r); return; }
       const k = r.kind + '|' + r.rid;
       const cur = syncLocalRecords();
       const hasLocal = k in cur;
@@ -7458,6 +7505,17 @@ function speakSchoolQuantity(school, opts = {}) {
           const doneSatisfied = !localVal.worksSyncPending || (!remoteEmpty && !r.value.worksSyncPending && !!r.value.done === !!localVal.done);
           const assigneeSatisfied = !localVal.worksAssigneePending || (!remoteEmpty && !r.value.worksAssigneePending && String(r.value.assignee || '') === String(localVal.assignee || ''));
           acceptRemote = doneSatisfied && assigneeSatisfied;
+        }
+        if (!acceptRemote && r.kind === 'school' && !remoteEmpty && localVal && syncSnap[k]) {
+          const mergedVal = syncMerge3(syncSnap[k], localVal, r.value);
+          cur[k] = mergedVal; syncSnap[k] = remoteStr;
+          saveSyncSnap();
+          syncApplyState(cur);
+          syncRerender();
+          syncLastAt = new Date();
+          renderSyncModal();
+          scheduleSync(150);
+          return;
         }
         if (!acceptRemote && ['school', 'done', 'check', 'coord', 'pickup'].includes(r.kind)) {
           if (remoteEmpty) delete syncSnap[k];
@@ -7478,6 +7536,7 @@ function speakSchoolQuantity(school, opts = {}) {
 
     function syncChannelOk() { return !!(syncChannel && syncChannel.state === 'joined'); }
     function syncSubscribe() {
+      syncLastSubscribeAt = Date.now();
       if (syncChannel) { try { sb.removeChannel(syncChannel); } catch (e) {} syncChannel = null; }
       syncChannel = sb.channel('ec_records_live')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'ec_records' }, p => syncOnRemote(p.new && p.new.kind ? p.new : null))
@@ -7511,15 +7570,22 @@ function speakSchoolQuantity(school, opts = {}) {
       syncSubscribe();
       clearInterval(syncPullTimer);
       syncPullTimer = setInterval(() => {
-        if (document.visibilityState === 'visible') {
-          syncPullAll();
-          maybeAutoWorksSync(55000);
-        }
+        // 앱(APK)에서 미니창·내비를 띄워 화면이 가려져 있어도 다른 폰의 완료를 받아오도록
+        // 네이티브 앱은 숨김 상태에서도 1분마다 전체 상태를 확인합니다.
+        const nativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+        if (document.visibilityState === 'visible' || nativeApp) syncPullAll();
+        if (document.visibilityState === 'visible') maybeAutoWorksSync(55000);
       }, 60000);
+      // 실시간 연결이 끊긴 채로 남지 않도록 30초마다 확인해 다시 연결합니다.
+      clearInterval(syncWatchTimer);
+      syncWatchTimer = setInterval(() => {
+        if (!syncUser || !sb || navigator.onLine === false) return;
+        if (!syncChannelOk() && Date.now() - syncLastSubscribeAt > 25000) syncSubscribe();
+      }, 30000);
     }
     function syncStop() {
       syncUser = null;
-      clearInterval(syncPullTimer); clearTimeout(syncTimer);
+      clearInterval(syncPullTimer); clearInterval(syncWatchTimer); clearTimeout(syncTimer);
       if (syncChannel) { try { sb.removeChannel(syncChannel); } catch (e) {} syncChannel = null; }
       setSyncState(sb ? 'login' : 'off');
     }
@@ -8478,7 +8544,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-01.1';
+    var NK_APP_VERSION = '2026-12-01.2';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-11-27.8';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
@@ -11574,6 +11640,7 @@ ${school.address || ''}`;
           });
           Plugins.App.addListener('resume', () => {
             nkMarkAppVisibleAndCheck('capacitor-resume');
+            try { if (typeof syncUser !== 'undefined' && syncUser) { syncPullAll(); if (!syncChannelOk()) syncSubscribe(); } } catch (e) {}
           });
         } catch (e) {}
       }
