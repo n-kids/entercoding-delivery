@@ -842,12 +842,127 @@
   // SKILL #4: 🎙️ 음성 메모 입력 + 핸즈프리 주행 음성 명령
   // =========================================================================
   const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  let webMicGranted = false;
+  let nativeMicPermWaiters = [];
+
+  function hasNativeSpeechBridge() {
+    return !!(window.DeliveryNative && typeof window.DeliveryNative.startSpeechRecognition === 'function');
+  }
+
+  function isLegacyApkWithoutMicBridge() {
+    return !hasNativeSpeechBridge() && !!(window.AndroidOverlay || window.DeliveryNative);
+  }
+
+  function syncMicPermButtons() {
+    const btn = document.getElementById('modalReqMicPermBtn');
+    if (!btn) return;
+    if (hasNativeSpeechBridge() && typeof window.DeliveryNative.hasMicPermission === 'function') {
+      let ok = false;
+      try { ok = !!window.DeliveryNative.hasMicPermission(); } catch (e) {}
+      btn.textContent = ok ? '✓ 마이크 권한 허용됨' : '🎙️ 마이크 권한 설정';
+    }
+  }
+
+  window.__nkNativeMicPerm = function (granted, permanentlyDenied) {
+    const ok = !!granted;
+    const permDenied = !!permanentlyDenied;
+    syncMicPermButtons();
+    const waiters = nativeMicPermWaiters.slice();
+    nativeMicPermWaiters = [];
+    waiters.forEach(fn => { try { fn({ granted: ok, permanentlyDenied: permDenied }); } catch (e) {} });
+  };
+
+  async function requestMicPermissionInteractive() {
+    if (hasNativeSpeechBridge()) {
+      let already = false;
+      try { already = !!window.DeliveryNative.hasMicPermission(); } catch (e) {}
+      if (already) {
+        syncMicPermButtons();
+        toast('✅ 마이크 권한이 이미 허용되어 있습니다.');
+        return true;
+      }
+      const res = await new Promise((resolve) => {
+        let done = false;
+        const finish = (v) => { if (done) return; done = true; resolve(v); };
+        nativeMicPermWaiters.push(finish);
+        setTimeout(() => finish({ granted: false, permanentlyDenied: false, timeout: true }), 15000);
+        try { window.DeliveryNative.requestMicPermission(); } catch (e) { finish({ granted: false, permanentlyDenied: false }); }
+      });
+      if (res.granted) {
+        toast('✅ 마이크 권한이 허용되었습니다. 이제 음성 입력·명령을 사용할 수 있습니다.');
+        return true;
+      }
+      if (res.permanentlyDenied && typeof window.DeliveryNative.openAppSettings === 'function') {
+        toast('마이크 권한이 차단되어 있어 앱 권한 설정 화면을 엽니다. [권한 → 마이크 → 허용]으로 켜주세요.');
+        try { window.DeliveryNative.openAppSettings(); } catch (e) {}
+      } else if (!res.timeout) {
+        toast('마이크 권한이 거부되었습니다. 다시 눌러 허용하거나 앱 설정에서 마이크를 켜주세요.');
+      }
+      return false;
+    }
+
+    if (isLegacyApkWithoutMicBridge()) {
+      toast('현재 설치된 APK에는 마이크 권한이 포함되어 있지 않습니다. 최신 APK를 다시 설치해 주세요.');
+      return false;
+    }
+
+    if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        webMicGranted = true;
+        toast('✅ 브라우저 마이크 권한이 허용되었습니다.');
+        return true;
+      } catch (err) {
+        const nm = err && err.name;
+        if (nm === 'NotAllowedError' || nm === 'PermissionDeniedError' || nm === 'SecurityError') {
+          toast('마이크 권한이 차단되어 있습니다. 주소창 왼쪽 자물쇠(사이트 설정) 또는 기기 설정에서 마이크를 허용해 주세요.');
+        } else {
+          toast('마이크 장치를 확인할 수 없습니다. 기기 설정을 확인해 주세요.');
+        }
+        return false;
+      }
+    }
+    toast('이 환경에서는 마이크 권한 설정을 지원하지 않습니다.');
+    return false;
+  }
+
+  window.nkRequestMicPermission = requestMicPermissionInteractive;
+
+  async function ensureWebMicPermission() {
+    if (webMicGranted) return true;
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') return true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      webMicGranted = true;
+      return true;
+    } catch (err) {
+      const nm = err && err.name;
+      if (nm === 'NotAllowedError' || nm === 'PermissionDeniedError' || nm === 'SecurityError') {
+        if (isLegacyApkWithoutMicBridge()) {
+          toast('설치된 APK에 마이크 권한이 없습니다. 최신 APK를 다시 설치해 주세요.');
+        } else {
+          toast('마이크 권한이 거부되었습니다. 브라우저 주소창 권한 또는 기기 설정에서 마이크를 허용해 주세요.');
+        }
+        return false;
+      }
+      return true;
+    }
+  }
 
   // 4A) 음성 메모 입력 (메모창·사유창·회수메모창에 🎙️ 마이크 버튼 자동 부착)
   let memoRec = null;
   let memoRecBtn = null;
+  let memoNativeState = null;
 
   function stopMemoDictation() {
+    if (memoNativeState) {
+      memoNativeState = null;
+      if (hasNativeSpeechBridge()) {
+        try { window.DeliveryNative.stopSpeechRecognition(); } catch (e) {}
+      }
+    }
     if (memoRec) {
       try { memoRec.stop(); } catch (e) {}
       memoRec = null;
@@ -859,12 +974,17 @@
     }
   }
 
-  function startMemoDictation(targetEl, btnEl) {
-    if (!SpeechRecCtor) {
-      toast('이 브라우저에서는 음성 인식을 지원하지 않습니다. 키보드 마이크 버튼을 이용해 주세요.');
+  async function startMemoDictation(targetEl, btnEl) {
+    const useNative = hasNativeSpeechBridge();
+    if (!useNative && !SpeechRecCtor) {
+      if (isLegacyApkWithoutMicBridge()) {
+        toast('현재 설치된 APK는 음성 인식을 지원하지 않습니다. 최신 APK를 설치하거나 키보드 마이크를 이용해 주세요.');
+      } else {
+        toast('이 브라우저에서는 음성 인식을 지원하지 않습니다. 키보드 마이크 버튼을 이용해 주세요.');
+      }
       return;
     }
-    if (memoRec && memoRecBtn === btnEl) {
+    if ((memoRec || memoNativeState) && memoRecBtn === btnEl) {
       stopMemoDictation();
       return;
     }
@@ -872,6 +992,24 @@
     stopMemoDictation();
 
     const baseVal = String(targetEl.value || '').trim();
+
+    if (useNative) {
+      memoNativeState = { targetEl, baseVal, finalText: '' };
+      memoRecBtn = btnEl;
+      btnEl.classList.add('recording');
+      btnEl.textContent = '🔴 듣는 중...';
+      try {
+        window.DeliveryNative.startSpeechRecognition('memo');
+      } catch (e) {
+        stopMemoDictation();
+        toast('네이티브 음성 인식을 시작할 수 없습니다.');
+      }
+      return;
+    }
+
+    const micOk = await ensureWebMicPermission();
+    if (!micOk) return;
+
     const rec = new SpeechRecCtor();
     rec.lang = 'ko-KR';
     rec.interimResults = true;
@@ -900,7 +1038,11 @@
     rec.onerror = (ev) => {
       const code = ev && ev.error;
       if (code === 'not-allowed' || code === 'service-not-allowed') {
-        toast('마이크 권한이 거부되었습니다. 기기 설정에서 마이크 권한을 허용해 주세요.');
+        if (isLegacyApkWithoutMicBridge()) {
+          toast('설치된 APK에 마이크 권한이 없습니다. 최신 APK를 다시 설치해 주세요.');
+        } else {
+          toast('마이크 권한이 거부되었습니다. 브라우저/기기 설정에서 마이크 권한을 허용해 주세요.');
+        }
       } else if (code !== 'no-speech' && code !== 'aborted') {
         toast('음성 인식 중 오류가 발생했습니다. 다시 시도해 주세요.');
       }
@@ -1077,6 +1219,95 @@
     return false;
   }
 
+  let voiceCmdNativeMatched = false;
+  let voiceCmdNativeLastError = '';
+
+  window.__nkNativeSpeech = function (rawJson) {
+    let data = null;
+    try { data = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson; } catch (e) { return; }
+    if (!data || !data.event) return;
+    const ev = data.event;
+    const mode = data.mode;
+    const text = String(data.text || '').trim();
+    const code = String(data.error || '');
+
+    if (mode === 'memo') {
+      if (!memoNativeState) return;
+      if (ev === 'partial' || ev === 'result') {
+        if (text) {
+          if (ev === 'result') memoNativeState.finalText = text;
+          const baseVal = memoNativeState.baseVal;
+          memoNativeState.targetEl.value = baseVal ? `${baseVal} ${text}` : text;
+          memoNativeState.targetEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        return;
+      }
+      if (ev === 'error') {
+        if (code === 'not-allowed-permanent') {
+          toast('마이크 권한이 차단되어 있어 앱 권한 설정을 엽니다. [권한 → 마이크 → 허용]으로 켜주세요.');
+          try { window.DeliveryNative.openAppSettings && window.DeliveryNative.openAppSettings(); } catch (e) {}
+        } else if (code === 'not-allowed') {
+          toast('마이크 권한이 필요합니다. 허용 후 다시 눌러주세요.');
+        } else if (code === 'service-not-allowed') {
+          toast('기기에 음성 인식 서비스(Google)가 비활성화되어 있습니다. 키보드 마이크를 이용해 주세요.');
+        } else if (code !== 'no-speech' && code !== 'aborted') {
+          toast('음성 인식 중 오류가 발생했습니다. 다시 시도해 주세요.');
+        }
+        stopMemoDictation();
+        return;
+      }
+      if (ev === 'end') {
+        const doneTxt = memoNativeState.finalText ? memoNativeState.finalText.trim() : '';
+        if (doneTxt) toast(`🎙️ 음성 메모 입력 완료: "${doneTxt.slice(0, 26)}"`);
+        stopMemoDictation();
+      }
+      return;
+    }
+
+    if (mode === 'cmd') {
+      if (!voiceCmdActive) return;
+      if (ev === 'partial') {
+        if (text) setVoiceHeardText(`🎧 ${text}`);
+        return;
+      }
+      if (ev === 'result') {
+        if (text && !voiceCmdNativeMatched) {
+          voiceCmdNativeMatched = handleVoiceCommandPhrase(text);
+        }
+        return;
+      }
+      if (ev === 'error') {
+        voiceCmdNativeLastError = code;
+        if (code === 'not-allowed-permanent') {
+          toast('마이크 권한이 차단되어 있어 앱 권한 설정을 엽니다. [권한 → 마이크 → 허용]으로 켜주세요.');
+          stopVoiceCommandMode(true);
+          try { window.DeliveryNative.openAppSettings && window.DeliveryNative.openAppSettings(); } catch (e) {}
+          return;
+        }
+        if (code === 'not-allowed') {
+          toast('마이크 권한이 필요해 음성 명령을 종료합니다.');
+          stopVoiceCommandMode(true);
+          return;
+        }
+        if (code === 'service-not-allowed') {
+          toast('기기에 음성 인식 서비스(Google)가 없어 음성 명령을 사용할 수 없습니다.');
+          stopVoiceCommandMode(true);
+          return;
+        }
+        return;
+      }
+      if (ev === 'end') {
+        if (!voiceCmdActive) return;
+        const delay = voiceCmdNativeMatched
+          ? 2000
+          : (voiceCmdNativeLastError === 'no-speech' ? 500 : 1200);
+        voiceCmdNativeMatched = false;
+        voiceCmdNativeLastError = '';
+        scheduleVoiceCmdRestart(delay);
+      }
+    }
+  };
+
   function scheduleVoiceCmdRestart(delayMs) {
     clearTimeout(voiceCmdRestartTimer);
     if (!voiceCmdActive) return;
@@ -1086,7 +1317,18 @@
   }
 
   function startVoiceCmdRecognizer() {
-    if (!voiceCmdActive || !SpeechRecCtor) return;
+    if (!voiceCmdActive) return;
+    if (hasNativeSpeechBridge()) {
+      voiceCmdNativeMatched = false;
+      voiceCmdNativeLastError = '';
+      try {
+        window.DeliveryNative.startSpeechRecognition('cmd');
+      } catch (e) {
+        if (voiceCmdActive) scheduleVoiceCmdRestart(1200);
+      }
+      return;
+    }
+    if (!SpeechRecCtor) return;
     if (voiceCmdRec) {
       try { voiceCmdRec.abort(); } catch (e) {}
       voiceCmdRec = null;
@@ -1115,7 +1357,11 @@
     rec.onerror = (ev) => {
       const code = ev && ev.error;
       if (code === 'not-allowed' || code === 'service-not-allowed') {
-        toast('마이크 권한이 필요해 음성 명령을 종료합니다.');
+        if (isLegacyApkWithoutMicBridge()) {
+          toast('설치된 APK에 마이크 권한이 없습니다. 최신 APK를 다시 설치해 주세요.');
+        } else {
+          toast('마이크 권한이 필요해 음성 명령을 종료합니다.');
+        }
         stopVoiceCommandMode(true);
         return;
       }
@@ -1135,12 +1381,21 @@
     }
   }
 
-  function startVoiceCommandMode() {
-    if (!SpeechRecCtor) {
-      toast('이 브라우저/앱 환경에서는 핸즈프리 음성 인식을 지원하지 않습니다.');
+  async function startVoiceCommandMode() {
+    const useNative = hasNativeSpeechBridge();
+    if (!useNative && !SpeechRecCtor) {
+      if (isLegacyApkWithoutMicBridge()) {
+        toast('현재 설치된 APK에는 마이크 권한이 포함되어 있지 않습니다. 최신 APK를 다시 설치해 주세요.');
+      } else {
+        toast('이 브라우저/앱 환경에서는 핸즈프리 음성 인식을 지원하지 않습니다.');
+      }
       return false;
     }
     stopMemoDictation();
+    if (!useNative) {
+      const micOk = await ensureWebMicPermission();
+      if (!micOk) return false;
+    }
     voiceCmdActive = true;
     voicePendingCompleteUntil = 0;
     voiceBar.classList.add('open');
@@ -1155,7 +1410,12 @@
     voiceCmdActive = false;
     voicePendingCompleteUntil = 0;
     voicePendingCompleteName = '';
+    voiceCmdNativeMatched = false;
+    voiceCmdNativeLastError = '';
     clearTimeout(voiceCmdRestartTimer);
+    if (hasNativeSpeechBridge()) {
+      try { window.DeliveryNative.stopSpeechRecognition(); } catch (e) {}
+    }
     if (voiceCmdRec) {
       try { voiceCmdRec.abort(); } catch (e) {}
       voiceCmdRec = null;
@@ -1171,6 +1431,7 @@
   }
 
   document.getElementById('nkVoiceCmdStopBtn')?.addEventListener('click', () => stopVoiceCommandMode(false));
+  syncMicPermButtons();
 
   // =========================================================================
   // SKILL #5: 📦 출발 전 "차량 적재 요약" 원터치 시트

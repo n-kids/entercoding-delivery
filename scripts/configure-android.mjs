@@ -16,7 +16,8 @@ if (fs.existsSync(manifestPath)) {
     '<uses-permission android:name="android.permission.INTERNET" />',
     '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
     '<uses-permission android:name="android.permission.WAKE_LOCK" />',
-    '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />'
+    '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
+    '<uses-permission android:name="android.permission.RECORD_AUDIO" />'
   ];
   for (const p of perms) {
     const name = p.match(/android:name="([^"]+)"/)[1];
@@ -1102,18 +1103,34 @@ public class MainActivity extends BridgeActivity {
 
   const bridgeSource = `package ${bridgePackage};
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
 import android.widget.Toast;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import java.util.ArrayList;
 import java.util.Locale;
+import org.json.JSONObject;
 
 public class DeliveryAppBridge {
+    private static final int REQ_RECORD_AUDIO = 9411;
+
     private final Activity activity;
+    private final WebView webView;
     private final Handler handler =
         new Handler(Looper.getMainLooper());
 
@@ -1121,8 +1138,13 @@ public class DeliveryAppBridge {
     private boolean ready = false;
     private String pendingText = null;
 
-    public DeliveryAppBridge(Activity activity) {
+    private SpeechRecognizer speechRecognizer = null;
+    private String activeSpeechMode = null;
+    private String pendingSpeechMode = null;
+
+    public DeliveryAppBridge(Activity activity, WebView webView) {
         this.activity = activity;
+        this.webView = webView;
 
         handler.post(() -> {
             tts = new TextToSpeech(
@@ -1155,12 +1177,253 @@ public class DeliveryAppBridge {
         });
     }
 
+    private void evalJs(final String script) {
+        handler.post(() -> {
+            if (webView != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                    webView.evaluateJavascript(script, null);
+                } else {
+                    webView.loadUrl("javascript:" + script);
+                }
+            }
+        });
+    }
+
+    private void emitSpeechEvent(String event, String mode, String text, String errorCode) {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("event", event);
+            obj.put("mode", mode != null ? mode : "");
+            if (text != null) obj.put("text", text);
+            if (errorCode != null) obj.put("error", errorCode);
+            evalJs("window.__nkNativeSpeech && window.__nkNativeSpeech(" + JSONObject.quote(obj.toString()) + ");");
+        } catch (Exception ignored) {}
+    }
+
     private void notifyUser(String message) {
         Toast.makeText(
             activity,
             message,
             Toast.LENGTH_LONG
         ).show();
+    }
+
+    @JavascriptInterface
+    public boolean hasMicPermission() {
+        return ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO)
+            == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @JavascriptInterface
+    public boolean isSpeechRecognitionAvailable() {
+        try {
+            return SpeechRecognizer.isRecognitionAvailable(activity.getApplicationContext());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public void requestMicPermission() {
+        handler.post(() -> {
+            if (hasMicPermission()) {
+                evalJs("window.__nkNativeMicPerm && window.__nkNativeMicPerm(true, false);");
+                return;
+            }
+            ActivityCompat.requestPermissions(
+                activity,
+                new String[]{ Manifest.permission.RECORD_AUDIO },
+                REQ_RECORD_AUDIO
+            );
+        });
+    }
+
+    @JavascriptInterface
+    public void openAppSettings() {
+        handler.post(() -> {
+            try {
+                Intent intent = new Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + activity.getPackageName())
+                );
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(intent);
+            } catch (Exception e) {
+                notifyUser("앱 권한 설정 화면을 열지 못했습니다.");
+            }
+        });
+    }
+
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode != REQ_RECORD_AUDIO) return;
+        handler.post(() -> {
+            boolean granted = grantResults != null
+                && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            boolean permanentlyDenied = !granted
+                && !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO);
+            evalJs("window.__nkNativeMicPerm && window.__nkNativeMicPerm("
+                + (granted ? "true" : "false") + ", "
+                + (permanentlyDenied ? "true" : "false") + ");");
+
+            String queuedMode = pendingSpeechMode;
+            pendingSpeechMode = null;
+            if (queuedMode != null) {
+                if (granted) {
+                    startSpeechInternal(queuedMode);
+                } else {
+                    emitSpeechEvent("error", queuedMode, null, permanentlyDenied ? "not-allowed-permanent" : "not-allowed");
+                    emitSpeechEvent("end", queuedMode, null, null);
+                }
+            }
+        });
+    }
+
+    private void destroySpeechRecognizerInternal() {
+        if (speechRecognizer != null) {
+            try { speechRecognizer.cancel(); } catch (Exception ignored) {}
+            try { speechRecognizer.destroy(); } catch (Exception ignored) {}
+            speechRecognizer = null;
+        }
+        activeSpeechMode = null;
+    }
+
+    private String mapSpeechError(int error) {
+        switch (error) {
+            case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
+                return "not-allowed";
+            case SpeechRecognizer.ERROR_NO_MATCH:
+            case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
+                return "no-speech";
+            case SpeechRecognizer.ERROR_AUDIO:
+                return "audio-capture";
+            case SpeechRecognizer.ERROR_NETWORK:
+            case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
+                return "network";
+            case SpeechRecognizer.ERROR_RECOGNIZER_BUSY:
+                return "busy";
+            case SpeechRecognizer.ERROR_CLIENT:
+                return "aborted";
+            default:
+                return "error-" + error;
+        }
+    }
+
+    private void startSpeechInternal(final String mode) {
+        if (!hasMicPermission()) {
+            pendingSpeechMode = mode;
+            ActivityCompat.requestPermissions(
+                activity,
+                new String[]{ Manifest.permission.RECORD_AUDIO },
+                REQ_RECORD_AUDIO
+            );
+            return;
+        }
+
+        if (!isSpeechRecognitionAvailable()) {
+            emitSpeechEvent("error", mode, null, "service-not-allowed");
+            emitSpeechEvent("end", mode, null, null);
+            return;
+        }
+
+        destroySpeechRecognizerInternal();
+        activeSpeechMode = mode;
+
+        try {
+            final SpeechRecognizer sr = SpeechRecognizer.createSpeechRecognizer(activity);
+            speechRecognizer = sr;
+            sr.setRecognitionListener(new RecognitionListener() {
+                @Override
+                public void onReadyForSpeech(Bundle params) {
+                    if (speechRecognizer != sr) return;
+                    emitSpeechEvent("ready", mode, null, null);
+                }
+
+                @Override
+                public void onBeginningOfSpeech() {}
+
+                @Override
+                public void onRmsChanged(float rmsdB) {}
+
+                @Override
+                public void onBufferReceived(byte[] buffer) {}
+
+                @Override
+                public void onEndOfSpeech() {}
+
+                @Override
+                public void onError(int error) {
+                    if (speechRecognizer != sr) return;
+                    String code = mapSpeechError(error);
+                    destroySpeechRecognizerInternal();
+                    emitSpeechEvent("error", mode, null, code);
+                    emitSpeechEvent("end", mode, null, null);
+                }
+
+                @Override
+                public void onResults(Bundle results) {
+                    if (speechRecognizer != sr) return;
+                    String best = "";
+                    if (results != null) {
+                        ArrayList<String> list = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                        if (list != null && !list.isEmpty() && list.get(0) != null) {
+                            best = list.get(0).trim();
+                        }
+                    }
+                    destroySpeechRecognizerInternal();
+                    if (!best.isEmpty()) {
+                        emitSpeechEvent("result", mode, best, null);
+                    }
+                    emitSpeechEvent("end", mode, null, null);
+                }
+
+                @Override
+                public void onPartialResults(Bundle partialResults) {
+                    if (speechRecognizer != sr) return;
+                    if (partialResults == null) return;
+                    ArrayList<String> list = partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (list != null && !list.isEmpty() && list.get(0) != null) {
+                        String txt = list.get(0).trim();
+                        if (!txt.isEmpty()) {
+                            emitSpeechEvent("partial", mode, txt, null);
+                        }
+                    }
+                }
+
+                @Override
+                public void onEvent(int eventType, Bundle params) {}
+            });
+
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR");
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ko-KR");
+            intent.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
+            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, activity.getPackageName());
+
+            sr.startListening(intent);
+        } catch (Exception e) {
+            destroySpeechRecognizerInternal();
+            emitSpeechEvent("error", mode, null, "start-failed");
+            emitSpeechEvent("end", mode, null, null);
+        }
+    }
+
+    @JavascriptInterface
+    public boolean startSpeechRecognition(final String mode) {
+        final String safeMode = (mode != null && !mode.isEmpty()) ? mode : "cmd";
+        handler.post(() -> startSpeechInternal(safeMode));
+        return true;
+    }
+
+    @JavascriptInterface
+    public void stopSpeechRecognition() {
+        handler.post(() -> {
+            pendingSpeechMode = null;
+            destroySpeechRecognizerInternal();
+        });
     }
 
     @JavascriptInterface
@@ -1265,6 +1528,8 @@ public class DeliveryAppBridge {
 
     public void shutdown() {
         handler.post(() -> {
+            pendingSpeechMode = null;
+            destroySpeechRecognizerInternal();
             ready = false;
             pendingText = null;
             if (tts != null) {
@@ -1314,12 +1579,28 @@ public class DeliveryAppBridge {
     mainSource = mainSource.replace(
       registrationAnchor,
       `${registrationAnchor}
-            deliveryAppBridge = new DeliveryAppBridge(this);
+            deliveryAppBridge = new DeliveryAppBridge(this, webView);
             webView.addJavascriptInterface(
                 deliveryAppBridge, "DeliveryNative"
             );
 `
     );
+  }
+
+  if (!mainSource.includes('deliveryAppBridge.onRequestPermissionsResult(')) {
+    const lastBrace = mainSource.lastIndexOf('}');
+    mainSource =
+      mainSource.slice(0, lastBrace)
+      + `
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (deliveryAppBridge != null) {
+            deliveryAppBridge.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        }
+    }
+`
+      + mainSource.slice(lastBrace);
   }
 
   if (!mainSource.includes(
@@ -1364,35 +1645,41 @@ public class DeliveryAppBridge {
     patchManifestPath, 'utf8'
   );
 
-  if (!patchedManifest.includes(
-    'android.intent.action.TTS_SERVICE'
-  )) {
-    const ttsQuery = `
+  const queryActions = [
+    'android.intent.action.TTS_SERVICE',
+    'android.speech.RecognitionService'
+  ];
+  let manifestQueriesChanged = false;
+  for (const action of queryActions) {
+    if (!patchedManifest.includes(action)) {
+      const queryBlock = `
         <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
+            <action android:name="${action}" />
         </intent>
 `;
-
-    if (patchedManifest.includes('</queries>')) {
-      patchedManifest = patchedManifest.replace(
-        '</queries>',
-        `${ttsQuery}    </queries>`
-      );
-    } else {
-      patchedManifest = patchedManifest.replace(
-        '</manifest>',
-        `    <queries>${ttsQuery}    </queries>
+      if (patchedManifest.includes('</queries>')) {
+        patchedManifest = patchedManifest.replace(
+          '</queries>',
+          `${queryBlock}    </queries>`
+        );
+      } else {
+        patchedManifest = patchedManifest.replace(
+          '</manifest>',
+          `    <queries>${queryBlock}    </queries>
 </manifest>`
-      );
+        );
+      }
+      manifestQueriesChanged = true;
     }
-
+  }
+  if (manifestQueriesChanged) {
     fs.writeFileSync(
       patchManifestPath, patchedManifest, 'utf8'
     );
   }
 
   console.log(
-    'DeliveryAppBridge: 외부 지도 열기 및 한국어 TTS 연결 완료'
+    'DeliveryAppBridge: 외부 지도 열기, 한국어 TTS, 네이티브 마이크/음성인식 연결 완료'
   );
 }
 

@@ -968,12 +968,15 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
             <span>🔄 <strong>추가 다운로드 없이 자동 업데이트:</strong> 최초 1회만 APK를 설치해 두면, 이후 코드 수정 시 GitHub(<code>n-kids.github.io</code>)에서 앱과 미니창이 자동으로 최신 버전을 반영합니다.</span>
             <span id="modalAppVersionBadge" class="px-2 py-0.5 rounded-full bg-slate-900 text-sky-300 border border-sky-500/30 font-bold shrink-0"></span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button id="modalTestTouchOverlayBtn" type="button" class="py-2.5 px-3 rounded-xl font-extrabold text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow">
               🪟 터치형 오버레이 띄우기
             </button>
             <button id="modalReqOverlayPermBtn" type="button" class="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-indigo-500/40 transition">
               ⚙️ 오버레이 권한 설정
+            </button>
+            <button id="modalReqMicPermBtn" type="button" class="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition">
+              🎙️ 마이크 권한 설정
             </button>
             <button id="modalForceUpdateAppBtn" type="button" class="py-2.5 px-3 rounded-xl font-extrabold text-xs bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition">
               🔄 최신버전 즉시 새로고침
@@ -8544,7 +8547,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-01.2';
+    var NK_APP_VERSION = '2026-12-01.3';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-11-27.8';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
@@ -12163,6 +12166,17 @@ ${school.address || ''}`;
         window.AndroidOverlay.requestOverlayPermission();
       } else {
         showToast('이 버튼은 안드로이드 APK 앱으로 설치해 실행했을 때 안드로이드 [다른 앱 위에 표시] 권한 설정 창을 바로 열어줍니다.');
+      }
+    });
+    document.getElementById('modalReqMicPermBtn')?.addEventListener('click', () => {
+      if (typeof window.nkRequestMicPermission === 'function') {
+        window.nkRequestMicPermission();
+      } else if (window.DeliveryNative && typeof window.DeliveryNative.requestMicPermission === 'function') {
+        window.DeliveryNative.requestMicPermission();
+      } else if (window.AndroidOverlay || window.DeliveryNative) {
+        showToast('현재 설치된 APK에는 마이크 권한이 포함되어 있지 않습니다. 최신 APK를 다시 설치해 주세요.');
+      } else {
+        showToast('브라우저 주소창 왼쪽 자물쇠(권한 설정)에서 마이크를 허용해 주세요.');
       }
     });
     document.getElementById('modalForceUpdateAppBtn')?.addEventListener('click', () => {
