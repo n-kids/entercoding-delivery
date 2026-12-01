@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-01.3",
+  "appVersion": "2026-12-01.4",
   "overlayVersion": "2026-11-27.8",
-  "swBuild": "integrated-20261201-micperm1",
-  "updatedAt": "2026-12-01T07:13:00Z",
-  "notes": "안드로이드 APK RECORD_AUDIO 권한·네이티브 음성인식(SpeechRecognizer) 브리지 및 마이크 권한 설정 버튼 추가"
+  "swBuild": "integrated-20261201-syncfix2",
+  "updatedAt": "2026-12-01T07:25:00Z",
+  "notes": "기기간 실시간 동기화 보완: 완료 원 전체 일괄 삭제 후 타 기기 복귀 시 부활 방지 및 화면 복귀·네트워크 복구 시 실시간 채널 즉시 재연결"
 }

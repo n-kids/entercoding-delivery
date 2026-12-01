@@ -7445,7 +7445,8 @@ function speakSchoolQuantity(school, opts = {}) {
           const server = {};
           rows.forEach(r => { if (!r.deleted && r.value !== null) server[r.kind + '|' + r.rid] = r.value; });
           const cur = syncLocalRecords();
-          if (!Object.keys(server).some(k => k.indexOf('school|') === 0)) {
+          const hasEverHadSchool = rows.some(r => r && (r.kind === 'school' || (r.kind === 'meta' && r.rid === 'order')));
+          if (!Object.keys(server).some(k => k.indexOf('school|') === 0) && !hasEverHadSchool) {
             // empty cloud: this device seeds it
             syncSnap = {}; saveSyncSnap();
             return;
@@ -7615,9 +7616,20 @@ function speakSchoolQuantity(school, opts = {}) {
       }
     }
 
-    window.addEventListener('online', () => { if (syncUser) { setSyncState('loading'); syncPullAll(); } });
+    window.addEventListener('online', () => {
+      if (!syncUser) return;
+      setSyncState('loading');
+      syncPullAll();
+      if (!syncChannelOk()) syncSubscribe();
+    });
     window.addEventListener('offline', () => { if (syncUser) setSyncState('offline'); });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncUser) { syncPullAll(); maybeAutoWorksSync(30000); } });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && syncUser) {
+        syncPullAll();
+        if (!syncChannelOk() && navigator.onLine !== false && Date.now() - syncLastSubscribeAt > 5000) syncSubscribe();
+        maybeAutoWorksSync(30000);
+      }
+    });
 
     // ---------- sync modal ----------
     function askSyncConflict() {
@@ -8547,7 +8559,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-01.3';
+    var NK_APP_VERSION = '2026-12-01.4';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-11-27.8';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
