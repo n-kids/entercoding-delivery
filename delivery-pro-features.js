@@ -140,14 +140,39 @@
     const arr = Array.isArray(data[todayStr()]) ? data[todayStr()] : [];
     return new Set(arr.map(x => Number(x)));
   }
+  function getTodayPickupCourseSet() {
+    const data = loadCourseData();
+    const arr = Array.isArray(data[todayStr() + ':pickups']) ? data[todayStr() + ':pickups'] : [];
+    return new Set(arr.map(x => String(x)).filter(Boolean));
+  }
+  function getTodayCourseTotalCount() {
+    return getTodayCourseSet().size + getTodayPickupCourseSet().size;
+  }
   function saveTodayCourseSet(set) {
     const tKey = todayStr();
     const data = loadCourseData();
     const cutoff = shiftDay(tKey, -7);
-    Object.keys(data).forEach(k => { if (k < cutoff) delete data[k]; });
+    Object.keys(data).forEach(k => { if (k.slice(0, 10) < cutoff) delete data[k]; });
     const arr = [...set].filter(x => isFinite(x)).sort((a, b) => a - b);
     if (arr.length) data[tKey] = arr;
     else delete data[tKey];
+    try {
+      const next = JSON.stringify(data);
+      if (next !== localStorage.getItem(COURSE_KEY)) {
+        localStorage.setItem(COURSE_KEY, next);
+        if (typeof scheduleSync === 'function') scheduleSync();
+      }
+    } catch (e) {}
+  }
+  function saveTodayPickupCourseSet(set) {
+    const tKey = todayStr();
+    const pKey = tKey + ':pickups';
+    const data = loadCourseData();
+    const cutoff = shiftDay(tKey, -7);
+    Object.keys(data).forEach(k => { if (k.slice(0, 10) < cutoff) delete data[k]; });
+    const arr = [...set].map(x => String(x)).filter(Boolean).sort();
+    if (arr.length) data[pKey] = arr;
+    else delete data[pKey];
     try {
       const next = JSON.stringify(data);
       if (next !== localStorage.getItem(COURSE_KEY)) {
@@ -334,6 +359,10 @@
     if (Array.isArray(course[tKey]) && course[tKey].length) {
       m['meta|todayCourse:' + tKey] = course[tKey];
     }
+    const pkKey = tKey + ':pickups';
+    if (Array.isArray(course[pkKey]) && course[pkKey].length) {
+      m['meta|todayCoursePickups:' + tKey] = course[pkKey];
+    }
 
     const photos = loadPhotoStore();
     Object.entries(photos).forEach(([k, arr]) => {
@@ -359,12 +388,14 @@
       });
       if (changed) saveMasterDb(local, { skipSync: true });
     }
-    // 2. Today course
+    // 2. Today course (schools + pickups)
     const tKey = todayStr();
     const rk = 'meta|todayCourse:' + tKey;
-    if (Array.isArray(m[rk])) {
+    const rpk = 'meta|todayCoursePickups:' + tKey;
+    if (Array.isArray(m[rk]) || Array.isArray(m[rpk])) {
       const course = loadCourseData();
-      course[tKey] = m[rk].map(Number).filter(isFinite);
+      if (Array.isArray(m[rk])) course[tKey] = m[rk].map(Number).filter(isFinite);
+      if (Array.isArray(m[rpk])) course[tKey + ':pickups'] = m[rpk].map(x => String(x)).filter(Boolean);
       try { localStorage.setItem(COURSE_KEY, JSON.stringify(course)); } catch (e) {}
     }
     // 3. Proof photos merge
@@ -705,10 +736,10 @@
   // 툴바 동기화 + 카드 데코레이션 (Feature #2, #4, #5, #7, #8)
   // =========================================================================
   function syncToolbarState() {
-    const cSet = getTodayCourseSet();
+    const totalCourse = getTodayCourseTotalCount();
     const courseBtn = document.getElementById('nkToggleCourseFilterBtn');
     if (courseBtn) {
-      courseBtn.textContent = `⭐ 오늘 코스 (${cSet.size})`;
+      courseBtn.textContent = `⭐ 오늘 코스 (${totalCourse})`;
       courseBtn.classList.toggle('star-on', filterCourseOnly);
     }
     const sel = document.getElementById('nkDeliveryAssigneeFilter');
@@ -863,84 +894,118 @@
   // =========================================================================
   // Feature #2: 통합 최단 동선 계산 엔진 (정규 납품 + 회수·반품 + 추가 납품)
   // =========================================================================
+  function normalizeKindSet(kinds) {
+    if (kinds instanceof Set) return new Set([...kinds]);
+    if (Array.isArray(kinds)) return new Set(kinds);
+    return new Set(['delivery', 'extra', 'return']);
+  }
+
   function buildUnifiedStops(opts = {}) {
     const comp = getCompleted();
     const cSet = getTodayCourseSet();
+    const pSet = getTodayPickupCourseSet();
+    const hasAnyCourse = cSet.size > 0 || pSet.size > 0;
     const useCourse = opts.courseOnly ?? filterCourseOnly;
     const assignee = opts.assignee ?? filterAssignee;
     const includeDone = !!opts.includeDone;
+    const excludeFuture = opts.excludeFuture !== false;
+    const kindSet = normalizeKindSet(opts.kinds);
+    const allowDelivery = kindSet.has('delivery');
+    const allowExtra = kindSet.has('extra');
+    const allowReturn = kindSet.has('return');
+    const selectedKeys = opts.selectedKeys instanceof Set && opts.selectedKeys.size > 0 ? opts.selectedKeys : null;
 
     const stops = [];
     const schoolStopMap = new Map();
 
-    getSchools().forEach(s => {
-      const isDone = !!comp[s.id];
-      if (!includeDone && isDone) return;
-      if (useCourse && cSet.size > 0 && !cSet.has(Number(s.id))) return;
-      if (assignee === '__none__' && s.assignee) return;
-      if (assignee && assignee !== '__none__' && String(s.assignee || '').trim() !== assignee) return;
-      const c = typeof getSchoolCoords === 'function' ? getSchoolCoords(s) : null;
-      const ok = c && typeof hasCoords === 'function' && hasCoords(c);
-      const vw = String((s.fieldOps && s.fieldOps.visitWindow) || '');
-      const prio = vw.includes('오전') ? 0 : vw.includes('오후') ? 2 : 1;
-      const stop = {
-        key: 's:' + s.id,
-        kind: 'delivery',
-        school: s,
-        pickups: [],
-        name: s.name,
-        address: s.address || '',
-        lat: ok ? Number(c.lat) : null,
-        lng: ok ? Number(c.lng) : null,
-        done: isDone,
-        prio,
-        qtyText: typeof totalLabel === 'function' ? totalLabel(s) : '',
-        visitWindow: vw,
-        memo: (s.fieldOps && s.fieldOps.memo) || ''
-      };
-      stops.push(stop);
-      schoolStopMap.set(Number(s.id), stop);
-    });
-
-    const pickupGroupMap = new Map();
-    getPickups().forEach(p => {
-      if (!p) return;
-      const isDone = !!p.done;
-      if (!includeDone && isDone) return;
-      if (assignee && assignee !== '__none__' && p.assignee && !String(p.assignee).includes(assignee)) return;
-      if (p.schoolId && schoolStopMap.has(Number(p.schoolId))) {
-        schoolStopMap.get(Number(p.schoolId)).pickups.push(p);
-        return;
-      }
-      const isExtra = typeof pkGroupOf === 'function' ? pkGroupOf(p) === 'extra' : false;
-      const gk = (p.schoolId ? 'sid:' + p.schoolId : 'nm:' + normSchoolKey(p.school || p.title || p.id)) + ':' + (isExtra ? 'ex' : 'rt');
-      if (!pickupGroupMap.has(gk)) {
-        const pc = typeof pkCoords === 'function' ? pkCoords(p) : null;
-        const ok = pc && typeof hasCoords === 'function' && hasCoords(pc);
-        pickupGroupMap.set(gk, {
-          key: 'p:' + p.id,
-          kind: isExtra ? 'extra' : 'return',
-          school: null,
+    if (allowDelivery) {
+      getSchools().forEach(s => {
+        const isDone = !!comp[s.id];
+        if (!includeDone && isDone) return;
+        if (excludeFuture && !isDone && typeof window.isSchoolScheduledFuture === 'function' && window.isSchoolScheduledFuture(s)) return;
+        if (selectedKeys && !selectedKeys.has('s:' + s.id)) return;
+        if (!selectedKeys && useCourse && hasAnyCourse && !cSet.has(Number(s.id))) return;
+        if (assignee === '__none__' && s.assignee) return;
+        if (assignee && assignee !== '__none__' && String(s.assignee || '').trim() !== assignee) return;
+        const c = typeof getSchoolCoords === 'function' ? getSchoolCoords(s) : null;
+        const ok = c && typeof hasCoords === 'function' && hasCoords(c);
+        const vw = String((s.fieldOps && s.fieldOps.visitWindow) || '');
+        const prio = vw.includes('오전') ? 0 : vw.includes('오후') ? 2 : 1;
+        const stop = {
+          key: 's:' + s.id,
+          kind: 'delivery',
+          school: s,
           pickups: [],
-          name: p.school || p.title || '할 일',
-          address: p.address || '',
-          lat: ok ? Number(pc.lat) : null,
-          lng: ok ? Number(pc.lng) : null,
+          name: s.name,
+          address: s.address || '',
+          lat: ok ? Number(c.lat) : null,
+          lng: ok ? Number(c.lng) : null,
           done: isDone,
-          prio: 1,
-          qtyText: '',
-          visitWindow: '',
-          memo: p.memo || ''
-        });
-      }
-      const grp = pickupGroupMap.get(gk);
-      grp.pickups.push(p);
-      if (!isDone) grp.done = false;
-    });
-    pickupGroupMap.forEach(g => {
-      g.qtyText = g.pickups.map(p => `[${p.type}] ${p.items || p.title || ''}`).join(' / ');
-      stops.push(g);
-    });
+          prio,
+          qtyText: typeof totalLabel === 'function' ? totalLabel(s) : '',
+          visitWindow: vw,
+          memo: (s.fieldOps && s.fieldOps.memo) || ''
+        };
+        stops.push(stop);
+        schoolStopMap.set(Number(s.id), stop);
+      });
+    }
+
+    if (allowExtra || allowReturn) {
+      const pickupGroupMap = new Map();
+      getPickups().forEach(p => {
+        if (!p) return;
+        if (typeof pkIsHiddenDup === 'function' && pkIsHiddenDup(p)) return;
+        const isDone = !!p.done;
+        if (!includeDone && isDone) return;
+        if (excludeFuture && !isDone && typeof window.isPickupScheduledFuture === 'function' && window.isPickupScheduledFuture(p)) return;
+        const isExtra = typeof pkGroupOf === 'function' ? pkGroupOf(p) === 'extra' : false;
+        if (isExtra && !allowExtra) return;
+        if (!isExtra && !allowReturn) return;
+        if (selectedKeys && !selectedKeys.has('p:' + p.id)) return;
+        if (!selectedKeys && useCourse && hasAnyCourse) {
+          if (pSet.size > 0) {
+            if (!pSet.has(String(p.id))) return;
+          } else if (cSet.size > 0) {
+            if (!p.schoolId || !cSet.has(Number(p.schoolId))) return;
+          }
+        }
+        if (assignee === '__none__' && p.assignee) return;
+        if (assignee && assignee !== '__none__' && p.assignee && !String(p.assignee).includes(assignee)) return;
+        if (p.schoolId && schoolStopMap.has(Number(p.schoolId))) {
+          schoolStopMap.get(Number(p.schoolId)).pickups.push(p);
+          return;
+        }
+        const gk = (p.schoolId ? 'sid:' + p.schoolId : 'nm:' + normSchoolKey(p.school || p.title || p.id)) + ':' + (isExtra ? 'ex' : 'rt');
+        if (!pickupGroupMap.has(gk)) {
+          const pc = typeof pkCoords === 'function' ? pkCoords(p) : null;
+          const ok = pc && typeof hasCoords === 'function' && hasCoords(pc);
+          const linkedS = p.schoolId ? getSchools().find(x => Number(x.id) === Number(p.schoolId)) : null;
+          pickupGroupMap.set(gk, {
+            key: 'p:' + p.id,
+            kind: isExtra ? 'extra' : 'return',
+            school: null,
+            pickups: [],
+            name: (linkedS && linkedS.name) || p.school || p.title || '할 일',
+            address: (linkedS && linkedS.address) || p.address || '',
+            lat: ok ? Number(pc.lat) : null,
+            lng: ok ? Number(pc.lng) : null,
+            done: isDone,
+            prio: 1,
+            qtyText: '',
+            visitWindow: '',
+            memo: p.memo || ''
+          });
+        }
+        const grp = pickupGroupMap.get(gk);
+        grp.pickups.push(p);
+        if (!isDone) grp.done = false;
+      });
+      pickupGroupMap.forEach(g => {
+        g.qtyText = g.pickups.map(p => `[${p.type}] ${p.items || p.title || ''}`).join(' / ');
+        stops.push(g);
+      });
+    }
 
     const withCoords = stops.filter(x => !x.done && x.lat !== null && x.lng !== null);
     const rest = stops.filter(x => x.done || x.lat === null || x.lng === null);
@@ -1020,8 +1085,9 @@
     <div class="nk-pill-bar" id="nkMapFilterBar">
       <button type="button" data-mf="all" aria-pressed="true">전체</button>
       <button type="button" data-mf="delivery" aria-pressed="false">📦 정규 납품</button>
-      <button type="button" data-mf="return" aria-pressed="false">↩️ 회수·반품</button>
+      <button type="button" data-mf="extra_return" aria-pressed="false">➕·↩️ 추가+회수</button>
       <button type="button" data-mf="extra" aria-pressed="false">➕ 추가 납품</button>
+      <button type="button" data-mf="return" aria-pressed="false">↩️ 회수·반품</button>
       <button type="button" id="nkMapHideDoneBtn" aria-pressed="true">완료 숨김</button>
       <button type="button" id="nkMapFitBtn">🎯 전체 맞춤</button>
     </div>
@@ -1036,6 +1102,23 @@
   document.body.appendChild(mapDlg);
 
   let ovMap = null, ovLayer = null, ovMapFilter = 'all', ovHideDone = true;
+  let routeSelectedKinds = new Set(['delivery', 'extra', 'return']);
+  let routeExcludeFuture = true;
+
+  function mapKindsForFilter(mf) {
+    if (mf === 'delivery') return ['delivery'];
+    if (mf === 'extra') return ['extra'];
+    if (mf === 'return') return ['return'];
+    if (mf === 'extra_return') return ['extra', 'return'];
+    if (mf === 'custom') return [...routeSelectedKinds];
+    return ['delivery', 'extra', 'return'];
+  }
+
+  function syncMapFilterPills() {
+    mapDlg.querySelectorAll('[data-mf]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-mf') === ovMapFilter));
+    });
+  }
 
   async function renderOverviewMap() {
     const canvas = document.getElementById('nkOverviewMapCanvas');
@@ -1053,16 +1136,15 @@
       ovLayer = window.L.layerGroup().addTo(ovMap);
     }
     ovLayer.clearLayers();
+    syncMapFilterPills();
 
-    const { ordered, all, totalMeters } = buildUnifiedStops({ includeDone: !ovHideDone });
-    const visible = all.filter(st => {
-      if (st.lat === null || st.lng === null) return false;
-      if (ovHideDone && st.done) return false;
-      if (ovMapFilter === 'delivery') return st.kind === 'delivery';
-      if (ovMapFilter === 'return') return st.kind === 'return' || (st.pickups || []).some(p => (typeof pkGroupOf === 'function' ? pkGroupOf(p) !== 'extra' : true));
-      if (ovMapFilter === 'extra') return st.kind === 'extra' || (st.pickups || []).some(p => (typeof pkGroupOf === 'function' ? pkGroupOf(p) === 'extra' : false));
-      return true;
+    const activeKinds = mapKindsForFilter(ovMapFilter);
+    const { ordered, all, totalMeters } = buildUnifiedStops({
+      includeDone: !ovHideDone,
+      kinds: activeKinds,
+      excludeFuture: routeExcludeFuture
     });
+    const visible = all.filter(st => st.lat !== null && st.lng !== null && (!ovHideDone || !st.done));
 
     const bounds = [];
     const pos = bridge().getUserPos ? bridge().getUserPos() : null;
@@ -1103,8 +1185,9 @@
       bounds.push([st.lat, st.lng]);
     });
 
+    const kindLabel = activeKinds.map(k => ({ delivery: '정규', extra: '추가', return: '회수' }[k])).join('+');
     document.getElementById('nkOverviewMapMeta').textContent =
-      `표시 중 ${visible.length}곳 · 미완료 추천 동선 약 ${(totalMeters / 1000).toFixed(1)}km${filterCourseOnly ? ' (오늘 코스 적용)' : ''}${filterAssignee ? ` (담당: ${filterAssignee})` : ''}`;
+      `[${kindLabel}] 표시 중 ${visible.length}곳 · 미완료 추천 동선 약 ${(totalMeters / 1000).toFixed(1)}km${filterCourseOnly ? ' (선택 코스 적용)' : ''}${filterAssignee ? ` (담당: ${filterAssignee})` : ''}`;
 
     setTimeout(() => {
       ovMap.invalidateSize();
@@ -1113,7 +1196,8 @@
     }, 80);
   }
 
-  function openOverviewMapDialog() {
+  function openOverviewMapDialog(presetFilter) {
+    if (typeof presetFilter === 'string' && presetFilter) ovMapFilter = presetFilter;
     mapDlg.showModal();
     renderOverviewMap();
   }
@@ -1124,7 +1208,7 @@
     const mf = e.target.closest('[data-mf]');
     if (mf) {
       ovMapFilter = mf.getAttribute('data-mf');
-      mapDlg.querySelectorAll('[data-mf]').forEach(b => b.setAttribute('aria-pressed', String(b === mf)));
+      syncMapFilterPills();
       renderOverviewMap();
       return;
     }
@@ -1169,7 +1253,7 @@
   });
 
   // =========================================================================
-  // Feature #2A: 통합 최단 동선 시트 (#nkUnifiedRouteDialog) + 오늘 코스 선택 (#nkCourseDialog)
+  // Feature #2A: 통합·선택 최단 동선 시트 (#nkUnifiedRouteDialog) + 코스 선택 (#nkCourseDialog)
   // =========================================================================
   const routeDlg = document.createElement('dialog');
   routeDlg.id = 'nkUnifiedRouteDialog';
@@ -1177,31 +1261,88 @@
   routeDlg.innerHTML = `
     <div class="nk-pro-head">
       <div>
-        <h2>🧭 통합 최단 동선 (정규 + 회수 + 추가)</h2>
+        <h2>🧭 최단 동선 만들기 (정규 · 추가 · 회수 선택)</h2>
         <p class="sub" id="nkUnifiedRouteMeta" style="margin:0"></p>
       </div>
       <button type="button" class="nk-pro-close" data-close-dlg>✕</button>
     </div>
+    <div class="nk-pill-bar" id="nkRouteKindBar">
+      <button type="button" data-rk="delivery" aria-pressed="true">📦 정규 납품</button>
+      <button type="button" data-rk="extra" aria-pressed="true">➕ 추가 납품</button>
+      <button type="button" data-rk="return" aria-pressed="true">↩️ 회수·반품</button>
+      <button type="button" data-rk-preset="all">전체</button>
+      <button type="button" data-rk-preset="extra_return">추가+회수만</button>
+      <button type="button" data-rk-preset="extra">추가만</button>
+      <button type="button" data-rk-preset="return">회수만</button>
+      <button type="button" id="nkRouteExcludeFutureBtn" aria-pressed="true">📅 지정일 전 제외</button>
+      <button type="button" id="nkRouteCourseOnlyBtn" aria-pressed="false">⭐ 선택 코스만</button>
+    </div>
     <div class="nk-pill-bar">
       <button type="button" id="nkRouteOpenMapBtn" class="on">🗺️ 지도로 보기</button>
-      <button type="button" id="nkRouteSaveOrderBtn">✓ 정규 원 순서에 반영</button>
+      <button type="button" id="nkRouteOpenCourseBtn">☑️ 방문지 직접 고르기</button>
+      <button type="button" id="nkRouteStartFirstBtn">🟢 1번 내비 출발</button>
+      <button type="button" id="nkRouteSaveOrderBtn">✓ 정규 원 순서 반영</button>
     </div>
     <div id="nkUnifiedRouteList"></div>
   `;
   document.body.appendChild(routeDlg);
 
   let lastUnifiedStops = [];
+  function syncRouteKindPills() {
+    routeDlg.querySelectorAll('[data-rk]').forEach(b => {
+      const k = b.getAttribute('data-rk');
+      b.setAttribute('aria-pressed', String(routeSelectedKinds.has(k)));
+    });
+    const exBtn = document.getElementById('nkRouteExcludeFutureBtn');
+    if (exBtn) {
+      exBtn.setAttribute('aria-pressed', String(routeExcludeFuture));
+      exBtn.textContent = routeExcludeFuture ? '📅 지정일 전 제외' : '📅 지정일 포함';
+    }
+    const coBtn = document.getElementById('nkRouteCourseOnlyBtn');
+    if (coBtn) {
+      const cnt = getTodayCourseTotalCount();
+      coBtn.setAttribute('aria-pressed', String(filterCourseOnly && cnt > 0));
+      coBtn.textContent = cnt > 0 ? `⭐ 선택 코스만 (${cnt})` : '⭐ 선택 코스 (0)';
+    }
+    const saveBtn = document.getElementById('nkRouteSaveOrderBtn');
+    if (saveBtn) saveBtn.style.display = routeSelectedKinds.has('delivery') ? '' : 'none';
+  }
+
+  function mapFilterFromRouteKinds() {
+    const hasD = routeSelectedKinds.has('delivery');
+    const hasE = routeSelectedKinds.has('extra');
+    const hasR = routeSelectedKinds.has('return');
+    if (hasD && hasE && hasR) return 'all';
+    if (hasD && !hasE && !hasR) return 'delivery';
+    if (!hasD && hasE && hasR) return 'extra_return';
+    if (!hasD && hasE && !hasR) return 'extra';
+    if (!hasD && !hasE && hasR) return 'return';
+    return 'custom';
+  }
+
   function renderUnifiedRoute() {
-    const { ordered, rest, totalMeters } = buildUnifiedStops({ includeDone: false });
+    syncRouteKindPills();
+    const { ordered, rest, totalMeters } = buildUnifiedStops({
+      includeDone: false,
+      kinds: routeSelectedKinds,
+      excludeFuture: routeExcludeFuture
+    });
     lastUnifiedStops = ordered;
+    const kindNames = ['delivery', 'extra', 'return']
+      .filter(k => routeSelectedKinds.has(k))
+      .map(k => ({ delivery: '정규', extra: '추가', return: '회수' }[k]))
+      .join(' + ');
+    const courseTag = filterCourseOnly && getTodayCourseTotalCount() > 0 ? ' · 선택 코스 적용' : '';
     document.getElementById('nkUnifiedRouteMeta').textContent =
-      `미완료 ${ordered.length}곳 (좌표 미등록 ${rest.length}곳) · 예상 총 직선거리 약 ${(totalMeters / 1000).toFixed(1)}km · 오전 필수 원 우선 배치`;
+      `[${kindNames || '선택 없음'}] 미완료 ${ordered.length}곳 (좌표 미등록 ${rest.length}곳) · 예상 총 직선거리 약 ${(totalMeters / 1000).toFixed(1)}km${courseTag}`;
+    const firstBtn = document.getElementById('nkRouteStartFirstBtn');
+    if (firstBtn) firstBtn.disabled = ordered.length === 0;
     const listEl = document.getElementById('nkUnifiedRouteList');
     if (!ordered.length && !rest.length) {
-      listEl.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:24px">현재 조건에 해당하는 미완료 방문지가 없습니다.</p>';
+      listEl.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:24px">선택한 종류/조건에 해당하는 미완료 방문지가 없습니다.</p>';
       return;
     }
-    const rowHtml = (st, idx) => {
+    const rowHtml = (st) => {
       const kindTag = st.kind === 'delivery'
         ? (st.pickups.length ? `📦 정규 + ↩️ ${st.pickups.length}건` : '📦 정규 납품')
         : st.kind === 'extra' ? '➕ 추가 납품' : '↩️ 회수·반품';
@@ -1226,13 +1367,79 @@
     listEl.innerHTML = ordered.map(rowHtml).join('') +
       (rest.length ? `<div style="font-size:11px;color:#94a3b8;margin:10px 0 6px;font-weight:700">좌표 미등록 (${rest.length}곳)</div>` + rest.map(rowHtml).join('') : '');
   }
-  function openUnifiedRouteDialog() {
+  function openUnifiedRouteDialog(opts) {
+    if (opts && opts.kinds) {
+      routeSelectedKinds = normalizeKindSet(opts.kinds);
+    }
+    if (opts && typeof opts.courseOnly === 'boolean') {
+      filterCourseOnly = opts.courseOnly;
+    }
     renderUnifiedRoute();
     routeDlg.showModal();
   }
+  window.nkOpenUnifiedRouteDialog = openUnifiedRouteDialog;
+
   routeDlg.addEventListener('click', (e) => {
     if (e.target.closest('[data-close-dlg]')) { routeDlg.close(); return; }
-    if (e.target.closest('#nkRouteOpenMapBtn')) { routeDlg.close(); openOverviewMapDialog(); return; }
+    const rkBtn = e.target.closest('[data-rk]');
+    if (rkBtn) {
+      const k = rkBtn.getAttribute('data-rk');
+      if (routeSelectedKinds.has(k)) {
+        if (routeSelectedKinds.size <= 1) { toast('최소 1개 이상의 업무 종류를 선택해 주세요.'); return; }
+        routeSelectedKinds.delete(k);
+      } else {
+        routeSelectedKinds.add(k);
+      }
+      renderUnifiedRoute();
+      return;
+    }
+    const preBtn = e.target.closest('[data-rk-preset]');
+    if (preBtn) {
+      const p = preBtn.getAttribute('data-rk-preset');
+      if (p === 'all') routeSelectedKinds = new Set(['delivery', 'extra', 'return']);
+      else if (p === 'extra_return') routeSelectedKinds = new Set(['extra', 'return']);
+      else if (p === 'extra') routeSelectedKinds = new Set(['extra']);
+      else if (p === 'return') routeSelectedKinds = new Set(['return']);
+      renderUnifiedRoute();
+      return;
+    }
+    if (e.target.closest('#nkRouteExcludeFutureBtn')) {
+      routeExcludeFuture = !routeExcludeFuture;
+      renderUnifiedRoute();
+      return;
+    }
+    if (e.target.closest('#nkRouteCourseOnlyBtn')) {
+      const cnt = getTodayCourseTotalCount();
+      if (!filterCourseOnly && cnt === 0) {
+        routeDlg.close();
+        openCourseDialog(routeSelectedKinds.size === 1 ? [...routeSelectedKinds][0] : 'all');
+        return;
+      }
+      filterCourseOnly = !filterCourseOnly;
+      syncToolbarState();
+      if (typeof renderList === 'function') renderList();
+      renderUnifiedRoute();
+      return;
+    }
+    if (e.target.closest('#nkRouteOpenCourseBtn')) {
+      routeDlg.close();
+      const tab = routeSelectedKinds.size === 1 ? [...routeSelectedKinds][0] : 'all';
+      openCourseDialog(tab);
+      return;
+    }
+    if (e.target.closest('#nkRouteOpenMapBtn')) {
+      routeDlg.close();
+      openOverviewMapDialog(mapFilterFromRouteKinds());
+      return;
+    }
+    if (e.target.closest('#nkRouteStartFirstBtn')) {
+      const first = lastUnifiedStops[0];
+      if (!first) { toast('출발할 좌표 등록 목적지가 없습니다.'); return; }
+      routeDlg.close();
+      if (first.kind === 'delivery' && first.school) bridge().openNaviToSchool?.(first.school);
+      else if (first.pickups && first.pickups[0]) bridge().openNaviToPickup?.(first.pickups[0]);
+      return;
+    }
     if (e.target.closest('#nkRouteSaveOrderBtn')) {
       const rank = new Map();
       let seq = 1;
@@ -1266,61 +1473,186 @@
     }
   });
 
-  // 오늘 방문 코스 선택 모달 (#nkCourseDialog)
+  // 오늘 방문 코스 선택 모달 (#nkCourseDialog) — 정규 납품 + 추가 납품 + 회수·반품 개별 선택 지원
   const courseDlg = document.createElement('dialog');
   courseDlg.id = 'nkCourseDialog';
   courseDlg.className = 'nk-pro-dialog';
   courseDlg.innerHTML = `
     <div class="nk-pro-head">
       <div>
-        <h2>⭐ 오늘 방문 코스 선택</h2>
-        <p class="sub" style="margin:0">오늘 출발할 원만 골라두면 동선·지도·미니창을 선택한 원 중심으로 볼 수 있습니다.</p>
+        <h2>⭐ 오늘 방문 코스 · 선택 동선 만들기</h2>
+        <p class="sub" style="margin:0">정규 납품·추가 납품·회수 중 원하는 곳만 골라 오늘 코스 및 최단 동선을 만들 수 있습니다.</p>
       </div>
       <button type="button" class="nk-pro-close" data-close-dlg>✕</button>
     </div>
+    <div class="nk-pill-bar" id="nkCourseTabBar"></div>
     <div class="nk-pill-bar" id="nkCourseRegionQuick"></div>
-    <div id="nkCourseCheckList" style="max-height:50dvh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-bottom:12px"></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end">
+    <div id="nkCourseCheckList" style="max-height:48dvh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-bottom:12px"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end">
       <button type="button" id="nkCourseClearBtn" style="padding:9px 14px;border-radius:10px;background:#334155;color:#e2e8f0;font-weight:800">전체 해제</button>
-      <button type="button" id="nkCourseSaveBtn" style="padding:9px 18px;border-radius:10px;background:#f59e0b;color:#020617;font-weight:900">✓ 오늘 코스 적용</button>
+      <button type="button" id="nkCourseSaveBtn" style="padding:9px 16px;border-radius:10px;background:#f59e0b;color:#020617;font-weight:900">✓ 오늘 코스 적용</button>
+      <button type="button" id="nkCourseBuildRouteBtn" style="padding:9px 16px;border-radius:10px;background:#2563eb;color:#fff;font-weight:900">🧭 선택한 곳 동선 보기</button>
     </div>
   `;
   document.body.appendChild(courseDlg);
 
   let tempCourseSet = new Set();
+  let tempPickupCourseSet = new Set();
+  let courseModalTab = 'all';
+
+  function coursePickupSplit() {
+    const extras = [];
+    const returns = [];
+    getPickups().forEach(p => {
+      if (!p || (typeof pkIsHiddenDup === 'function' && pkIsHiddenDup(p))) return;
+      const isExtra = typeof pkGroupOf === 'function' ? pkGroupOf(p) === 'extra' : false;
+      if (isExtra) extras.push(p);
+      else returns.push(p);
+    });
+    return { extras, returns };
+  }
+
   function renderCourseModal() {
     const schools = getSchools();
     const comp = getCompleted();
+    const { extras, returns } = coursePickupSplit();
+    const selExtraCnt = extras.filter(p => tempPickupCourseSet.has(String(p.id))).length;
+    const selRetCnt = returns.filter(p => tempPickupCourseSet.has(String(p.id))).length;
+    const totalSel = tempCourseSet.size + tempPickupCourseSet.size;
+
+    const tabs = [
+      { key: 'all', label: `전체 (${totalSel})` },
+      { key: 'delivery', label: `📦 정규 납품 (${tempCourseSet.size}/${schools.length})` },
+      { key: 'extra', label: `➕ 추가 납품 (${selExtraCnt}/${extras.length})` },
+      { key: 'return', label: `↩️ 회수·반품 (${selRetCnt}/${returns.length})` }
+    ];
+    document.getElementById('nkCourseTabBar').innerHTML = tabs.map(t =>
+      `<button type="button" data-ctab="${t.key}" aria-pressed="${String(courseModalTab === t.key)}">${esc(t.label)}</button>`
+    ).join('');
+
     const regions = [...new Set(schools.map(s => s.regionGroup || '기타'))];
-    document.getElementById('nkCourseRegionQuick').innerHTML =
-      `<button type="button" data-cr-all="1">미완료 전체 선택</button>` +
-      regions.map(r => `<button type="button" data-cr-region="${esc(r)}">+ ${esc(r)} 전체</button>`).join('');
-    document.getElementById('nkCourseCheckList').innerHTML = schools.map(s => {
-      const checked = tempCourseSet.has(Number(s.id));
-      const done = !!comp[s.id];
-      return `<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:${checked ? '#1e3a5f' : '#16243a'};border:1px solid ${checked ? '#60a5fa' : '#2b3f5e'};cursor:pointer;opacity:${done ? '.5' : '1'}">
-        <input type="checkbox" data-cid="${s.id}" ${checked ? 'checked' : ''} style="width:17px;height:17px">
-        <span style="font-size:12px;font-weight:700;line-height:1.3">${esc(s.name)}<br><small style="color:#94a3b8">${esc(s.regionGroup || '')} ${esc(s.subRegion || '')}${done ? ' · 완료' : ''}</small></span>
-      </label>`;
-    }).join('');
+    const quickBtns = [];
+    if (courseModalTab === 'all' || courseModalTab === 'delivery') {
+      quickBtns.push(`<button type="button" data-cr-all="delivery">📦 정규 미완료 전체</button>`);
+    }
+    if (courseModalTab === 'all' || courseModalTab === 'extra') {
+      quickBtns.push(`<button type="button" data-cr-all="extra">➕ 추가 미완료 전체</button>`);
+    }
+    if (courseModalTab === 'all' || courseModalTab === 'return') {
+      quickBtns.push(`<button type="button" data-cr-all="return">↩️ 회수 미완료 전체</button>`);
+    }
+    if (courseModalTab === 'all' || courseModalTab === 'delivery') {
+      regions.forEach(r => quickBtns.push(`<button type="button" data-cr-region="${esc(r)}">+ ${esc(r)}</button>`));
+    }
+    document.getElementById('nkCourseRegionQuick').innerHTML = quickBtns.join('');
+
+    const cards = [];
+    if (courseModalTab === 'all' || courseModalTab === 'delivery') {
+      schools.forEach(s => {
+        const checked = tempCourseSet.has(Number(s.id));
+        const done = !!comp[s.id];
+        const fut = !done && typeof window.isSchoolScheduledFuture === 'function' && window.isSchoolScheduledFuture(s);
+        const fdt = fut && typeof window.nkSchoolScheduledDate === 'function' ? window.nkSchoolScheduledDate(s).slice(5).replace('-', '.') : '';
+        cards.push(`<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:${checked ? '#1e3a5f' : '#16243a'};border:1px solid ${checked ? '#60a5fa' : '#2b3f5e'};cursor:pointer;opacity:${done ? '.5' : '1'}">
+          <input type="checkbox" data-cid="${s.id}" ${checked ? 'checked' : ''} style="width:17px;height:17px;flex:none">
+          <span style="font-size:12px;font-weight:700;line-height:1.3;min-width:0">📦 ${esc(s.name)}<br><small style="color:#94a3b8">${esc(s.regionGroup || '')} ${esc(s.subRegion || '')}${fdt ? ` · 지정일 ${fdt}` : ''}${done ? ' · 완료' : ''}</small></span>
+        </label>`);
+      });
+    }
+    const pushPickupCards = (arr, icon, activeBg, activeBd) => {
+      arr.forEach(p => {
+        const pid = String(p.id);
+        const checked = tempPickupCourseSet.has(pid);
+        const done = !!p.done;
+        const fut = !done && typeof window.isPickupScheduledFuture === 'function' && window.isPickupScheduledFuture(p);
+        const fdt = fut && typeof window.nkPickupScheduledDate === 'function' ? window.nkPickupScheduledDate(p).slice(5).replace('-', '.') : '';
+        const meta = [p.type || '', p.items || p.title || '', fdt ? `지정일 ${fdt}` : (p.due ? `기한 ${p.due.slice(5).replace('-', '.')}` : ''), done ? '완료' : ''].filter(Boolean).join(' · ');
+        cards.push(`<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:${checked ? activeBg : '#16243a'};border:1px solid ${checked ? activeBd : '#2b3f5e'};cursor:pointer;opacity:${done ? '.5' : '1'}">
+          <input type="checkbox" data-cpid="${esc(pid)}" ${checked ? 'checked' : ''} style="width:17px;height:17px;flex:none">
+          <span style="font-size:12px;font-weight:700;line-height:1.3;min-width:0">${icon} ${esc(p.school || p.title || '업무')}<br><small style="color:#94a3b8">${esc(meta)}</small></span>
+        </label>`);
+      });
+    };
+    if (courseModalTab === 'all' || courseModalTab === 'extra') {
+      pushPickupCards(extras, '➕', '#2e1a4a', '#a78bfa');
+    }
+    if (courseModalTab === 'all' || courseModalTab === 'return') {
+      pushPickupCards(returns, '↩️', '#3f1727', '#fb7185');
+    }
+    document.getElementById('nkCourseCheckList').innerHTML = cards.length
+      ? cards.join('')
+      : '<p style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:18px;font-size:12px">표시할 항목이 없습니다.</p>';
   }
-  function openCourseDialog() {
+
+  function openCourseDialog(initialTab) {
     tempCourseSet = getTodayCourseSet();
+    tempPickupCourseSet = getTodayPickupCourseSet();
+    courseModalTab = (typeof initialTab === 'string' && ['all', 'delivery', 'extra', 'return'].includes(initialTab)) ? initialTab : 'all';
     renderCourseModal();
     courseDlg.showModal();
   }
+  window.nkOpenCourseDialog = openCourseDialog;
+
   courseDlg.addEventListener('change', (e) => {
     const cb = e.target.closest('input[data-cid]');
-    if (!cb) return;
-    const id = Number(cb.getAttribute('data-cid'));
-    if (cb.checked) tempCourseSet.add(id); else tempCourseSet.delete(id);
-    renderCourseModal();
+    if (cb) {
+      const id = Number(cb.getAttribute('data-cid'));
+      if (cb.checked) tempCourseSet.add(id); else tempCourseSet.delete(id);
+      renderCourseModal();
+      return;
+    }
+    const pcb = e.target.closest('input[data-cpid]');
+    if (pcb) {
+      const pid = String(pcb.getAttribute('data-cpid'));
+      if (pcb.checked) tempPickupCourseSet.add(pid); else tempPickupCourseSet.delete(pid);
+      renderCourseModal();
+    }
   });
+
+  function commitCourseSelection() {
+    saveTodayCourseSet(tempCourseSet);
+    saveTodayPickupCourseSet(tempPickupCourseSet);
+    const total = tempCourseSet.size + tempPickupCourseSet.size;
+    filterCourseOnly = total > 0;
+    syncToolbarState();
+    if (typeof renderList === 'function') renderList();
+    if (typeof renderPickups === 'function') { try { renderPickups(); } catch (e) {} }
+    if (typeof syncNativeAndDomOverlays === 'function') syncNativeAndDomOverlays();
+    return total;
+  }
+
   courseDlg.addEventListener('click', (e) => {
     if (e.target.closest('[data-close-dlg]')) { courseDlg.close(); return; }
-    if (e.target.closest('[data-cr-all]')) {
+    const tb = e.target.closest('[data-ctab]');
+    if (tb) {
+      courseModalTab = tb.getAttribute('data-ctab');
+      renderCourseModal();
+      return;
+    }
+    const allBtn = e.target.closest('[data-cr-all]');
+    if (allBtn) {
+      const mode = allBtn.getAttribute('data-cr-all');
       const comp = getCompleted();
-      getSchools().forEach(s => { if (!comp[s.id]) tempCourseSet.add(Number(s.id)); });
+      const { extras, returns } = coursePickupSplit();
+      if (mode === 'delivery') {
+        getSchools().forEach(s => {
+          if (comp[s.id]) return;
+          if (routeExcludeFuture && typeof window.isSchoolScheduledFuture === 'function' && window.isSchoolScheduledFuture(s)) return;
+          tempCourseSet.add(Number(s.id));
+        });
+      } else if (mode === 'extra') {
+        extras.forEach(p => {
+          if (p.done) return;
+          if (routeExcludeFuture && typeof window.isPickupScheduledFuture === 'function' && window.isPickupScheduledFuture(p)) return;
+          tempPickupCourseSet.add(String(p.id));
+        });
+      } else if (mode === 'return') {
+        returns.forEach(p => {
+          if (p.done) return;
+          if (routeExcludeFuture && typeof window.isPickupScheduledFuture === 'function' && window.isPickupScheduledFuture(p)) return;
+          tempPickupCourseSet.add(String(p.id));
+        });
+      }
       renderCourseModal();
       return;
     }
@@ -1332,14 +1664,29 @@
       renderCourseModal();
       return;
     }
-    if (e.target.closest('#nkCourseClearBtn')) { tempCourseSet.clear(); renderCourseModal(); return; }
+    if (e.target.closest('#nkCourseClearBtn')) {
+      tempCourseSet.clear();
+      tempPickupCourseSet.clear();
+      renderCourseModal();
+      return;
+    }
     if (e.target.closest('#nkCourseSaveBtn')) {
-      saveTodayCourseSet(tempCourseSet);
-      filterCourseOnly = tempCourseSet.size > 0;
+      const total = commitCourseSelection();
       courseDlg.close();
-      if (typeof renderList === 'function') renderList();
-      if (typeof syncNativeAndDomOverlays === 'function') syncNativeAndDomOverlays();
-      toast(tempCourseSet.size ? `⭐ 오늘 방문 코스 ${tempCourseSet.size}곳을 설정했습니다.` : '오늘 방문 코스를 해제했습니다.');
+      toast(total ? `⭐ 오늘 방문 코스 ${total}건(정규 ${tempCourseSet.size} · 추가/회수 ${tempPickupCourseSet.size})을 설정했습니다.` : '오늘 방문 코스를 해제했습니다.');
+      return;
+    }
+    if (e.target.closest('#nkCourseBuildRouteBtn')) {
+      const total = commitCourseSelection();
+      if (!total) { toast('동선을 만들 방문지를 1개 이상 선택해 주세요.'); return; }
+      const { extras, returns } = coursePickupSplit();
+      const kinds = new Set();
+      if (tempCourseSet.size > 0) kinds.add('delivery');
+      if (extras.some(p => tempPickupCourseSet.has(String(p.id)))) kinds.add('extra');
+      if (returns.some(p => tempPickupCourseSet.has(String(p.id)))) kinds.add('return');
+      if (!kinds.size) kinds.add('delivery');
+      courseDlg.close();
+      openUnifiedRouteDialog({ kinds, courseOnly: true });
     }
   });
 
@@ -1912,18 +2259,89 @@
   });
 
   // =========================================================================
-  // 툴바 버튼 이벤트 연결 & 초기 실행
+  // 툴바 버튼 이벤트 연결 & 회수/추가 탭 동선 만들기 연결
   // =========================================================================
-  document.getElementById('nkOpenOverviewMapBtn')?.addEventListener('click', openOverviewMapDialog);
-  document.getElementById('nkOpenUnifiedRouteBtn')?.addEventListener('click', openUnifiedRouteDialog);
+  function currentPickupKindMode() {
+    try { return (typeof pkMode !== 'undefined' && pkMode === 'extra') ? 'extra' : 'return'; } catch (e) { return 'return'; }
+  }
+
+  function installPickupRouteButtons() {
+    const clearBtn = document.getElementById('pkClearDoneBtn');
+    if (!clearBtn || document.getElementById('nkPkOpenRouteBtn')) return;
+    const routeBtn = document.createElement('button');
+    routeBtn.id = 'nkPkOpenRouteBtn';
+    routeBtn.type = 'button';
+    routeBtn.className = 'shrink-0 px-2.5 py-2 rounded-lg text-xs font-extrabold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/40 transition';
+    routeBtn.textContent = '🧭 동선 만들기';
+    routeBtn.addEventListener('click', () => {
+      openUnifiedRouteDialog({ kinds: [currentPickupKindMode()] });
+    });
+
+    const pickBtn = document.createElement('button');
+    pickBtn.id = 'nkPkOpenCourseBtn';
+    pickBtn.type = 'button';
+    pickBtn.className = 'shrink-0 px-2.5 py-2 rounded-lg text-xs font-extrabold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 transition';
+    pickBtn.textContent = '☑️ 선택 동선';
+    pickBtn.addEventListener('click', () => {
+      openCourseDialog(currentPickupKindMode());
+    });
+
+    clearBtn.before(routeBtn, pickBtn);
+  }
+
+  function decoratePickupCourseBadges() {
+    const pkList = document.getElementById('pkList');
+    if (!pkList) return;
+    const pSet = getTodayPickupCourseSet();
+    pkList.querySelectorAll('[data-pk-card]').forEach(card => {
+      const pid = String(card.getAttribute('data-pk-card') || '');
+      if (!pid) return;
+      const slot = card.querySelector('.nk-pk-meta-tags');
+      if (!slot) return;
+      const on = pSet.has(pid);
+      let btn = slot.querySelector('[data-pro-pk-course]');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-pro-pk-course', pid);
+        slot.appendChild(btn);
+      }
+      btn.className = `nk-badge nk-badge-course ${on ? 'on' : ''}`;
+      btn.textContent = on ? '★ 코스 선택됨' : '☆ 코스 추가';
+    });
+  }
+
+  const pkListEl = document.getElementById('pkList');
+  if (pkListEl) {
+    pkListEl.addEventListener('click', (e) => {
+      const cb = e.target.closest('[data-pro-pk-course]');
+      if (!cb) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const pid = String(cb.getAttribute('data-pro-pk-course') || '');
+      if (!pid) return;
+      const set = getTodayPickupCourseSet();
+      if (set.has(pid)) set.delete(pid); else set.add(pid);
+      saveTodayPickupCourseSet(set);
+      syncToolbarState();
+      decoratePickupCourseBadges();
+      if (routeDlg.open) renderUnifiedRoute();
+    });
+    const pkObs = new MutationObserver(() => decoratePickupCourseBadges());
+    pkObs.observe(pkListEl, { childList: true });
+  }
+
+  document.getElementById('nkOpenOverviewMapBtn')?.addEventListener('click', () => openOverviewMapDialog());
+  document.getElementById('nkOpenUnifiedRouteBtn')?.addEventListener('click', () => openUnifiedRouteDialog());
   document.getElementById('nkToggleCourseFilterBtn')?.addEventListener('click', () => {
-    const cSet = getTodayCourseSet();
-    if (!filterCourseOnly && !cSet.size) { openCourseDialog(); return; }
+    const totalCourse = getTodayCourseTotalCount();
+    if (!filterCourseOnly && !totalCourse) { openCourseDialog(); return; }
     filterCourseOnly = !filterCourseOnly;
+    syncToolbarState();
     if (typeof renderList === 'function') renderList();
     if (typeof syncNativeAndDomOverlays === 'function') syncNativeAndDomOverlays();
   });
-  document.getElementById('nkOpenCoursePickerBtn')?.addEventListener('click', openCourseDialog);
+  document.getElementById('nkOpenCoursePickerBtn')?.addEventListener('click', () => openCourseDialog());
   document.getElementById('nkDeliveryAssigneeFilter')?.addEventListener('change', (e) => {
     filterAssignee = e.target.value;
     if (typeof renderList === 'function') renderList();
@@ -1940,6 +2358,7 @@
 
   window.nkOnProDataUpdated = function () {
     syncToolbarState();
+    decoratePickupCourseBadges();
     refreshRevisitBanner();
     if (mapDlg.open) renderOverviewMap();
     if (routeDlg.open) renderUnifiedRoute();
@@ -1949,8 +2368,10 @@
 
   // 초기 마스터 시드 & UI 장식
   try {
+    installPickupRouteButtons();
     recordSchoolsToMaster(getSchools(), { skipSync: true });
     window.nkDecorateDeliveryUi();
+    decoratePickupCourseBadges();
     setTimeout(() => { flushOrderSyncQueue(); }, 2500);
   } catch (e) {}
 })();
