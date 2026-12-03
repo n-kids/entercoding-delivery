@@ -1363,20 +1363,21 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
       </div>
       <label class="block"><span class="text-[11px] font-bold text-slate-400">원 이름</span>
         <input id="pkEdSchool" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="예: 연천초병설유치원" class="mt-1 w-full bg-slate-800 text-white text-base rounded-xl px-3 py-2.5 border border-slate-700"></label>
-      <div class="grid grid-cols-2 gap-2">
-        <label class="block"><span class="text-[11px] font-bold text-slate-400">종류</span>
+      <div class="grid grid-cols-2 gap-2 items-end">
+        <label class="block min-w-0"><span class="text-[11px] font-bold text-slate-400">종류</span>
           <select id="pkEdType" class="mt-1 w-full bg-slate-800 text-white text-base rounded-xl px-3 py-2.5 border border-slate-700">
             <option>회수</option><option>반품</option><option>추가</option><option>교구</option><option>A/S</option><option>증정</option><option>방문</option><option>기타</option>
           </select></label>
-        <label class="block"><span class="text-[11px] font-bold text-slate-400">기한·지정일 (당일 전 알림·팝업 제외)</span>
-          <input id="pkEdDue" type="date" class="mt-1 w-full bg-slate-800 text-white text-base rounded-xl px-3 py-2 border border-slate-700"></label>
+        <label class="block min-w-0"><span class="text-[11px] font-bold text-slate-400">기한·지정일</span>
+          <input id="pkEdDue" type="date" class="mt-1 w-full bg-slate-800 text-white text-base rounded-xl px-3 py-2.5 border border-slate-700"></label>
       </div>
+      <p class="text-[11px] text-slate-400 leading-snug -mt-1">※ 지정일이 오늘 이후면 당일 전까지 알림·팝업에서 자동 제외됩니다.</p>
       <label class="block"><span class="text-[11px] font-bold text-slate-400">품목·내용</span>
         <textarea id="pkEdItems" rows="2" placeholder="예: 마음빛깔 2단계 5개 (오배송)" class="mt-1 w-full bg-slate-800 text-white text-base rounded-xl px-3 py-2.5 border border-slate-700"></textarea></label>
-      <div class="grid grid-cols-2 gap-2">
-        <label class="block"><span class="text-[11px] font-bold text-slate-400">담당자</span>
+      <div class="grid grid-cols-2 gap-2 items-end">
+        <label class="block min-w-0"><span class="text-[11px] font-bold text-slate-400">담당자</span>
           <input id="pkEdAssignee" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="예: 홍길동, 김철수" class="mt-1 w-full bg-slate-800 text-white text-base rounded-xl px-3 py-2.5 border border-slate-700"></label>
-        <label class="block"><span class="text-[11px] font-bold text-slate-400">주소 (선택)</span>
+        <label class="block min-w-0"><span class="text-[11px] font-bold text-slate-400">주소 (선택)</span>
           <input id="pkEdAddress" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="위치 찾기에 사용" class="mt-1 w-full bg-slate-800 text-white text-base rounded-xl px-3 py-2.5 border border-slate-700"></label>
       </div>
       <div id="pkEdMembers" class="hidden -mt-1">
@@ -8759,7 +8760,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-03.3';
+    var NK_APP_VERSION = '2026-12-03.4';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-11-27.8';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [

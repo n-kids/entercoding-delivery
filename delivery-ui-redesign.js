@@ -772,10 +772,11 @@
       color-scheme: light;
     }
 
-    /* Global Unified Textboxes, Textareas, Selects */
-    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]),
+    /* Global Unified Textboxes, Textareas, Selects (Zero-Step Height & Baseline Alignment) */
+    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]):not(.sr-only),
     body.nk-redesign textarea,
     body.nk-redesign select {
+      box-sizing: border-box !important;
       background-color: var(--nk-input-bg) !important;
       color: var(--nk-input-text) !important;
       border: 1.5px solid var(--nk-input-border) !important;
@@ -783,26 +784,25 @@
       font-size: 15px;
       line-height: 1.45;
       caret-color: var(--nk-input-focus);
+      min-width: 0;
+      max-width: 100%;
       transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
     }
     @media (max-width: 639px) {
-      body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]):not([data-imp]),
+      body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]):not([data-imp]):not(.sr-only),
       body.nk-redesign textarea,
       body.nk-redesign select {
         font-size: 16px !important;
       }
     }
-    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="number"]):not([data-imp]),
+    /* Tier A: Standard single-line inputs, dates & selects — pixel-identical 46px height */
+    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]):not([type="number"]):not([data-imp]):not(.sr-only),
     body.nk-redesign select {
-      min-height: 44px;
-      padding: 9px 13px;
-    }
-    body.nk-redesign #nkProToolbar select,
-    body.nk-redesign #radiusSelect,
-    body.nk-redesign #pkFilterPanel select {
-      min-height: 38px !important;
-      padding: 6px 32px 6px 11px !important;
-      font-size: 13px !important;
+      height: 46px !important;
+      min-height: 46px !important;
+      padding: 0 13px !important;
+      line-height: normal !important;
+      vertical-align: middle;
     }
     body.nk-redesign select {
       appearance: none;
@@ -811,8 +811,216 @@
       background-repeat: no-repeat !important;
       background-position: right 10px center !important;
       background-size: 16px 16px !important;
-      padding-right: 34px !important;
+      padding: 0 34px 0 13px !important;
     }
+    body.nk-redesign input[type="date"] {
+      color-scheme: inherit;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      padding: 0 11px !important;
+    }
+    body.nk-redesign input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+    }
+
+    /* Multi-column grid form rows: keep adjacent inputs flush even if a label wraps */
+    body.nk-redesign .grid > * {
+      min-width: 0;
+    }
+    body.nk-redesign .grid > label:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+      display: flex !important;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 5px;
+      min-width: 0;
+    }
+    body.nk-redesign .grid > label:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) > span:first-child {
+      line-height: 1.3;
+      margin: 0 !important;
+    }
+    body.nk-redesign .grid > label:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) > input,
+    body.nk-redesign .grid > label:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) > select,
+    body.nk-redesign .grid > label:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) > textarea {
+      margin-top: 0 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+
+    /* Tier B: Compact toolbar controls (zero step between selects & adjacent buttons) */
+    body.nk-redesign #nkProToolbar select,
+    body.nk-redesign #nkProToolbar button,
+    body.nk-redesign #pkFilterPanel select,
+    body.nk-redesign #pkFilterPanel #pkClearDoneBtn,
+    body.nk-redesign #pkFilterPanel #nkPkOpenRouteBtn,
+    body.nk-redesign #pkFilterPanel #nkPkOpenCourseBtn {
+      box-sizing: border-box !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      font-size: 13px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.nk-redesign #nkProToolbar select,
+    body.nk-redesign #pkFilterPanel select {
+      display: block;
+      padding: 0 30px 0 11px !important;
+    }
+    body.nk-redesign #pkFilterPanel select {
+      min-width: 124px !important;
+      flex: 1 1 132px !important;
+    }
+    body.nk-redesign #pkFilterPanel #pkClearDoneBtn,
+    body.nk-redesign #pkFilterPanel #nkPkOpenRouteBtn,
+    body.nk-redesign #pkFilterPanel #nkPkOpenCourseBtn {
+      padding: 0 11px !important;
+    }
+    body.nk-redesign #radiusSelect {
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 28px 0 10px !important;
+      font-size: 12.5px !important;
+    }
+    /* Pickup scan review inline row: input + select + delete button aligned */
+    body.nk-redesign #pkReviewList input[data-pkr],
+    body.nk-redesign #pkReviewList select[data-pkr],
+    body.nk-redesign #pkReviewList button[data-pkr-del] {
+      box-sizing: border-box !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      font-size: 13px !important;
+    }
+    body.nk-redesign #pkReviewList input[data-pkr] {
+      padding: 0 10px !important;
+    }
+    body.nk-redesign #pkReviewList select[data-pkr] {
+      padding: 0 28px 0 10px !important;
+    }
+    body.nk-redesign #pkReviewList button[data-pkr-del] {
+      width: 38px !important;
+      padding: 0 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Tier C: Paired input/select + button rows across all modals & dialogs */
+    body.nk-redesign #importDriveGoBtn,
+    body.nk-redesign #geoSearchBtn {
+      box-sizing: border-box !important;
+      height: 46px !important;
+      min-height: 46px !important;
+      padding: 0 16px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    body.nk-redesign #itemsModal .items-search input,
+    body.nk-redesign #itemsModal .items-search select,
+    body.nk-redesign #itemsModal .items-search button {
+      box-sizing: border-box !important;
+      height: 44px !important;
+      min-height: 44px !important;
+    }
+    body.nk-redesign #itemsModal .items-search button {
+      padding: 0 14px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px !important;
+    }
+    body.nk-redesign #nkReportPrevDay,
+    body.nk-redesign #nkReportDate,
+    body.nk-redesign #nkReportNextDay,
+    body.nk-redesign #nkReportToday {
+      box-sizing: border-box !important;
+      height: 44px !important;
+      min-height: 44px !important;
+      margin-top: 0 !important;
+    }
+    body.nk-redesign #nkReportAssigneeFilter {
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 28px 0 10px !important;
+      font-size: 12.5px !important;
+    }
+    body.nk-redesign #nkReportChannelSelect,
+    body.nk-redesign #nkReportSendWorksBtn {
+      box-sizing: border-box !important;
+      height: 42px !important;
+      min-height: 42px !important;
+      margin: 0 !important;
+    }
+    body.nk-redesign #nkReportChannelSelect {
+      padding: 0 30px 0 10px !important;
+      font-size: 13px !important;
+    }
+    body.nk-redesign #nkPhotoCaptionInput,
+    body.nk-redesign #nkPhotoDialog label:has(#nkPhotoFileInput) {
+      box-sizing: border-box !important;
+      height: 44px !important;
+      min-height: 44px !important;
+    }
+    body.nk-redesign #nkPhotoDialog label:has(#nkPhotoFileInput) {
+      padding: 0 14px !important;
+      border-radius: 12px !important;
+      white-space: nowrap;
+    }
+    body.nk-redesign #nkMyDriverInput,
+    body.nk-redesign #nkSaveMyDriverBtn,
+    body.nk-redesign #nkBulkRegionSel,
+    body.nk-redesign #nkBulkDriverInp,
+    body.nk-redesign #nkBulkAssignBtn,
+    body.nk-redesign #nkMasterSearchInp,
+    body.nk-redesign #nkMasterSyncCurrentBtn,
+    body.nk-redesign #nkMasterApplyCurrentBtn {
+      box-sizing: border-box !important;
+      height: 42px !important;
+      min-height: 42px !important;
+    }
+    body.nk-redesign #nkSaveMyDriverBtn,
+    body.nk-redesign #nkBulkAssignBtn,
+    body.nk-redesign #nkMasterSyncCurrentBtn,
+    body.nk-redesign #nkMasterApplyCurrentBtn {
+      padding: 0 14px !important;
+      border-radius: 12px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    body.nk-redesign #nkAssigneeDialog input[data-as-sid] {
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 10px !important;
+      font-size: 13px !important;
+    }
+
+    /* School edit modal: align inline label left edges + uniform compact row height */
+    body.nk-redesign #editSchoolListContainer label.flex > span:first-child {
+      min-width: 74px;
+      display: inline-block;
+    }
+    body.nk-redesign #editSchoolListContainer label.flex input[data-edit-id],
+    body.nk-redesign #editSchoolListContainer input[type="number"][data-edit-id],
+    body.nk-redesign #editSchoolListContainer button[data-delprod-id] {
+      box-sizing: border-box !important;
+      height: 38px !important;
+      min-height: 38px !important;
+    }
+    body.nk-redesign #editSchoolListContainer label.flex input[data-edit-id] {
+      padding: 0 10px !important;
+      font-size: 13.5px !important;
+    }
+    body.nk-redesign #editSchoolListContainer button[data-delprod-id] {
+      padding: 0 10px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     body.nk-redesign textarea {
       min-height: 84px;
       padding: 11px 13px !important;
@@ -823,32 +1031,29 @@
       font-variant-numeric: tabular-nums;
       font-weight: 800;
       text-align: center;
-      min-height: 40px;
-      padding: 6px 8px;
+      height: 40px !important;
+      min-height: 40px !important;
+      padding: 0 6px !important;
     }
     body.nk-redesign input[data-imp] {
-      min-height: 36px;
-      padding: 6px 8px;
-      font-size: 13px;
+      height: 34px !important;
+      min-height: 34px !important;
+      padding: 0 7px !important;
+      font-size: 13px !important;
       border-radius: 9px !important;
-    }
-    body.nk-redesign input[type="date"] {
-      color-scheme: inherit;
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
     }
     body.nk-redesign input::placeholder,
     body.nk-redesign textarea::placeholder {
       color: var(--nk-input-placeholder) !important;
       opacity: 1 !important;
     }
-    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover,
+    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.sr-only):hover,
     body.nk-redesign textarea:hover,
     body.nk-redesign select:hover {
       border-color: var(--nk-input-border-hover) !important;
       background-color: var(--nk-input-bg-hover) !important;
     }
-    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.sr-only):focus,
     body.nk-redesign textarea:focus,
     body.nk-redesign select:focus {
       outline: none !important;
@@ -862,17 +1067,34 @@
       cursor: pointer;
     }
 
-    /* Search Inputs Polish */
+    /* Search Inputs + Paired Report Button Polish (zero vertical step) */
     body.nk-redesign #nkDeliverySearchInput,
     body.nk-redesign #nkPickupSearchInput {
+      height: 44px !important;
       min-height: 44px !important;
-      padding: 10px 42px 10px 14px !important;
+      padding: 0 42px 0 14px !important;
       border-radius: 14px !important;
       box-shadow: 0 2px 10px rgba(2, 6, 23, 0.14);
     }
+    body.nk-redesign #nkDeliverySearchWrap .nk-report-btn:not(#nkOpenReportQuickBtn),
+    body.nk-redesign #nkPickupSearchWrap .nk-report-btn,
+    body.nk-redesign #nkDeliverySearchWrap #nkQuickSortCycleBtn,
+    body.nk-redesign #nkDeliverySearchWrap #nkToggleExtraControlsBtn {
+      box-sizing: border-box !important;
+      height: 44px !important;
+      min-height: 44px !important;
+      padding: 0 13px !important;
+      border-radius: 14px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
     body.nk-redesign .nk-clear-btn {
       right: 7px !important;
+      top: 50%;
+      transform: translateY(-50%);
       min-width: 30px !important;
+      height: 30px !important;
       min-height: 30px !important;
       border-radius: 9px !important;
       display: inline-flex;
@@ -923,6 +1145,7 @@
         align-items: flex-end !important;
         padding: 0 !important;
       }
+      body.nk-redesign #pkEditModal > form,
       body.nk-redesign #pkEditModal > div,
       body.nk-redesign #pkDetailModal > div,
       body.nk-redesign #settingsModal > div,
@@ -952,6 +1175,7 @@
     body.nk-redesign.nk-theme-sunlight #opsPanel,
     body.nk-redesign.nk-theme-sunlight #arrivalModal > div,
     body.nk-redesign.nk-theme-sunlight #editModal > div,
+    body.nk-redesign.nk-theme-sunlight #pkEditModal > form,
     body.nk-redesign.nk-theme-sunlight #pkEditModal > div,
     body.nk-redesign.nk-theme-sunlight #pkDetailModal > div,
     body.nk-redesign.nk-theme-sunlight #pkAlertModal > div,
