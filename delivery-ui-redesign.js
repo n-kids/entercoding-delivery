@@ -726,6 +726,314 @@
       color: #9f1239 !important;
       border-color: #fda4af !important;
     }
+
+    /* =====================================================================
+       UI/UX POLISH & UNIFIED TEXTBOX SYSTEM (v2026-12-03.3)
+       - 16px mobile font-size (prevents iOS/WebView focus zoom)
+       - Consistent 44px touch targets, clear focus ring, auto-grow textareas
+       - Native date icon visibility via color-scheme + custom select chevron
+       - Complete Dark & Sunlight High-Contrast parity for all modals/inputs
+       ===================================================================== */
+    body.nk-redesign {
+      --nk-input-bg: #0b1526;
+      --nk-input-bg-hover: #0f1d34;
+      --nk-input-bg-focus: #091324;
+      --nk-input-border: #334a6b;
+      --nk-input-border-hover: #4e6d99;
+      --nk-input-focus: #f59e0b;
+      --nk-input-ring: rgba(245, 158, 11, 0.26);
+      --nk-input-text: #f8fafc;
+      --nk-input-placeholder: #7f97b8;
+      --nk-modal-bg: #101c30;
+      --nk-modal-card: #16253d;
+      --nk-modal-border: #314766;
+      --nk-modal-text: #f1f5f9;
+      --nk-modal-muted: #94a3b8;
+      --nk-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      color-scheme: dark;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.nk-redesign.nk-theme-sunlight {
+      --nk-input-bg: #ffffff;
+      --nk-input-bg-hover: #f8fafc;
+      --nk-input-bg-focus: #ffffff;
+      --nk-input-border: #94a3b8;
+      --nk-input-border-hover: #64748b;
+      --nk-input-focus: #2563eb;
+      --nk-input-ring: rgba(37, 99, 235, 0.2);
+      --nk-input-text: #0f172a;
+      --nk-input-placeholder: #64748b;
+      --nk-modal-bg: #ffffff;
+      --nk-modal-card: #f8fafc;
+      --nk-modal-border: #cbd5e1;
+      --nk-modal-text: #0f172a;
+      --nk-modal-muted: #475569;
+      --nk-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      color-scheme: light;
+    }
+
+    /* Global Unified Textboxes, Textareas, Selects */
+    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]),
+    body.nk-redesign textarea,
+    body.nk-redesign select {
+      background-color: var(--nk-input-bg) !important;
+      color: var(--nk-input-text) !important;
+      border: 1.5px solid var(--nk-input-border) !important;
+      border-radius: 12px !important;
+      font-size: 15px;
+      line-height: 1.45;
+      caret-color: var(--nk-input-focus);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    @media (max-width: 639px) {
+      body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]):not([data-imp]),
+      body.nk-redesign textarea,
+      body.nk-redesign select {
+        font-size: 16px !important;
+      }
+    }
+    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="number"]):not([data-imp]),
+    body.nk-redesign select {
+      min-height: 44px;
+      padding: 9px 13px;
+    }
+    body.nk-redesign #nkProToolbar select,
+    body.nk-redesign #radiusSelect,
+    body.nk-redesign #pkFilterPanel select {
+      min-height: 38px !important;
+      padding: 6px 32px 6px 11px !important;
+      font-size: 13px !important;
+    }
+    body.nk-redesign select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: var(--nk-select-arrow) !important;
+      background-repeat: no-repeat !important;
+      background-position: right 10px center !important;
+      background-size: 16px 16px !important;
+      padding-right: 34px !important;
+    }
+    body.nk-redesign textarea {
+      min-height: 84px;
+      padding: 11px 13px !important;
+      line-height: 1.55 !important;
+      resize: vertical;
+    }
+    body.nk-redesign input[type="number"] {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      text-align: center;
+      min-height: 40px;
+      padding: 6px 8px;
+    }
+    body.nk-redesign input[data-imp] {
+      min-height: 36px;
+      padding: 6px 8px;
+      font-size: 13px;
+      border-radius: 9px !important;
+    }
+    body.nk-redesign input[type="date"] {
+      color-scheme: inherit;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+    body.nk-redesign input::placeholder,
+    body.nk-redesign textarea::placeholder {
+      color: var(--nk-input-placeholder) !important;
+      opacity: 1 !important;
+    }
+    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover,
+    body.nk-redesign textarea:hover,
+    body.nk-redesign select:hover {
+      border-color: var(--nk-input-border-hover) !important;
+      background-color: var(--nk-input-bg-hover) !important;
+    }
+    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+    body.nk-redesign textarea:focus,
+    body.nk-redesign select:focus {
+      outline: none !important;
+      border-color: var(--nk-input-focus) !important;
+      background-color: var(--nk-input-bg-focus) !important;
+      box-shadow: 0 0 0 3.5px var(--nk-input-ring) !important;
+    }
+    body.nk-redesign input[type="checkbox"],
+    body.nk-redesign input[type="radio"] {
+      accent-color: var(--nk-input-focus);
+      cursor: pointer;
+    }
+
+    /* Search Inputs Polish */
+    body.nk-redesign #nkDeliverySearchInput,
+    body.nk-redesign #nkPickupSearchInput {
+      min-height: 44px !important;
+      padding: 10px 42px 10px 14px !important;
+      border-radius: 14px !important;
+      box-shadow: 0 2px 10px rgba(2, 6, 23, 0.14);
+    }
+    body.nk-redesign .nk-clear-btn {
+      right: 7px !important;
+      min-width: 30px !important;
+      min-height: 30px !important;
+      border-radius: 9px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Tactile Micro-Interactions & Card Typography Polish */
+    body.nk-redesign button,
+    body.nk-redesign a.dc-button {
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    body.nk-redesign button:active:not(:disabled),
+    body.nk-redesign a.dc-button:active {
+      transform: scale(0.98);
+    }
+    body.nk-redesign #schoolList .dc-card,
+    body.nk-redesign #pkList .dc-card {
+      border-width: 1.5px !important;
+      box-shadow: 0 6px 20px -10px rgba(2, 6, 23, 0.65);
+    }
+    body.nk-redesign #schoolList .dc-card.dc-near,
+    body.nk-redesign #pkList .dc-card.dc-near {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.24), 0 10px 24px -10px rgba(245, 158, 11, 0.35) !important;
+    }
+    body.nk-redesign .dc-step strong,
+    body.nk-redesign .dc-distance,
+    body.nk-redesign .dc-quantity-heading strong,
+    body.nk-redesign .nk-kpi b {
+      font-variant-numeric: tabular-nums;
+    }
+    body.nk-redesign .nk-dialog label,
+    body.nk-redesign .nk-pro-dialog label,
+    body.nk-redesign #pkEditModal label,
+    body.nk-redesign #editModal label,
+    body.nk-redesign #settingsModal label,
+    body.nk-redesign #syncModal label {
+      letter-spacing: -0.01em;
+    }
+
+    /* Mobile Bottom-Sheet Ergonomics for Main Modals */
+    @media (max-width: 639px) {
+      body.nk-redesign #pkEditModal,
+      body.nk-redesign #pkDetailModal,
+      body.nk-redesign #settingsModal,
+      body.nk-redesign #syncModal {
+        align-items: flex-end !important;
+        padding: 0 !important;
+      }
+      body.nk-redesign #pkEditModal > div,
+      body.nk-redesign #pkDetailModal > div,
+      body.nk-redesign #settingsModal > div,
+      body.nk-redesign #syncModal > div {
+        border-radius: 24px 24px 0 0 !important;
+        max-height: 92dvh !important;
+        width: 100% !important;
+      }
+      body.nk-redesign .nk-dialog,
+      body.nk-redesign .nk-pro-dialog,
+      body.nk-redesign .nk-skill-dlg,
+      body.nk-redesign #nkDoneCleanupDialog {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: auto auto 0 auto !important;
+        border-radius: 24px 24px 0 0 !important;
+        max-height: 92dvh !important;
+        padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
+      }
+    }
+
+    /* Complete Sunlight High-Contrast Parity for ALL Modals, Dialogs & Controls */
+    body.nk-redesign.nk-theme-sunlight .nk-dialog,
+    body.nk-redesign.nk-theme-sunlight .nk-pro-dialog,
+    body.nk-redesign.nk-theme-sunlight .nk-skill-dlg,
+    body.nk-redesign.nk-theme-sunlight #nkDoneCleanupDialog,
+    body.nk-redesign.nk-theme-sunlight #opsPanel,
+    body.nk-redesign.nk-theme-sunlight #arrivalModal > div,
+    body.nk-redesign.nk-theme-sunlight #editModal > div,
+    body.nk-redesign.nk-theme-sunlight #pkEditModal > div,
+    body.nk-redesign.nk-theme-sunlight #pkDetailModal > div,
+    body.nk-redesign.nk-theme-sunlight #pkAlertModal > div,
+    body.nk-redesign.nk-theme-sunlight #importModal > div,
+    body.nk-redesign.nk-theme-sunlight #itemsModal > div,
+    body.nk-redesign.nk-theme-sunlight #geoModal > div,
+    body.nk-redesign.nk-theme-sunlight #settingsModal > div,
+    body.nk-redesign.nk-theme-sunlight #syncModal > div,
+    body.nk-redesign.nk-theme-sunlight #installModal > div {
+      background: var(--nk-modal-bg) !important;
+      color: var(--nk-modal-text) !important;
+      border-color: var(--nk-modal-border) !important;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22) !important;
+    }
+    body.nk-redesign.nk-theme-sunlight .nk-dialog h2,
+    body.nk-redesign.nk-theme-sunlight .nk-pro-dialog h2,
+    body.nk-redesign.nk-theme-sunlight .nk-skill-dlg h3,
+    body.nk-redesign.nk-theme-sunlight #nkDoneCleanupDialog h2,
+    body.nk-redesign.nk-theme-sunlight #opsPanel h2,
+    body.nk-redesign.nk-theme-sunlight #opsPanel h3,
+    body.nk-redesign.nk-theme-sunlight #editModal h3,
+    body.nk-redesign.nk-theme-sunlight #pkEditModal h3,
+    body.nk-redesign.nk-theme-sunlight #pkDetailModal h3,
+    body.nk-redesign.nk-theme-sunlight #settingsModal h3,
+    body.nk-redesign.nk-theme-sunlight #syncModal h3,
+    body.nk-redesign.nk-theme-sunlight #geoModal h3 {
+      color: #0f172a !important;
+    }
+    body.nk-redesign.nk-theme-sunlight .nk-dialog label,
+    body.nk-redesign.nk-theme-sunlight .nk-pro-dialog label,
+    body.nk-redesign.nk-theme-sunlight #pkEditModal label span,
+    body.nk-redesign.nk-theme-sunlight #editModal label span,
+    body.nk-redesign.nk-theme-sunlight #settingsModal label,
+    body.nk-redesign.nk-theme-sunlight #syncModal label,
+    body.nk-redesign.nk-theme-sunlight #opsPanel label {
+      color: #1e293b !important;
+    }
+    body.nk-redesign.nk-theme-sunlight .nk-dialog .nk-sub,
+    body.nk-redesign.nk-theme-sunlight .nk-pro-dialog .sub,
+    body.nk-redesign.nk-theme-sunlight #nkDoneCleanupDialog .nk-dc-sub,
+    body.nk-redesign.nk-theme-sunlight #opsPanel small {
+      color: #475569 !important;
+    }
+    body.nk-redesign.nk-theme-sunlight .nk-route-item,
+    body.nk-redesign.nk-theme-sunlight .nk-kpi,
+    body.nk-redesign.nk-theme-sunlight .nk-master-row,
+    body.nk-redesign.nk-theme-sunlight .nk-restore-card,
+    body.nk-redesign.nk-theme-sunlight .nk-load-card,
+    body.nk-redesign.nk-theme-sunlight .nk-sms-tpl,
+    body.nk-redesign.nk-theme-sunlight #opsPanel article,
+    body.nk-redesign.nk-theme-sunlight #editSchoolListContainer > div {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.nk-redesign.nk-theme-sunlight .nk-kpi b { color: #0f172a !important; }
+    body.nk-redesign.nk-theme-sunlight .nk-kpi small { color: #475569 !important; }
+    body.nk-redesign.nk-theme-sunlight .nk-pill-bar button,
+    body.nk-redesign.nk-theme-sunlight .nk-status-pills button,
+    body.nk-redesign.nk-theme-sunlight .nk-chips button,
+    body.nk-redesign.nk-theme-sunlight .nk-pro-close,
+    body.nk-redesign.nk-theme-sunlight .nk-btn-cancel,
+    body.nk-redesign.nk-theme-sunlight .nk-clear-btn {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.nk-redesign.nk-theme-sunlight .nk-pill-bar button[aria-pressed=true],
+    body.nk-redesign.nk-theme-sunlight .nk-pill-bar button.on,
+    body.nk-redesign.nk-theme-sunlight .nk-status-pills button[aria-pressed=true] {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      border-color: #1d4ed8 !important;
+    }
+    body.nk-redesign.nk-theme-sunlight #nkDoneCleanupBar {
+      background: #ecfdf5 !important;
+      border-color: #10b981 !important;
+      color: #064e3b !important;
+    }
+    body.nk-redesign.nk-theme-sunlight #nkDoneCleanupBar .nk-dc-info small {
+      color: #047857 !important;
+    }
   `;
   document.head.appendChild(style);
   document.body.classList.add('nk-redesign');
@@ -1181,6 +1489,51 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   });
+
+  // =========================================================================
+  // 8. GLOBAL TEXTBOX ERGONOMICS (Auto-grow, Numeric Select, Wheel Guard)
+  // =========================================================================
+  function nkAutoGrowTextarea(el) {
+    if (!el || el.tagName !== 'TEXTAREA' || el.hasAttribute('data-no-autogrow')) return;
+    const maxH = Number(el.getAttribute('data-max-height')) || 280;
+    el.style.height = 'auto';
+    const nextH = Math.min(Math.max(el.scrollHeight + 2, 84), maxH);
+    el.style.height = nextH + 'px';
+  }
+
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t && t.tagName === 'TEXTAREA') nkAutoGrowTextarea(t);
+  }, true);
+
+  document.addEventListener('focusin', (e) => {
+    const t = e.target;
+    if (!t || !t.tagName) return;
+    if (t.tagName === 'TEXTAREA') {
+      nkAutoGrowTextarea(t);
+    } else if (t.tagName === 'INPUT' && t.type === 'number') {
+      setTimeout(() => {
+        try { if (document.activeElement === t && typeof t.select === 'function') t.select(); } catch (err) {}
+      }, 0);
+    }
+    if ((t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && window.innerWidth <= 640) {
+      if (t.type !== 'checkbox' && t.type !== 'radio' && t.type !== 'file') {
+        const inModal = t.closest('dialog, #editModal, #pkEditModal, #importModal, #geoModal, #settingsModal, #syncModal, #opsPanel');
+        if (inModal) {
+          setTimeout(() => {
+            try { if (document.activeElement === t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) {}
+          }, 220);
+        }
+      }
+    }
+  }, true);
+
+  document.addEventListener('wheel', (e) => {
+    const active = document.activeElement;
+    if (active && active.tagName === 'INPUT' && active.type === 'number' && active === e.target) {
+      active.blur();
+    }
+  }, { passive: true });
 
   // Refresh pickup badges whenever #pkList changes
   const pkBox = document.getElementById('pkList');
