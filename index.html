@@ -1368,7 +1368,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
           <select id="pkEdType" class="mt-1 w-full bg-slate-800 text-white text-base rounded-xl px-3 py-2.5 border border-slate-700">
             <option>회수</option><option>반품</option><option>추가</option><option>교구</option><option>A/S</option><option>증정</option><option>방문</option><option>기타</option>
           </select></label>
-        <label class="block"><span class="text-[11px] font-bold text-slate-400">기한</span>
+        <label class="block"><span class="text-[11px] font-bold text-slate-400">기한·지정일 (당일 전 알림·팝업 제외)</span>
           <input id="pkEdDue" type="date" class="mt-1 w-full bg-slate-800 text-white text-base rounded-xl px-3 py-2 border border-slate-700"></label>
       </div>
       <label class="block"><span class="text-[11px] font-bold text-slate-400">품목·내용</span>
@@ -2330,7 +2330,7 @@ function markSchoolCompletion(schoolId, isDone, opts = {}) {
 function confirmCompleteWithPendingPickups(id, btnEl) {
   const s = SCHOOLS.find(x => x.id === Number(id));
   if (!s || typeof pendingPickupsForSchool !== 'function' || typeof PICKUPS === 'undefined') return true;
-  const list = pendingPickupsForSchool(s);
+  const list = pendingPickupsForSchool(s).filter(p => typeof isPickupHiddenInPopupToday !== 'function' || !isPickupHiddenInPopupToday(p));
   if (!list.length) return true;
   if (btnEl && btnEl.getAttribute('data-confirm-pickups') !== '1') {
     btnEl.setAttribute('data-confirm-pickups', '1');
@@ -2406,7 +2406,9 @@ function speakSchoolQuantity(school, opts = {}) {
     const ex = normalizeExtras(school.extras).map(
       x => x.qty ? `${x.name} ${x.qty}개` : x.name
     );
-    const pendingPk = typeof pendingPickupsForSchool === 'function' ? pendingPickupsForSchool(school) : [];
+    const pendingPk = typeof pendingPickupsForSchool === 'function'
+      ? pendingPickupsForSchool(school).filter(p => typeof isPickupHiddenInPopupToday !== 'function' || !isPickupHiddenInPopupToday(p))
+      : [];
     const memoText = school.fieldOps && school.fieldOps.memo ? String(school.fieldOps.memo).trim() : '';
 
     const text =
@@ -2855,17 +2857,19 @@ function speakSchoolQuantity(school, opts = {}) {
         const fOps = s.fieldOps || {};
         const fStatus = !isDone && fOps.deliveryStatus && fOps.deliveryStatus !== '대기' && fOps.deliveryStatus !== '완료' ? fOps.deliveryStatus : '';
         const hiddenToday = !isDone && typeof isSchoolHiddenInPopupToday === 'function' && isSchoolHiddenInPopupToday(s);
+        const futureSchedDate = !isDone && typeof isSchoolScheduledFuture === 'function' && isSchoolScheduledFuture(s) && typeof nkSchoolScheduledDate === 'function' ? nkSchoolScheduledDate(s) : '';
+        const futureShort = futureSchedDate ? futureSchedDate.slice(5).replace('-', '.') : '';
         const doneAtText = isDone && fOps.completedAt ? new Date(fOps.completedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '';
         const pendingPk = typeof pendingPickupsForSchool === 'function' && typeof PICKUPS !== 'undefined' ? pendingPickupsForSchool(s) : [];
         const phoneCleaned = String(s.phone || '').replace(/[^0-9+*#,]/g, '');
 
         const renderStepPill=n=>{const q=stepQty(s,n),t=teacherQty(s,n);return `<div class="dc-step ${q||t?'':'dc-step-empty'}"><span>${n}단계</span><strong>${q||'—'}</strong><small>교사 ${t||'—'}</small></div>`;};
         const dcProgress=itemProgress(s),dcState=isDone?'done':(fStatus==='재방문'||fStatus==='연락필요')?'revisit':(fStatus==='보류'||fStatus==='부분 완료')?'hold':!dcProgress.total?'empty':dcProgress.done===dcProgress.total?'ready':dcProgress.done?'checking':'pending';
-        const dcLabel=isDone?(doneAtText?`납품 완료 · ${doneAtText}`:'납품 완료'):fStatus?`${fStatus}${hiddenToday?' · 오늘 팝업 숨김':''}`:{empty:'수량 미등록',ready:'품목 확인 완료',checking:'품목 확인 중',pending:'납품 대기'}[dcState];
+        const dcLabel=isDone?(doneAtText?`납품 완료 · ${doneAtText}`:'납품 완료'):futureShort?(fStatus?`${fStatus} · 지정일 ${futureShort} 전 팝업 제외`:`지정일 ${futureShort} · 당일 전 팝업 제외`):fStatus?`${fStatus}${hiddenToday?' · 오늘 팝업 숨김':''}`:{empty:'수량 미등록',ready:'품목 확인 완료',checking:'품목 확인 중',pending:'납품 대기'}[dcState];
         const memoDisplayParts = [];
         if (fOps.memo) memoDisplayParts.push(`📝 ${fOps.memo}`);
         if (!isDone && fOps.reason) memoDisplayParts.push(`사유: ${fOps.reason}`);
-        if (!isDone && fOps.revisitDate) memoDisplayParts.push(`재방문: ${fOps.revisitDate}`);
+        if (!isDone && fOps.revisitDate) memoDisplayParts.push(`지정일: ${fOps.revisitDate}`);
         return `
           <article class="delivery-card dc-card ${isNear&&!isDone?'dc-near':''}" data-school-card="${s.id}" data-delivery-state="${dcState}">
             <div class="dc-state-row"><span class="dc-state dc-state-${dcState}">${escapeHtml(dcLabel)}</span><span class="dc-progress">품목 확인 <strong>${dcProgress.done}/${dcProgress.total}</strong></span></div>
@@ -6050,6 +6054,8 @@ function speakSchoolQuantity(school, opts = {}) {
         const wfText = wfLabels[wf.status] || '';
         const fieldStText = !wfText && p.fieldStatus && p.fieldStatus !== '대기' && p.fieldStatus !== '완료' ? p.fieldStatus : '';
         const hiddenToday = !p.done && typeof isPickupHiddenInPopupToday === 'function' && isPickupHiddenInPopupToday(p);
+        const futureSchedDate = !p.done && typeof isPickupScheduledFuture === 'function' && isPickupScheduledFuture(p) && typeof nkPickupScheduledDate === 'function' ? nkPickupScheduledDate(p) : '';
+        const futureShort = futureSchedDate ? futureSchedDate.slice(5).replace('-', '.') : '';
         const doneAtText = p.done && p.doneAt ? new Date(p.doneAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '';
         const pkState = p.done ? 'done'
           : (wf.status === 'revisit' || wf.status === 'contact' || fieldStText === '재방문' || fieldStText === '연락필요' || ds === 'over') ? 'revisit'
@@ -6059,6 +6065,7 @@ function speakSchoolQuantity(school, opts = {}) {
         const baseStatusText = wfText || fieldStText;
         const stateLabel = p.done
           ? (doneAtText ? `${isExtra ? '납품 완료' : '처리 완료'} · ${doneAtText}` : (isExtra ? '납품 완료' : '처리 완료'))
+          : futureShort ? (baseStatusText ? `${baseStatusText} · 지정일 ${futureShort} 전 팝업 제외` : `지정일 ${futureShort} · 당일 전 팝업 제외`)
           : baseStatusText ? `${baseStatusText}${hiddenToday ? ' · 오늘 팝업 숨김' : ''}`
           : inProgress ? '일부 처리 중'
           : ds === 'over' ? '기한 경과'
@@ -7069,9 +7076,16 @@ function speakSchoolQuantity(school, opts = {}) {
       if (!p.title) p.title = `${p.school} ${p.items} ${p.type}`.replace(/\s+/g, ' ').trim();
       if (isNew) PICKUPS.push(p);
       const pushAssignee = !!p._assigneeChanged; delete p._assigneeChanged;
+      const isFutureSched = !p.done && typeof isPickupScheduledFuture === 'function' && isPickupScheduledFuture(p);
+      if (isFutureSched && typeof nkReleasePopupLockIfHidden === 'function') {
+        try { nkReleasePopupLockIfHidden('pickup', p.id); } catch (e) {}
+      }
       savePickups(); closePickupEdit(); renderPickups(); renderList();
+      if (typeof syncNativeAndDomOverlays === 'function') { try { syncNativeAndDomOverlays(); } catch (e) {} }
       if (pushAssignee) worksPushAssignee(p);
-      showToast(isNew ? `${p.school} ${p.type} 할 일을 추가했습니다.` : '저장했습니다.');
+      showToast(isFutureSched
+        ? `${p.school} ${p.type} 저장 · 지정일(${nkPickupScheduledDate(p)}) 전까지 알림·팝업에서 제외됩니다.`
+        : (isNew ? `${p.school} ${p.type} 할 일을 추가했습니다.` : '저장했습니다.'));
       if (!pkLinkedSchool(p) && !hasCoords({ lat: p.lat, lng: p.lng })) pkAutoGeocode([p]);
     });
     document.getElementById('pkEdGeoBtn').addEventListener('click', () => {
@@ -7099,7 +7113,7 @@ function speakSchoolQuantity(school, opts = {}) {
     function renderModalPickups(school) {
       const box = document.getElementById('modalPickups'); if (!box) return;
       if (!school || typeof pendingPickupsForSchool !== 'function') { box.classList.add('hidden'); box.innerHTML = ''; return; }
-      const list = pendingPickupsForSchool(school);
+      const list = pendingPickupsForSchool(school).filter(p => typeof isPickupHiddenInPopupToday !== 'function' || !isPickupHiddenInPopupToday(p));
       const doneList = PICKUPS.filter(p => p.done && !pkIsHiddenDup(p) && p.schoolId === school.id && p.doneAt && Date.now() - p.doneAt < 12 * 3600 * 1000);
       if (!list.length && !doneList.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
       box.classList.remove('hidden');
@@ -8073,7 +8087,48 @@ function speakSchoolQuantity(school, opts = {}) {
       return raw === '보류' || raw === '재방문' || raw === '재방문 필요' || lower === 'hold' || lower === 'revisit';
     }
 
-    function isSchoolHiddenInPopupToday(school) {
+    function nkNormDateKey(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : '';
+    }
+
+    function nkSchoolScheduledDate(school) {
+      if (!school) return '';
+      const f = school.fieldOps || {};
+      const cands = [f.revisitDate, f.deliveryDate, f.scheduledDate, school.deliveryDate, school.scheduledDate, school.due, school.dueDate]
+        .map(nkNormDateKey).filter(Boolean);
+      if (!cands.length) return '';
+      return cands.sort().pop();
+    }
+
+    function nkPickupScheduledDate(pickup) {
+      if (!pickup) return '';
+      const wf = pickup.manualWorkflow || {};
+      const cands = [pickup.fieldRevisitDate, pickup.due, pickup.dueDate, pickup.scheduledDate, wf.revisitDate, wf.scheduledDate]
+        .map(nkNormDateKey).filter(Boolean);
+      if (!cands.length) return '';
+      return cands.sort().pop();
+    }
+
+    function isSchoolScheduledFuture(school) {
+      if (!school || completedMap[school.id]) return false;
+      const today = nkLocalTodayKey();
+      if (!today) return false;
+      const dt = nkSchoolScheduledDate(school);
+      return !!dt && dt > today;
+    }
+
+    function isPickupScheduledFuture(pickup) {
+      if (!pickup || pickup.done) return false;
+      const today = nkLocalTodayKey();
+      if (!today) return false;
+      const dt = nkPickupScheduledDate(pickup);
+      return !!dt && dt > today;
+    }
+
+    function isSchoolManuallyHiddenToday(school) {
       if (!school || completedMap[school.id]) return false;
       const f = school.fieldOps;
       if (!f || !nkIsHoldOrRevisitStatus(f.deliveryStatus)) return false;
@@ -8089,7 +8144,7 @@ function speakSchoolQuantity(school, opts = {}) {
       return false;
     }
 
-    function isPickupHiddenInPopupToday(pickup) {
+    function isPickupManuallyHiddenToday(pickup) {
       if (!pickup || pickup.done) return false;
       const wf = pickup.manualWorkflow || {};
       const isHold = nkIsHoldOrRevisitStatus(wf.status) || nkIsHoldOrRevisitStatus(pickup.fieldStatus);
@@ -8108,12 +8163,24 @@ function speakSchoolQuantity(school, opts = {}) {
       return false;
     }
 
+    function isSchoolHiddenInPopupToday(school) {
+      if (!school || completedMap[school.id]) return false;
+      if (isSchoolScheduledFuture(school)) return true;
+      return isSchoolManuallyHiddenToday(school);
+    }
+
+    function isPickupHiddenInPopupToday(pickup) {
+      if (!pickup || pickup.done) return false;
+      if (isPickupScheduledFuture(pickup)) return true;
+      return isPickupManuallyHiddenToday(pickup);
+    }
+
     function nkCountHiddenInPopupToday(mode) {
       const m = mode || 'auto';
       let count = 0;
       if (m === 'auto' || m === 'delivery') {
         if (Array.isArray(SCHOOLS)) {
-          SCHOOLS.forEach(s => { if (isSchoolHiddenInPopupToday(s)) count += 1; });
+          SCHOOLS.forEach(s => { if (isSchoolManuallyHiddenToday(s)) count += 1; });
         }
       }
       if (m === 'auto' || m === 'return' || m === 'extra') {
@@ -8121,7 +8188,27 @@ function speakSchoolQuantity(school, opts = {}) {
           PICKUPS.forEach(p => {
             if (!p || p.done || (typeof pkIsHiddenDup === 'function' && pkIsHiddenDup(p))) return;
             if (m !== 'auto' && typeof pkGroupOf === 'function' && pkGroupOf(p) !== m) return;
-            if (isPickupHiddenInPopupToday(p)) count += 1;
+            if (isPickupManuallyHiddenToday(p)) count += 1;
+          });
+        }
+      }
+      return count;
+    }
+
+    function nkCountFutureScheduled(mode) {
+      const m = mode || 'auto';
+      let count = 0;
+      if (m === 'auto' || m === 'delivery') {
+        if (Array.isArray(SCHOOLS)) {
+          SCHOOLS.forEach(s => { if (isSchoolScheduledFuture(s) && !isSchoolManuallyHiddenToday(s)) count += 1; });
+        }
+      }
+      if (m === 'auto' || m === 'return' || m === 'extra') {
+        if (typeof PICKUPS !== 'undefined' && Array.isArray(PICKUPS)) {
+          PICKUPS.forEach(p => {
+            if (!p || p.done || (typeof pkIsHiddenDup === 'function' && pkIsHiddenDup(p))) return;
+            if (m !== 'auto' && typeof pkGroupOf === 'function' && pkGroupOf(p) !== m) return;
+            if (isPickupScheduledFuture(p) && !isPickupManuallyHiddenToday(p)) count += 1;
           });
         }
       }
@@ -8158,10 +8245,18 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     window.nkLocalTodayKey = nkLocalTodayKey;
+    window.nkNormDateKey = nkNormDateKey;
+    window.nkSchoolScheduledDate = nkSchoolScheduledDate;
+    window.nkPickupScheduledDate = nkPickupScheduledDate;
+    window.isSchoolScheduledFuture = isSchoolScheduledFuture;
+    window.isPickupScheduledFuture = isPickupScheduledFuture;
     window.nkIsHoldOrRevisitStatus = nkIsHoldOrRevisitStatus;
+    window.isSchoolManuallyHiddenToday = isSchoolManuallyHiddenToday;
+    window.isPickupManuallyHiddenToday = isPickupManuallyHiddenToday;
     window.isSchoolHiddenInPopupToday = isSchoolHiddenInPopupToday;
     window.isPickupHiddenInPopupToday = isPickupHiddenInPopupToday;
     window.nkCountHiddenInPopupToday = nkCountHiddenInPopupToday;
+    window.nkCountFutureScheduled = nkCountFutureScheduled;
     window.nkReleasePopupLockIfHidden = nkReleasePopupLockIfHidden;
 
     function overlayPickupsForSchool(school) {
@@ -8664,7 +8759,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-01.5';
+    var NK_APP_VERSION = '2026-12-03.1';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-11-27.8';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
@@ -9878,15 +9973,24 @@ ${school.address || ''}`;
 
       if (!best) {
         const hiddenTodayCount = typeof nkCountHiddenInPopupToday === 'function' ? nkCountHiddenInPopupToday(overlayKindChoice) : 0;
+        const futureSchedCount = typeof nkCountFutureScheduled === 'function' ? nkCountFutureScheduled(overlayKindChoice) : 0;
+        const excludedCount = hiddenTodayCount + futureSchedCount;
         const emptyName = overlayKindChoice === 'auto'
-          ? (hiddenTodayCount > 0 ? '오늘 팝업 대상 완료!' : '모든 납품·회수 완료!')
-          : (hiddenTodayCount > 0 ? '오늘 표시할 대상 없음' : '선택한 종류의 미완료 업무 없음');
-        const emptyStepSummary = hiddenTodayCount > 0
-          ? `보류·재방문 ${hiddenTodayCount}건은 오늘 팝업에서 숨김`
+          ? (excludedCount > 0 ? '오늘 팝업 대상 완료!' : '모든 납품·회수 완료!')
+          : (excludedCount > 0 ? '오늘 표시할 대상 없음' : '선택한 종류의 미완료 업무 없음');
+        const emptyParts = [];
+        if (hiddenTodayCount > 0) emptyParts.push(`보류·재방문 ${hiddenTodayCount}건`);
+        if (futureSchedCount > 0) emptyParts.push(`지정일 대기 ${futureSchedCount}건`);
+        const emptyStepSummary = emptyParts.length
+          ? `${emptyParts.join(' · ')}은 오늘 팝업에서 제외`
           : '남은 목적지가 없습니다';
-        const emptyCollapsed = hiddenTodayCount > 0
-          ? `오늘 완료 (보류 ${hiddenTodayCount})`
-          : '모든 업무 완료';
+        const emptyCollapsed = hiddenTodayCount > 0 && futureSchedCount > 0
+          ? `오늘 완료 (제외 ${excludedCount})`
+          : hiddenTodayCount > 0
+            ? `오늘 완료 (보류 ${hiddenTodayCount})`
+            : futureSchedCount > 0
+              ? `오늘 완료 (예정 ${futureSchedCount})`
+              : '모든 업무 완료';
         return {
           kindChoice: overlayKindChoice,
           targetKind: 'none',
@@ -11068,9 +11172,9 @@ ${school.address || ''}`;
         return;
       }
       const today = typeof nkLocalTodayKey === 'function' ? nkLocalTodayKey() : '';
-      const hiddenS = SCHOOLS.filter(s => typeof isSchoolHiddenInPopupToday === 'function' && isSchoolHiddenInPopupToday(s));
+      const hiddenS = SCHOOLS.filter(s => typeof isSchoolManuallyHiddenToday === 'function' ? isSchoolManuallyHiddenToday(s) : (typeof isSchoolHiddenInPopupToday === 'function' && isSchoolHiddenInPopupToday(s)));
       const hiddenP = (typeof PICKUPS !== 'undefined' && Array.isArray(PICKUPS))
-        ? PICKUPS.filter(p => p && !p.done && !(typeof pkIsHiddenDup === 'function' && pkIsHiddenDup(p)) && typeof isPickupHiddenInPopupToday === 'function' && isPickupHiddenInPopupToday(p))
+        ? PICKUPS.filter(p => p && !p.done && !(typeof pkIsHiddenDup === 'function' && pkIsHiddenDup(p)) && (typeof isPickupManuallyHiddenToday === 'function' ? isPickupManuallyHiddenToday(p) : (typeof isPickupHiddenInPopupToday === 'function' && isPickupHiddenInPopupToday(p))))
         : [];
       const all = [
         ...hiddenS.map(s => ({ kind: 'school', item: s, ts: Number((s.fieldOps && s.fieldOps.updatedAt) || 0) })),
@@ -12496,8 +12600,9 @@ ${school.address || ''}`;
           if(!valid){showToast('주문 수량 이내의 정수를 입력하세요.');return;}if(state==='완료'&&items.some(it=>done[it.key]!==Number(it.qty))){showToast('전체 수량을 전달해야 완료할 수 있습니다.');return;}if(['부분 완료','재방문'].includes(state)&&!reason){showToast('미처리 사유를 입력하세요.');return;}
           const isHoldHide=state!=='완료'&&typeof nkIsHoldOrRevisitStatus==='function'&&nkIsHoldOrRevisitStatus(state);const todayKey=typeof nkLocalTodayKey==='function'?nkLocalTodayKey():'';
           s.fieldOps={...s.fieldOps,delivered:done,deliveryStatus:state,popupHiddenDate:isHoldHide?todayKey:'',reason,revisitDate:panel.querySelector('#opsDate').value,memo:panel.querySelector('#opsMemo').value,completedAt:state==='완료'?(s.fieldOps&&s.fieldOps.completedAt||Date.now()):null,updatedAt:Date.now()};completedMap[s.id]=state==='완료';
-          if(isHoldHide&&typeof nkReleasePopupLockIfHidden==='function')nkReleasePopupLockIfHidden('school',s.id);
-          if(commit()){if(typeof syncNativeAndDomOverlays==='function')syncNativeAndDomOverlays();draw();showToast(isHoldHide?`[${s.name}] '${state}' 저장 · 오늘 팝업창에서 숨깁니다.`:'기기 저장 완료. 서버 반영은 상태 표시를 확인하세요.');}return;
+          const isFutureSched=!completedMap[s.id]&&typeof isSchoolScheduledFuture==='function'&&isSchoolScheduledFuture(s);
+          if((isHoldHide||isFutureSched)&&typeof nkReleasePopupLockIfHidden==='function')nkReleasePopupLockIfHidden('school',s.id);
+          if(commit()){if(typeof syncNativeAndDomOverlays==='function')syncNativeAndDomOverlays();draw();showToast(isFutureSched?`[${s.name}] 지정일(${nkSchoolScheduledDate(s)}) 전까지 알림·팝업에서 제외됩니다.`:isHoldHide?`[${s.name}] '${state}' 저장 · 오늘 팝업창에서 숨깁니다.`:'기기 저장 완료. 서버 반영은 상태 표시를 확인하세요.');}return;
         }
         const p=PICKUPS.find(p=>String(p.id)===b.dataset.id),box=b.closest('[data-task]');if(!p||!box)return;
         if(a==='setRows'){
@@ -12515,9 +12620,10 @@ ${school.address || ''}`;
           const changed=!!p.done!==(state==='완료');p.fieldQuantities=rows;p.fieldStatus=state;p.fieldReason=reason;p.fieldRevisitDate=box.querySelector('[data-taskdate]').value;p.done=state==='완료';p.doneAt=p.done?Date.now():null;p.popupHiddenDate=isHoldHide?todayKey:'';p.statusUpdatedAt=Date.now();
           if(isHoldHide){p.manualWorkflow={status:state==='보류'?'hold':'revisit',note:(p.manualWorkflow&&p.manualWorkflow.note)||reason||'',popupHiddenDate:todayKey,updatedAt:new Date().toISOString()};}
           else if(p.manualWorkflow&&typeof nkIsHoldOrRevisitStatus==='function'&&nkIsHoldOrRevisitStatus(p.manualWorkflow.status)){delete p.manualWorkflow;}
-          if(isHoldHide&&typeof nkReleasePopupLockIfHidden==='function')nkReleasePopupLockIfHidden('pickup',p.id);
+          const isFutureSched=!p.done&&typeof isPickupScheduledFuture==='function'&&isPickupScheduledFuture(p);
+          if((isHoldHide||isFutureSched)&&typeof nkReleasePopupLockIfHidden==='function')nkReleasePopupLockIfHidden('pickup',p.id);
           if(p.worksTaskId&&changed){p.worksSyncPending=true;p.worksClosedRemote=false;}
-          if(!commit())return;if(typeof syncNativeAndDomOverlays==='function')syncNativeAndDomOverlays();if(p.worksTaskId&&p.worksSyncPending)await worksPushDone(p);draw();showToast(isHoldHide?`[${p.school||p.title}] '${state}' 저장 · 오늘 팝업창에서 숨깁니다.`:'업무 처리 결과를 저장했습니다.');
+          if(!commit())return;if(typeof syncNativeAndDomOverlays==='function')syncNativeAndDomOverlays();if(p.worksTaskId&&p.worksSyncPending)await worksPushDone(p);draw();showToast(isFutureSched?`[${p.school||p.title}] 지정일(${nkPickupScheduledDate(p)}) 전까지 알림·팝업에서 제외됩니다.`:isHoldHide?`[${p.school||p.title}] '${state}' 저장 · 오늘 팝업창에서 숨깁니다.`:'업무 처리 결과를 저장했습니다.');
         }
       };
       panel.onkeydown=e=>{if(e.key==='Escape'){panel.hidden=true;focusBack?.focus();}if(e.key==='Tab'){const list=[...panel.querySelectorAll('button,input,textarea,select')].filter(x=>!x.disabled),first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};

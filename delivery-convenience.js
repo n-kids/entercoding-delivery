@@ -573,7 +573,7 @@
       </div>
       <label for="nkMemoReasonInput">미처리/재방문 사유 (선택)</label>
       <input id="nkMemoReasonInput" type="text" placeholder="예: 담당 선생님 외출, 내일 오전 재방문">
-      <label for="nkMemoDateInput">재방문 예정일 (선택)</label>
+      <label for="nkMemoDateInput">납품·재방문 지정일 (선택 · 당일 전까지 알림·팝업 제외)</label>
       <input id="nkMemoDateInput" type="date">
       <div class="nk-dlg-actions" style="flex-wrap:wrap">
         <button id="nkMemoCancelBtn" type="button" class="nk-btn-cancel">취소</button>
@@ -712,7 +712,8 @@
       try { window.nkRecordSchoolsToMaster([s]); } catch (err) {}
     }
     if (typeof saveState === 'function') saveState();
-    if (isHoldHide && typeof window.nkReleasePopupLockIfHidden === 'function') {
+    const isFutureSched = !completedMap[s.id] && typeof window.isSchoolScheduledFuture === 'function' && window.isSchoolScheduledFuture(s);
+    if ((isHoldHide || isFutureSched) && typeof window.nkReleasePopupLockIfHidden === 'function') {
       try { window.nkReleasePopupLockIfHidden('school', s.id); } catch (err) {}
     }
     if (typeof renderList === 'function') renderList();
@@ -727,16 +728,18 @@
         if (s.fieldOps.avoidWindow) parts.push(`⚠️ 피할 시간: ${s.fieldOps.avoidWindow}`);
         if (s.fieldOps.memo) parts.push(`📝 ${s.fieldOps.memo}`);
         if (s.fieldOps.reason) parts.push(`사유: ${s.fieldOps.reason}`);
-        if (s.fieldOps.revisitDate) parts.push(`재방문: ${s.fieldOps.revisitDate}`);
+        if (s.fieldOps.revisitDate) parts.push(`지정일: ${s.fieldOps.revisitDate}`);
         box.textContent = parts.join(' · ');
         box.classList.toggle('hidden', !parts.length);
       }
     }
     memoDlg.close();
     if (typeof showToast === 'function') {
-      showToast(isHoldHide
-        ? `[${s.name}] '${finalStatus}' 저장 · 오늘 팝업창에서 숨깁니다.`
-        : `[${s.name}] 현장 메모와 상태를 저장했습니다.`);
+      showToast(isFutureSched
+        ? `[${s.name}] 지정일(${s.fieldOps.revisitDate}) 전까지 알림·팝업에서 제외됩니다.`
+        : isHoldHide
+          ? `[${s.name}] '${finalStatus}' 저장 · 오늘 팝업창에서 숨깁니다.`
+          : `[${s.name}] 현장 메모와 상태를 저장했습니다.`);
     }
   });
 
@@ -1140,6 +1143,7 @@
 
     SCHOOLS.forEach(s => {
       if (completedMap[s.id]) return;
+      if (typeof window.isSchoolHiddenInPopupToday === 'function' && window.isSchoolHiddenInPopupToday(s)) return;
       const d = typeof distanceToSchool === 'function' ? distanceToSchool(s) : null;
       if (d === null) return;
       if (d > 1500) { delete preAlertedSet[s.id]; return; }

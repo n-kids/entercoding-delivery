@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-01.5",
+  "appVersion": "2026-12-03.1",
   "overlayVersion": "2026-11-27.8",
-  "swBuild": "integrated-20261201-livesync1",
-  "updatedAt": "2026-12-01T07:35:00Z",
-  "notes": "기기간 실시간 동기화 3중화: Realtime 인증 토큰 명시 적용 + 완료/삭제 즉시 Broadcast 전파(<150ms) + 5초 경량 증분 동기화 안전망"
+  "swBuild": "integrated-20261203-scheddate1",
+  "updatedAt": "2026-12-03T06:45:00Z",
+  "notes": "납품·회수·추가 업무에 지정된 날짜(기한·예정일·재방문일)가 있는 경우 당일 전까지 도착 알림·1km 예고·미니팝업창에서 자동 제외"
 }

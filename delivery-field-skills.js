@@ -608,8 +608,14 @@
   // SKILL #2: 오늘 숨긴 원(보류·재방문) 1탭 복구 로직 + 모달
   // =========================================================================
   function getHiddenTodaySummary() {
-    const schools = getSchools().filter(s => typeof window.isSchoolHiddenInPopupToday === 'function' && window.isSchoolHiddenInPopupToday(s));
-    const pickups = getPickups().filter(p => p && !p.done && !(typeof pkIsHiddenDup === 'function' && pkIsHiddenDup(p)) && typeof window.isPickupHiddenInPopupToday === 'function' && window.isPickupHiddenInPopupToday(p));
+    const isS = (s) => typeof window.isSchoolManuallyHiddenToday === 'function'
+      ? window.isSchoolManuallyHiddenToday(s)
+      : (typeof window.isSchoolHiddenInPopupToday === 'function' && window.isSchoolHiddenInPopupToday(s));
+    const isP = (p) => typeof window.isPickupManuallyHiddenToday === 'function'
+      ? window.isPickupManuallyHiddenToday(p)
+      : (typeof window.isPickupHiddenInPopupToday === 'function' && window.isPickupHiddenInPopupToday(p));
+    const schools = getSchools().filter(isS);
+    const pickups = getPickups().filter(p => p && !p.done && !(typeof pkIsHiddenDup === 'function' && pkIsHiddenDup(p)) && isP(p));
     return { schools, pickups, total: schools.length + pickups.length };
   }
 
