@@ -5,16 +5,13 @@
   "bundledWebRuntime": false,
   "server": {
     "url": "https://n-kids.github.io/entercoding-delivery/",
-    "cleartext": true,
+    "cleartext": false,
     "allowNavigation": [
-      "n-kids.github.io",
-      "*.github.io",
-      "script.google.com",
-      "*.googleusercontent.com"
+      "n-kids.github.io"
     ]
   },
   "android": {
-    "allowMixedContent": true,
+    "allowMixedContent": false,
     "useLegacyBridge": true
   },
   "plugins": {

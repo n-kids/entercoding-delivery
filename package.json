@@ -5,8 +5,8 @@
   "description": "엔터코딩 원별 납품수량 & 백그라운드 GPS 도착 알림 앱 (PWA + Android APK)",
   "scripts": {
     "prepare:www": "node scripts/prepare-www.mjs",
-    "android:init": "npm run prepare:www && npx cap add android && node scripts/configure-android.mjs && npx cap sync android",
-    "android:sync": "npm run prepare:www && node scripts/configure-android.mjs && npx cap sync android"
+    "android:init": "npm run prepare:www && npx cap add android && node scripts/configure-android.mjs && node scripts/patch-overlay-native.mjs --no-backup && npx cap sync android",
+    "android:sync": "npm run prepare:www && node scripts/configure-android.mjs && node scripts/patch-overlay-native.mjs --no-backup && npx cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",

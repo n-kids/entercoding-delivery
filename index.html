@@ -1239,7 +1239,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
         <h3 class="text-base font-extrabold text-white">⚙️ 연동 설정 (선택)</h3>
         <button id="closeSettingsModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold" aria-label="닫기">✕</button>
       </div>
-      <p class="text-xs text-slate-400 leading-relaxed">키는 이 기기에 저장되고, 공유 로그인 중이면 팀 기기에도 자동으로 공유되며, 검색·사진 판독 요청 때 카카오·구글로만 직접 전송됩니다. 키가 없어도 엑셀 불러오기, 사진 보며 직접 입력, 무료 지도 검색(정확도 낮음)은 사용할 수 있습니다.</p>
+      <p class="text-xs text-slate-400 leading-relaxed">보안을 위해 API 키는 <strong>이 기기 브라우저에만 저장</strong>되며 공유 서버(DB)로 업로드되거나 다른 기기로 브로드캐스트되지 않습니다. 검색·사진 판독 요청 때 카카오·구글(또는 전용 프록시 서버)로만 전송됩니다. 키가 없어도 엑셀 불러오기, 텍스트 직접 입력, 무료 지도 검색은 사용할 수 있습니다.</p>
 
       <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2">
         <div class="text-sm font-bold text-amber-400">① 카카오 지도 키 · 원 이름/주소로 정확한 좌표 찾기</div>
@@ -1285,9 +1285,9 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
       <p id="syncStatusLine" class="text-xs text-slate-400 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"></p>
 
       <div id="syncLoginBox" class="space-y-2.5">
-        <p class="text-sm text-slate-300 leading-relaxed">팀 비밀번호로 로그인하면 원 목록, 수량, 납품완료, 품목 체크, 좌표가 모든 기기에 몇 초 안에 똑같이 반영됩니다.</p>
-        <input type="email" name="username" autocomplete="username" value="team@entercoding-delivery.app" readonly tabindex="-1" aria-hidden="true" class="sr-only">
-        <input id="syncPasswordInput" type="password" autocomplete="current-password" placeholder="팀 비밀번호" class="bg-slate-800 text-white text-base rounded-xl px-3 py-3 border border-slate-700 w-full">
+        <p class="text-sm text-slate-300 leading-relaxed">개별 기사 계정(권장) 또는 팀 공용 계정으로 로그인하면 원 목록, 수량, 납품완료, 품목 체크, 좌표가 허가된 기기 간 실시간으로 맞춰집니다.</p>
+        <input id="syncEmailInput" type="email" name="username" autocomplete="username" value="team@entercoding-delivery.app" placeholder="계정 이메일 (기본: team@entercoding-delivery.app)" aria-label="공유 로그인 이메일" class="bg-slate-800 text-white text-sm rounded-xl px-3 py-2.5 border border-slate-700 w-full">
+        <input id="syncPasswordInput" type="password" autocomplete="current-password" placeholder="비밀번호" class="bg-slate-800 text-white text-base rounded-xl px-3 py-3 border border-slate-700 w-full">
         <p id="syncLoginResult" class="text-xs text-rose-300 min-h-[1rem]" role="status"></p>
         <div class="grid grid-cols-2 gap-2">
           <button id="syncSkipBtn" type="button" class="py-3 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 border border-slate-700">이 기기에만 저장</button>
@@ -1302,6 +1302,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
       </div>
 
       <div id="syncAccountBox" class="hidden space-y-3">
+        <p id="syncAccountEmail" class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-2"></p>
         <div class="grid grid-cols-2 gap-2">
           <button id="syncNowBtn" type="button" class="py-3 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 border border-slate-700">↻ 지금 다시 맞추기</button>
           <button id="syncLogoutBtn" type="button" class="py-3 rounded-xl text-sm font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">로그아웃</button>
@@ -3460,9 +3461,10 @@ function speakSchoolQuantity(school, opts = {}) {
     // =====================================================================
     let activeQuickLabel = null;
     const SETTINGS_KEY = 'entercoding_settings_v1';
-    let SETTINGS = { kakaoKey: '', geminiKey: '' };
+    let SETTINGS = { kakaoKey: '', geminiKey: '', aiProxyUrl: '' };
     try { SETTINGS = { ...SETTINGS, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')) }; } catch (e) {}
-    function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); } catch (e) {} scheduleSync(); }
+    // 보안: 외부 API 키는 절대 공유 DB(ec_records)로 동기화하지 않고 현재 기기에만 보관합니다.
+    function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); } catch (e) {} }
 
     const REGION_TAB_ON = 'region-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition';
     const REGION_TAB_OFF = 'region-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
@@ -3980,16 +3982,27 @@ function speakSchoolQuantity(school, opts = {}) {
     });
 
     // ---------- photo storage (IndexedDB) ----------
+    let _idbConnPromise = null;
     function idb() {
-      return new Promise((resolve, reject) => {
+      if (_idbConnPromise) return _idbConnPromise;
+      _idbConnPromise = new Promise((resolve, reject) => {
         const req = indexedDB.open('entercoding_files', 1);
-        req.onupgradeneeded = () => req.result.createObjectStore('files');
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('files')) req.result.createObjectStore('files');
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onversionchange = () => { try { db.close(); } catch (e) {} _idbConnPromise = null; };
+          db.onclose = () => { _idbConnPromise = null; };
+          resolve(db);
+        };
+        req.onerror = () => { _idbConnPromise = null; reject(req.error); };
       });
+      return _idbConnPromise;
     }
     async function idbPut(key, val) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put(val, key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
     async function idbGet(key) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('files', 'readonly'); const r = tx.objectStore('files').get(key); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+    async function idbDel(key) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').delete(key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
     async function showStoredSheetPhoto() {}
     showStoredSheetPhoto();
 
@@ -4047,7 +4060,34 @@ function speakSchoolQuantity(school, opts = {}) {
       };
       return geminiGenerate(body);
     }
+    function getAiProxyUrl() {
+      try { return String(SETTINGS.aiProxyUrl || localStorage.getItem('entercoding_ai_proxy_url') || '').trim(); } catch (e) { return ''; }
+    }
+    function hasGeminiCapability() {
+      return !!(SETTINGS.geminiKey || getAiProxyUrl());
+    }
     async function geminiGenerate(body, statusFn) {
+      const proxyUrl = getAiProxyUrl();
+      if (proxyUrl) {
+        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (typeof worksToken === 'function') {
+            const tok = await worksToken(false);
+            if (tok) headers.Authorization = 'Bearer ' + tok;
+          }
+          const res = await fetch(proxyUrl, { method: 'POST', headers, body: JSON.stringify(body), signal: ctl.signal });
+          const j = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error((j && (j.detail || j.message || (j.error && j.error.message))) || ('HTTP ' + res.status));
+          if (Array.isArray(j)) return j;
+          if (Array.isArray(j.rows)) return j.rows;
+          const cand = j.candidates && j.candidates[0];
+          const text = (cand && cand.content && cand.content.parts || []).map(p => p.text || '').join('');
+          const rows = JSON.parse(text.replace(/^\s*```(json)?|```\s*$/g, '').trim());
+          if (!Array.isArray(rows)) throw new Error('응답 형식 오류');
+          return rows;
+        } finally { clearTimeout(tm); }
+      }
       let lastErr = null; let attempt = 0;
       const busy = s => s === 429 || s === 500 || s === 502 || s === 503 || s === 504;
       for (const model of GEMINI_MODELS) {
@@ -4056,13 +4096,13 @@ function speakSchoolQuantity(school, opts = {}) {
           if (attempt > 1) { const msg = `🤖 AI 서버가 바빠 다시 시도하는 중... (${attempt}번째 · ${model})`; if (statusFn) statusFn(msg); else if (document.getElementById('importStatus')) setImportStatus('info', msg); }
           let res, j;
           try {
-            const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 60000);
+            const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
             res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
               method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': SETTINGS.geminiKey }, body: JSON.stringify(body), signal: ctl.signal
             });
             clearTimeout(tm);
             j = await res.json().catch(() => ({}));
-          } catch (e) { lastErr = new Error('네트워크 오류 또는 응답 시간 초과'); await sleep(1200); continue; }
+          } catch (e) { lastErr = new Error('네트워크 오류 또는 응답 시간 초과'); await sleep(1000); continue; }
           if (!res.ok) {
             const msg = (j.error && j.error.message) || `HTTP ${res.status}`;
             lastErr = new Error(msg); lastErr.status = res.status;
@@ -4304,9 +4344,9 @@ function speakSchoolQuantity(school, opts = {}) {
         importPhotoBlob = await resizeImage(file);
         document.getElementById('importPhotoPreview').src = URL.createObjectURL(importPhotoBlob);
         document.getElementById('importPhotoWrap').classList.remove('hidden');
-        if (!SETTINGS.geminiKey) {
+        if (!hasGeminiCapability()) {
           setImportRows(SCHOOLS.map(s => ({ name: s.name, address: s.address, ...qtyFields(s), extras: s.extras })));
-          setImportStatus('warn', '사진 자동 판독은 <strong>⚙️ 연동 설정</strong>에서 Gemini 키를 등록하면 사용할 수 있습니다. 지금은 사진을 보면서 아래 표의 숫자를 직접 고쳐주세요. (현재 목록을 미리 채워두었습니다 · 새 원은 [+ 행 추가])');
+          setImportStatus('warn', '사진 자동 판독은 <strong>⚙️ 연동 설정</strong>에서 이 기기에 Gemini 키를 등록하면 사용할 수 있습니다. 지금은 사진을 보면서 아래 표의 숫자를 직접 고쳐주세요. (현재 목록을 미리 채워두었습니다 · 새 원은 [+ 행 추가])');
           return;
         }
         setImportStatus('info', '🤖 AI가 납품표 사진을 읽는 중입니다... (보통 5~20초)');
@@ -4396,12 +4436,9 @@ function speakSchoolQuantity(school, opts = {}) {
           await handleTextInput(text, '구글 문서');
           return;
         }
-        // plain Drive file (xlsx / csv / image uploaded to Drive)
+        // plain Drive file (xlsx / csv / image uploaded to Drive) — URL 쿼리스트링으로 Gemini 키를 노출하지 않음
         let res = null;
         try { res = await fetchOk(`https://docs.google.com/spreadsheets/d/${info.id}/export?format=xlsx`); } catch (e) {}
-        if (!res && SETTINGS.geminiKey) {
-          try { res = await fetchOk(`https://www.googleapis.com/drive/v3/files/${info.id}?alt=media&key=${encodeURIComponent(SETTINGS.geminiKey)}`); } catch (e) {}
-        }
         if (!res) throw new Error('DRIVE_FILE');
         const ct = res.headers.get('content-type') || '';
         const blob = await res.blob();
@@ -4541,16 +4578,16 @@ function speakSchoolQuantity(school, opts = {}) {
       const rows = parseFreeText(t);
       if (rows.length) {
         setImportRows(rows);
-        setImportStatus('ok', `✓ ${label}에서 <strong>${rowCountLabel(rows)}</strong>을 읽었습니다. 숫자가 맞는지 확인 후 적용하세요.${SETTINGS.geminiKey ? ' 잘못 읽었으면 [🤖 AI로 읽기]를 눌러 보세요.' : ''}`);
+        setImportStatus('ok', `✓ ${label}에서 <strong>${rowCountLabel(rows)}</strong>을 읽었습니다. 숫자가 맞는지 확인 후 적용하세요.${hasGeminiCapability() ? ' 잘못 읽었으면 [🤖 AI로 읽기]를 눌러 보세요.' : ''}`);
         return;
       }
-      if (SETTINGS.geminiKey) { await handleTextWithAi(t, label); return; }
+      if (hasGeminiCapability()) { await handleTextWithAi(t, label); return; }
       setImportRows([]);
       setImportStatus('err', '원 이름(○○유치원/○○어린이집)과 수량을 찾지 못했습니다. 예시처럼 <strong>원 이름 + 단계 + 수량</strong>을 적어 주시거나, ⚙️ 연동 설정에서 Gemini 키를 등록하면 AI가 자유 형식 글도 읽습니다.');
     }
     async function handleTextWithAi(text, label) {
       document.getElementById('importStatus').classList.remove('hidden');
-      if (!SETTINGS.geminiKey) { setImportStatus('warn', 'AI 읽기는 ⚙️ 연동 설정에서 Gemini 키를 등록하면 사용할 수 있습니다.'); return; }
+      if (!hasGeminiCapability()) { setImportStatus('warn', 'AI 읽기는 ⚙️ 연동 설정에서 Gemini 키를 등록하면 사용할 수 있습니다.'); return; }
       setImportStatus('info', '🤖 AI가 텍스트를 읽는 중입니다... (보통 3~10초)');
       try {
         const rows = await geminiReadSheet(null, text);
@@ -5900,7 +5937,7 @@ function speakSchoolQuantity(school, opts = {}) {
       for (let i = 0; i < files.length; i++) {
         const f = files[i]; const tag = files.length > 1 ? ` (${i + 1}/${files.length})` : '';
         try {
-          if (SETTINGS.geminiKey) {
+          if (hasGeminiCapability()) {
             pkSetStatus('info', `🤖 AI가 웍스 화면을 읽는 중입니다${tag}… 10~30초 걸릴 수 있습니다.`);
             try { rows = rows.concat(await pkGeminiRead(f)); continue; }
             catch (err) { pkSetStatus('warn', `AI 읽기 실패(${escapeHtml(err.message || err)}) → 휴대폰 안에서 글자 인식으로 다시 읽습니다${tag}…`); }
@@ -7239,7 +7276,32 @@ function speakSchoolQuantity(school, opts = {}) {
         return v;
       } catch (e) { return 'c' + Math.random().toString(36).slice(2); }
     })();
-    try { const raw = localStorage.getItem(SYNC_SNAP_KEY); syncHasSnap = !!raw; syncSnap = JSON.parse(raw || '{}') || {}; } catch (e) { syncSnap = {}; }
+    try {
+      const raw = localStorage.getItem(SYNC_SNAP_KEY);
+      syncHasSnap = !!raw;
+      syncSnap = JSON.parse(raw || '{}') || {};
+      // 레거시 스냅샷에 남아 있던 평문 API 키 및 대용량 Base64 사진(meta|photo:*) 즉시 정리 (localStorage 5MB 초과 방지)
+      let purged = false;
+      Object.keys(syncSnap).forEach(k => {
+        if (k.indexOf('setting|') === 0 || k.indexOf('meta|photo:') === 0 || k.indexOf('photo_blob|') === 0) {
+          delete syncSnap[k];
+          purged = true;
+        }
+      });
+      if (purged) { try { localStorage.setItem(SYNC_SNAP_KEY, JSON.stringify(syncSnap)); } catch (e) {} }
+    } catch (e) { syncSnap = {}; }
+
+    function syncActorId() {
+      const prefix = (syncUser && syncUser.email)
+        ? String(syncUser.email).split('@')[0].replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 24)
+        : '';
+      return prefix ? `${prefix}:${SYNC_CLIENT_ID}` : SYNC_CLIENT_ID;
+    }
+    function isOwnSyncActor(by) {
+      if (!by) return false;
+      const s = String(by);
+      return s === SYNC_CLIENT_ID || s.endsWith(':' + SYNC_CLIENT_ID);
+    }
 
     function stableStr(v) {
       if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
@@ -7247,7 +7309,24 @@ function speakSchoolQuantity(school, opts = {}) {
       return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + stableStr(v[k])).join(',') + '}';
     }
     function syncSplit(k) { const i = k.indexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; }
-    function saveSyncSnap() { try { localStorage.setItem(SYNC_SNAP_KEY, JSON.stringify(syncSnap)); syncHasSnap = true; } catch (e) {} }
+    function saveSyncSnap() {
+      try {
+        localStorage.setItem(SYNC_SNAP_KEY, JSON.stringify(syncSnap));
+        syncHasSnap = true;
+      } catch (e) {
+        // 쿼터 부족 시 비필수 대용량 캐시 키부터 정리 후 재시도
+        try {
+          Object.keys(syncSnap).forEach(k => {
+            if (k.indexOf('meta|photo:') === 0 || k.indexOf('photo_blob|') === 0 || k.indexOf('setting|') === 0) delete syncSnap[k];
+          });
+          localStorage.removeItem('nk_delivery_photos_v1');
+          localStorage.setItem(SYNC_SNAP_KEY, JSON.stringify(syncSnap));
+          syncHasSnap = true;
+        } catch (e2) {
+          console.warn('saveSyncSnap quota exceeded', e2);
+        }
+      }
+    }
 
     // 두 기기가 같은 원 정보를 동시에 바꿨을 때 원 전체를 한쪽으로 덮어쓰지 않고
     // 마지막 동기화본(base)과 비교해 각자 바꾼 항목만 합칩니다. (fieldOps는 한 단계 더 깊게 합침)
@@ -7289,7 +7368,7 @@ function speakSchoolQuantity(school, opts = {}) {
       Object.keys(completedMap).forEach(id => { if (completedMap[id]) m['done|' + id] = true; });
       Object.keys(customCoords).forEach(id => { if (customCoords[id]) m['coord|' + id] = customCoords[id]; });
       Object.keys(itemChecks).forEach(id => { const v = itemChecks[id]; if (v && Object.keys(v).length) m['check|' + id] = v; });
-      try { ['kakaoKey', 'geminiKey'].forEach(k => { if (SETTINGS[k]) m['setting|' + k] = SETTINGS[k]; }); } catch (e) {}
+      // 보안(P0): SETTINGS(kakaoKey, geminiKey)는 공유 DB(ec_records)로 절대 내보내지 않습니다.
       (PICKUPS || []).forEach(p => { if (p && p.id) m['pickup|' + p.id] = p; });
       try {
         const rawLog = localStorage.getItem('nk_daily_result_log_v1');
@@ -7314,7 +7393,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     function syncApplyState(m) {
-      const schools = {}, done = {}, coords = {}, checks = {}, sets = {}, pickups = [], daylogs = {};
+      const schools = {}, done = {}, coords = {}, checks = {}, pickups = [], daylogs = {};
       let order = [];
       Object.keys(m).forEach(k => {
         const [kind, rid] = syncSplit(k); const v = m[k];
@@ -7328,7 +7407,6 @@ function speakSchoolQuantity(school, opts = {}) {
         else if (kind === 'done') done[rid] = true;
         else if (kind === 'coord') coords[rid] = v;
         else if (kind === 'check') checks[rid] = v;
-        else if (kind === 'setting') sets[rid] = v;
         else if (kind === 'pickup') pickups.push(v);
       });
       PICKUPS = pickups.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
@@ -7338,15 +7416,11 @@ function speakSchoolQuantity(school, opts = {}) {
       Object.keys(schools).sort((a, b) => Number(a) - Number(b)).forEach(id => { if (!list.includes(schools[id])) list.push(schools[id]); });
       SCHOOLS = list;
       completedMap = done; customCoords = coords; itemChecks = checks;
-      const prevKakao = SETTINGS.kakaoKey;
-      SETTINGS.kakaoKey = sets.kakaoKey || ''; SETTINGS.geminiKey = sets.geminiKey || '';
-      if (prevKakao !== SETTINGS.kakaoKey) kakaoReadyPromise = null;
       try {
         localStorage.setItem(SCHOOLS_KEY, JSON.stringify(SCHOOLS));
         localStorage.setItem('entercoding_completed_v1', JSON.stringify(completedMap));
         localStorage.setItem('entercoding_coords_v1', JSON.stringify(customCoords));
         localStorage.setItem('entercoding_itemchecks_v1', JSON.stringify(itemChecks));
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS));
         if (Object.keys(daylogs).length) {
           let localLog = {};
           try { localLog = JSON.parse(localStorage.getItem('nk_daily_result_log_v1') || '{}') || {}; } catch (e) {}
@@ -7432,12 +7506,13 @@ function speakSchoolQuantity(school, opts = {}) {
       try {
         const cur = syncLocalRecords(); const rows = [];
         const pushIso = new Date().toISOString();
+        const actor = syncActorId();
         Object.keys(cur).forEach(k => {
           const j = stableStr(cur[k]);
-          if (syncSnap[k] !== j) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: JSON.parse(JSON.stringify(cur[k])), deleted: false, updated_by: SYNC_CLIENT_ID, updated_at: pushIso, _j: j }); }
+          if (syncSnap[k] !== j) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: JSON.parse(JSON.stringify(cur[k])), deleted: false, updated_by: actor, updated_at: pushIso, _j: j }); }
         });
         Object.keys(syncSnap).forEach(k => {
-          if (!(k in cur)) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: null, deleted: true, updated_by: SYNC_CLIENT_ID, updated_at: pushIso }); }
+          if (!(k in cur)) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: null, deleted: true, updated_by: actor, updated_at: pushIso }); }
         });
         for (let i = 0; i < rows.length; i += 200) {
           const chunk = rows.slice(i, i + 200);
@@ -7482,7 +7557,11 @@ function speakSchoolQuantity(school, opts = {}) {
     async function syncFetchAll() {
       const all = [];
       for (let from = 0; ; from += 1000) {
-        const { data, error } = await sb.from('ec_records').select('kind,rid,value,deleted,updated_at,updated_by').range(from, from + 999);
+        const { data, error } = await sb.from('ec_records')
+          .select('kind,rid,value,deleted,updated_at,updated_by')
+          .neq('kind', 'photo_blob')
+          .neq('kind', 'setting')
+          .range(from, from + 999);
         if (error) throw error;
         all.push(...data);
         if (data.length < 1000) break;
@@ -7531,8 +7610,14 @@ function speakSchoolQuantity(school, opts = {}) {
             else if (k in server) merged[k] = server[k];
           });
           // a school that disappeared must also drop from order list handled by syncApplyState
-          syncSnap = {}; Object.keys(server).forEach(k => { syncSnap[k] = stableStr(server[k]); }); saveSyncSnap();
+          // 레거시 meta|photo:* Base64 행은 nkSyncApplyMeta에서 IndexedDB로 마이그레이션 후 스냅샷에서 제외하여 localStorage 폭발 방지
           syncApplyState(merged);
+          syncSnap = {};
+          Object.keys(server).forEach(k => {
+            if (k.indexOf('meta|photo:') === 0 || k.indexOf('setting|') === 0 || k.indexOf('photo_blob|') === 0) return;
+            syncSnap[k] = stableStr(server[k]);
+          });
+          saveSyncSnap();
           syncRerender();
           syncLastAt = new Date();
         } finally {
@@ -7556,13 +7641,15 @@ function speakSchoolQuantity(school, opts = {}) {
         const since = Number.isFinite(baseMs) ? new Date(baseMs - 15000).toISOString() : syncMaxUpdatedAt;
         const { data, error } = await sb.from('ec_records')
           .select('kind,rid,value,deleted,updated_at,updated_by')
+          .neq('kind', 'photo_blob')
+          .neq('kind', 'setting')
           .gt('updated_at', since)
           .order('updated_at', { ascending: true })
           .limit(200);
         if (error) return;
         if (Array.isArray(data) && data.length) {
           syncBumpMaxUpdatedAt(data);
-          const remoteRows = data.filter(r => r && r.kind && r.updated_by !== SYNC_CLIENT_ID);
+          const remoteRows = data.filter(r => r && r.kind && !isOwnSyncActor(r.updated_by));
           if (remoteRows.length) syncOnRemoteBatch(remoteRows);
         }
       } catch (e) {
@@ -7573,7 +7660,7 @@ function speakSchoolQuantity(school, opts = {}) {
 
     function syncOnRemoteBatch(rows) {
       if (!Array.isArray(rows) || !rows.length) return;
-      const valid = rows.filter(r => r && r.kind && r.updated_by !== SYNC_CLIENT_ID);
+      const valid = rows.filter(r => r && r.kind && r.kind !== 'photo_blob' && r.kind !== 'setting' && !(r.kind === 'meta' && String(r.rid || '').indexOf('photo:') === 0) && !isOwnSyncActor(r.updated_by));
       if (!valid.length) return;
       if (syncPulling) { syncRemoteQueue.push(...valid); return; }
       syncBumpMaxUpdatedAt(valid);
@@ -7654,7 +7741,14 @@ function speakSchoolQuantity(school, opts = {}) {
         .on('broadcast', { event: 'ec_pull' }, ({ payload }) => {
           if (payload && payload.from !== SYNC_CLIENT_ID) syncPullAll();
         })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'ec_records' }, p => syncOnRemote(p && p.new && p.new.kind ? p.new : null))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'ec_records' }, p => {
+          if (!p) return;
+          if (p.eventType === 'DELETE' && p.old && p.old.kind && p.old.rid != null) {
+            syncOnRemote({ kind: p.old.kind, rid: p.old.rid, value: null, deleted: true });
+            return;
+          }
+          syncOnRemote(p.new && p.new.kind ? p.new : null);
+        })
         .subscribe(status => {
           if (status === 'SUBSCRIBED') { setSyncState('live'); syncPullAll(); }
           else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setSyncState(navigator.onLine === false ? 'offline' : 'error', '실시간 연결이 끊겼습니다. 자동으로 다시 연결합니다.');
@@ -7675,8 +7769,21 @@ function speakSchoolQuantity(school, opts = {}) {
       }
     }
 
+    async function scrubLegacyCloudSecrets() {
+      if (!sb || !syncUser) return;
+      try {
+        const nowIso = new Date().toISOString();
+        const actor = syncActorId();
+        await sb.from('ec_records').upsert([
+          { kind: 'setting', rid: 'kakaoKey', value: null, deleted: true, updated_by: actor, updated_at: nowIso },
+          { kind: 'setting', rid: 'geminiKey', value: null, deleted: true, updated_by: actor, updated_at: nowIso }
+        ], { onConflict: 'kind,rid' });
+      } catch (e) {}
+    }
+
     async function syncStart(user) {
       syncUser = user;
+      setTimeout(() => { scrubLegacyCloudSecrets(); }, 600);
       setTimeout(() => { try { if (Date.now() - worksLastFetchAt > 45000) worksFetchPickups(true); } catch (e) {} }, 1800);
       setSyncState('loading');
       try { localStorage.removeItem(SYNC_PREF_KEY); } catch (e) {}
@@ -7770,6 +7877,8 @@ function speakSchoolQuantity(school, opts = {}) {
       document.getElementById('syncLoginBox').classList.toggle('hidden', loggedIn || !!syncConflictResolve);
       document.getElementById('syncAccountBox').classList.toggle('hidden', !loggedIn || !!syncConflictResolve);
       document.getElementById('syncConflictBox').classList.toggle('hidden', !syncConflictResolve);
+      const emailBadge = document.getElementById('syncAccountEmail');
+      if (emailBadge) emailBadge.textContent = loggedIn && syncUser && syncUser.email ? `👤 로그인 계정: ${syncUser.email}` : '';
       const st = document.getElementById('syncStatusLine');
       const label = (SYNC_BADGE[syncState] || SYNC_BADGE.off)[0];
       const last = syncLastAt ? ` · 마지막 동기화 ${syncLastAt.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : '';
@@ -7787,16 +7896,24 @@ function speakSchoolQuantity(school, opts = {}) {
         closeSyncModal();
         showToast('이 기기에만 저장합니다. 상단 [공유 로그인]으로 언제든 연결할 수 있습니다.');
       });
+      try {
+        const savedEmail = localStorage.getItem('entercoding_sync_email_v1');
+        if (savedEmail && $('syncEmailInput')) $('syncEmailInput').value = savedEmail;
+      } catch (e) {}
       const doLogin = async () => {
+        const emailRaw = ($('syncEmailInput') ? $('syncEmailInput').value : '').trim().toLowerCase();
+        const loginEmail = emailRaw || SYNC_EMAIL;
         const pw = $('syncPasswordInput').value.trim();
         const out = $('syncLoginResult');
-        if (!pw) { out.textContent = '팀 비밀번호를 입력해 주세요.'; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail)) { out.textContent = '올바른 계정 이메일 주소를 입력해 주세요.'; return; }
+        if (!pw) { out.textContent = '비밀번호를 입력해 주세요.'; return; }
         if (!sb) { out.textContent = '공유 기능을 아직 불러오는 중입니다. 잠시 후 다시 눌러 주세요.'; return; }
         out.textContent = '로그인 중...';
         $('syncLoginBtn').disabled = true;
         try {
-          const { data, error } = await sb.auth.signInWithPassword({ email: SYNC_EMAIL, password: pw });
+          const { data, error } = await sb.auth.signInWithPassword({ email: loginEmail, password: pw });
           if (error) throw error;
+          try { localStorage.setItem('entercoding_sync_email_v1', loginEmail); } catch (e) {}
           $('syncPasswordInput').value = '';
           out.textContent = '';
           await syncStart(data.user);
@@ -7804,10 +7921,11 @@ function speakSchoolQuantity(school, opts = {}) {
           showToast('실시간 공유에 연결되었습니다. 다른 기기와 자동으로 맞춰집니다.');
         } catch (e) {
           const msg = String(e && e.message || e);
-          out.textContent = /invalid login/i.test(msg) ? '비밀번호가 맞지 않습니다.' : (/fetch|network/i.test(msg) ? '인터넷 연결을 확인해 주세요.' : '로그인 실패: ' + msg);
+          out.textContent = /invalid login/i.test(msg) ? '이메일 또는 비밀번호가 맞지 않습니다.' : (/fetch|network/i.test(msg) ? '인터넷 연결을 확인해 주세요.' : '로그인 실패: ' + msg);
         } finally { $('syncLoginBtn').disabled = false; }
       };
       $('syncLoginBtn').addEventListener('click', doLogin);
+      if ($('syncEmailInput')) $('syncEmailInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('syncPasswordInput').focus(); });
       $('syncPasswordInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
       $('syncNowBtn').addEventListener('click', async () => { setSyncState('loading'); await syncPullAll(); showToast('공유 데이터와 다시 맞췄습니다.'); });
       $('syncLogoutBtn').addEventListener('click', async () => {
@@ -8760,7 +8878,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-03.4';
+    var NK_APP_VERSION = '2026-12-08.1';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-11-27.8';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
@@ -12690,6 +12808,9 @@ window.__nkBridge = {
   loadScriptOnce: (url, check) => (typeof loadScriptOnce === 'function' ? loadScriptOnce(url, check) : Promise.reject(new Error('no loader'))),
   idbGet: (k) => (typeof idbGet === 'function' ? idbGet(k) : Promise.resolve(null)),
   idbPut: (k, v) => (typeof idbPut === 'function' ? idbPut(k, v) : Promise.resolve()),
+  idbDel: (k) => (typeof idbDel === 'function' ? idbDel(k) : Promise.resolve()),
+  getSupabase: () => (typeof sb !== 'undefined' ? sb : null),
+  getSyncActorId: () => (typeof syncActorId === 'function' ? syncActorId() : (typeof SYNC_CLIENT_ID !== 'undefined' ? SYNC_CLIENT_ID : 'local')),
   sendSmsDirect: (phone, body) => {
     const cleaned = String(phone || '').replace(/[^0-9+*#,]/g, '');
     if (!cleaned) return false;

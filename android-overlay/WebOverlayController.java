@@ -385,9 +385,22 @@ public class WebOverlayController {
         return false;
     }
 
+    private static boolean isAllowedNaviUri(String rawUrl) {
+        if (rawUrl == null || rawUrl.length() == 0) return false;
+        try {
+            Uri u = Uri.parse(rawUrl);
+            String scheme = u.getScheme();
+            if (scheme == null) return false;
+            String s = scheme.toLowerCase();
+            return "nmap".equals(s) || "kakaomap".equals(s) || "tmap".equals(s) || "geo".equals(s) || "https".equals(s) || "http".equals(s);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private void launchUrlPair(String primaryUrl, String fallbackUrl) {
         try {
-            if (primaryUrl != null && primaryUrl.length() > 0) {
+            if (isAllowedNaviUri(primaryUrl)) {
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(primaryUrl));
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 appContext.startActivity(i);
@@ -397,7 +410,7 @@ public class WebOverlayController {
             Log.w(TAG, "내비 앱 실행 실패, 대체 주소로 전환", e);
         }
         try {
-            if (fallbackUrl != null && fallbackUrl.length() > 0) {
+            if (isAllowedNaviUri(fallbackUrl)) {
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(fallbackUrl));
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 appContext.startActivity(i);

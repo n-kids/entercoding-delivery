@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-03.4",
+  "appVersion": "2026-12-08.1",
   "overlayVersion": "2026-11-27.8",
-  "swBuild": "integrated-20261203-inputalign1",
-  "updatedAt": "2026-12-03T07:35:00Z",
-  "notes": "납품 앱 전체 텍스트박스·셀렉트·날짜·인접 버튼 높이 및 그리드 기준선(단차) 일괄 정렬 수정 및 회수·반품 수정 모달 모바일/햇빛 모드 완성"
+  "swBuild": "integrated-20261208-p0security1",
+  "updatedAt": "2026-12-08T13:50:00Z",
+  "notes": "P0 핫픽스: 증빙 사진 IndexedDB·Storage 분리(localStorage 5MB 초과 방지), 외부 API 키 DB 평문 동기화 차단, Capacitor 네이티브 브리지 도메인 잠금 및 이미지 XSS 방어"
 }

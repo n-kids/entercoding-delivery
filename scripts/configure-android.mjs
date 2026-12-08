@@ -256,9 +256,22 @@ public class FloatingOverlayManager {
         });
     }
 
+    private static boolean isAllowedNaviUri(String rawUrl) {
+        if (rawUrl == null || rawUrl.length() == 0) return false;
+        try {
+            Uri u = Uri.parse(rawUrl);
+            String scheme = u.getScheme();
+            if (scheme == null) return false;
+            String s = scheme.toLowerCase();
+            return "nmap".equals(s) || "kakaomap".equals(s) || "tmap".equals(s) || "geo".equals(s) || "https".equals(s) || "http".equals(s);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private void launchNaviIntent(String naviUrl, String webUrl) {
         try {
-            if (naviUrl != null && naviUrl.length() > 0) {
+            if (isAllowedNaviUri(naviUrl)) {
                 Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(naviUrl));
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 appContext.startActivity(intent);
@@ -268,7 +281,7 @@ public class FloatingOverlayManager {
             e.printStackTrace();
         }
         try {
-            if (webUrl != null && webUrl.length() > 0) {
+            if (isAllowedNaviUri(webUrl)) {
                 Intent fallback = new Intent(Intent.ACTION_VIEW, Uri.parse(webUrl));
                 fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 appContext.startActivity(fallback);
