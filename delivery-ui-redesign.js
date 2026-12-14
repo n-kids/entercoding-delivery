@@ -788,11 +788,21 @@
       max-width: 100%;
       transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
     }
-    @media (max-width: 639px) {
+    @media (pointer: coarse), (max-width: 639px) {
       body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([type="color"]):not([data-imp]):not(.sr-only),
       body.nk-redesign textarea,
       body.nk-redesign select {
         font-size: 16px !important;
+      }
+      body.nk-redesign #clearNaviLockBtn,
+      body.nk-redesign #prevStopBtn,
+      body.nk-redesign #nextStopBtn,
+      body.nk-redesign #sortByDistanceBtn,
+      body.nk-redesign #sortByRouteBtn,
+      body.nk-redesign #resetOrderBtn,
+      body.nk-redesign #resetAllCompletedBtn,
+      body.nk-redesign #pkReviewAllBtn {
+        min-height: 44px !important;
       }
     }
     /* Tier A: Standard single-line inputs, dates & selects — pixel-identical 46px height */
@@ -1047,11 +1057,13 @@
       color: var(--nk-input-placeholder) !important;
       opacity: 1 !important;
     }
-    body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.sr-only):hover,
-    body.nk-redesign textarea:hover,
-    body.nk-redesign select:hover {
-      border-color: var(--nk-input-border-hover) !important;
-      background-color: var(--nk-input-bg-hover) !important;
+    @media (hover: hover) and (pointer: fine) {
+      body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.sr-only):hover,
+      body.nk-redesign textarea:hover,
+      body.nk-redesign select:hover {
+        border-color: var(--nk-input-border-hover) !important;
+        background-color: var(--nk-input-bg-hover) !important;
+      }
     }
     body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.sr-only):focus,
     body.nk-redesign textarea:focus,
@@ -1270,7 +1282,8 @@
     document.body.classList.toggle('nk-theme-sunlight', isSun);
     document.body.classList.toggle('nk-ui-compact', uiCompact);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', isSun ? '#eef2f7' : '#0f172a');
+    if (metaTheme) metaTheme.setAttribute('content', isSun ? '#ffffff' : '#0f172a');
+    document.documentElement.style.colorScheme = isSun ? 'light' : 'dark';
 
     // Sync floating overlays with main app theme when auto-sync is enabled
     let ovThemeSync = true;

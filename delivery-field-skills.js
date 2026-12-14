@@ -123,6 +123,14 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
       50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
     }
+    @media (prefers-reduced-motion: reduce) {
+      #nkProToolbar .nk-skill-voice.is-on,
+      .fh-chip.fh-chip-voice.on,
+      .nk-voice-mic-btn.is-listening,
+      .nk-voice-fab.is-listening {
+        animation: none !important;
+      }
+    }
 
     /* Field Skills Dialogs */
     dialog.nk-skill-dlg {
@@ -278,7 +286,7 @@
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.12s;
+      transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
     }
     .nk-load-filter-chip strong { color: #34d399; margin-left: 2px; }
     .nk-load-filter-chip.is-selected {

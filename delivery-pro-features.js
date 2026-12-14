@@ -86,6 +86,7 @@
     .nk-badge-course.on{background:#713f12;color:#fef08a;border-color:#facc15}
     .nk-badge-sms{background:#064e3b;color:#a7f3d0;border:1px solid #10b981;cursor:pointer}
     @keyframes nkPulse{0%,100%{opacity:1}50%{opacity:.55}}
+    @media(prefers-reduced-motion:reduce){.nk-badge-urgent{animation:none}}
     .nk-pro-dialog{width:min(760px,calc(100% - 20px));max-height:92dvh;overflow:auto;padding:18px;border-radius:20px;border:1px solid #445874;background:#0f1b2d;color:#f1f5f9}
     .nk-pro-dialog::backdrop{background:rgba(2,6,23,.78);backdrop-filter:blur(3px)}
     .nk-pro-dialog h2{font-size:18px;font-weight:900;margin:0 0 4px}
@@ -121,7 +122,8 @@
     .nk-bar-track{height:14px;border-radius:7px;background:#18263b;overflow:hidden}
     .nk-bar-fill{height:100%;border-radius:7px;background:linear-gradient(90deg,#38bdf8,#10b981)}
     .nk-sms-tpl{width:100%;text-align:left;padding:9px 11px;border-radius:10px;background:#16243a;border:1px solid #334b6b;color:#e2e8f0;font-size:12px;font-weight:700;margin-bottom:6px}
-    .nk-sms-tpl:hover,.nk-sms-tpl.on{border-color:#10b981;background:#0f2e28}
+    .nk-sms-tpl.on{border-color:#10b981;background:#0f2e28}
+    @media(hover:hover) and (pointer:fine){.nk-sms-tpl:hover{border-color:#10b981;background:#0f2e28}}
     .nk-master-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:11px;background:#16243a;border:1px solid #2b3f5e;margin-bottom:6px;font-size:12px}
   `;
   document.head.appendChild(style);

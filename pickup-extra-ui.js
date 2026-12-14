@@ -34,9 +34,9 @@
     #pkList [data-pk-card]:not(.dc-card){padding:14px;gap:12px;border-radius:16px}
     #pkList [data-pk-card]:not(.dc-card) h3{font-size:19px}
     #pkFilterBar{gap:6px}
-    #pkFilterBar button{min-height:40px}
+    #pkFilterBar button{min-height:44px}
   }
-  @media(prefers-reduced-motion:reduce){#pkList *{animation:none!important;transition:none!important}}
+  @media(prefers-reduced-motion:reduce){#pkList *{animation:none!important;transition-property:color,background-color,border-color,opacity!important;transform:none!important}}
   `;
   document.head.append(style);
   const box = document.getElementById('pkList');

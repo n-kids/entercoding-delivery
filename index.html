@@ -2,8 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0f172a">
+  <meta name="color-scheme" content="dark light">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,23 +18,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <style>
+    html {
+      overscroll-behavior-y: none;
+    }
     body {
       font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #0b1120;
       color: #f8fafc;
+      min-height: 100dvh;
       -webkit-tap-highlight-color: transparent;
       letter-spacing: -0.01em;
     }
-    .delivery-card {
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.75) 0%, rgba(15, 23, 42, 0.95) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    button, [role="button"] {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
-    .delivery-card:hover {
-      border-color: rgba(245, 158, 11, 0.4);
-      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.4), 0 0 16px rgba(245, 158, 11, 0.1);
+    :focus-visible {
+      outline: 2px solid #f59e0b;
+      outline-offset: 2px;
+    }
+    .delivery-card {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .delivery-card-arrived {
       border-color: rgba(245, 158, 11, 0.8) !important;
@@ -45,11 +53,17 @@
     }
     .naver-btn-glow {
       box-shadow: 0 4px 14px rgba(3, 199, 90, 0.35);
-      transition: all 0.15s ease;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease-out;
     }
-    .naver-btn-glow:hover {
-      box-shadow: 0 6px 20px rgba(3, 199, 90, 0.48);
-      transform: translateY(-1px);
+    @media (hover: hover) and (pointer: fine) {
+      .delivery-card:hover {
+        border-color: rgba(245, 158, 11, 0.4);
+        box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.4), 0 0 16px rgba(245, 158, 11, 0.1);
+      }
+      .naver-btn-glow:hover {
+        box-shadow: 0 6px 20px rgba(3, 199, 90, 0.48);
+        transform: translateY(-1px);
+      }
     }
     .naver-btn-glow:active {
       transform: scale(0.98);
@@ -67,6 +81,14 @@
     .bg-slate-900\/90{background-color:rgba(15,23,42,.95)}.bg-slate-950\/95{background-color:rgba(2,6,23,.96)}.bg-slate-800\/90{background-color:rgba(30,41,59,.92)}
     @media (min-width:640px){.sm\:flex-initial{flex:0 1 auto}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:text-center{text-align:center}.sm\:justify-start{justify-content:flex-start}}
     button, a, select, input { touch-action: manipulation; }
+    .min-h-screen { min-height: 100dvh; }
+    .max-h-\[55vh\] { max-height: 55dvh; }
+    .max-h-\[70vh\] { max-height: 70dvh; }
+    .max-h-\[75vh\] { max-height: 75dvh; }
+    .max-h-\[92vh\] { max-height: 92dvh; }
+    .max-h-\[94vh\] { max-height: 94dvh; }
+    .max-h-\[96vh\] { max-height: 96dvh; }
+    @media (min-width: 640px) { .sm\:h-\[92vh\] { height: 92dvh; } }
     .card-badge {
       background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
       color: #fff;
@@ -82,7 +104,7 @@
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style id="delivery-tools-direct-css">
-#schoolList{gap:16px;align-items:stretch;min-width:0}#schoolList .dc-card{display:flex;flex-direction:column;min-width:0;padding:20px;border:1px solid #2d3e56;border-radius:20px;background:#111e31;box-shadow:0 5px 18px #02061725;backdrop-filter:none;opacity:1}#schoolList .dc-card:hover{border-color:#526b91;box-shadow:0 5px 18px #02061725}#schoolList .dc-card[data-delivery-state=done]{background:#122729;border-color:#315b50}#schoolList .dc-near{border-color:#b99a56}
+#schoolList{gap:16px;align-items:stretch;min-width:0}#schoolList .dc-card{display:flex;flex-direction:column;min-width:0;padding:20px;border:1px solid #2d3e56;border-radius:20px;background:#111e31;box-shadow:0 5px 18px #02061725;backdrop-filter:none;opacity:1}@media (hover:hover) and (pointer:fine){#schoolList .dc-card:hover{border-color:#526b91;box-shadow:0 5px 18px #02061725}}#schoolList .dc-card[data-delivery-state=done]{background:#122729;border-color:#315b50}#schoolList .dc-near{border-color:#b99a56}
 .dc-state-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:13px;border-bottom:1px solid #2c3b50}.dc-state{display:inline-flex;padding:6px 9px;border-radius:8px;background:#27364b;color:#cbd6e6;font-size:12px;font-weight:700}.dc-state-ready{background:#283958;color:#c0d1ff}.dc-state-checking{background:#3c3422;color:#f1d391}.dc-state-done{background:#1b4036;color:#9be1bd}.dc-state-empty{background:#3e2b36;color:#f0bacd}.dc-progress{font-size:11px;color:#9eafc7;white-space:nowrap}
 .dc-identity{padding:14px 0}.dc-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:#9cacc3;font-size:11px}.dc-order,.dc-tag{padding:4px 7px;border-radius:6px;background:#26364c;color:#d3dded}.dc-name-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:9px}#schoolList .dc-name{min-width:0;padding:0;background:transparent;color:#f1f5fb;text-align:left}#schoolList .dc-name h3{font-size:21px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}.dc-distance{font-size:11px;color:#aebed5;white-space:nowrap;flex-shrink:0}.dc-address{margin:5px 0 0;font-size:12px;color:#9fadc1;line-height:1.7;overflow-wrap:anywhere}.dc-product{margin:8px 0 0;font-size:12px;color:#c5d0e5;overflow-wrap:anywhere}
 .dc-quantities{padding:13px 0 15px;border-top:1px solid #2c3b50}.dc-quantity-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}.dc-quantity-heading>div{min-width:0}.dc-quantity-heading span{display:block;color:#9eadc4;font-size:11px}.dc-quantity-heading strong{display:block;font-size:17px;color:#edf3fd}.dc-quantity-heading small{display:block;font-size:11px;color:#a9bddb}.dc-step-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.dc-step{display:flex;flex-direction:column;align-items:center;padding:10px 4px;border:1px solid #3b4d6c;border-radius:11px;background:#1b2b45;min-width:0}.dc-step span{font-size:11px;color:#b4c3db}.dc-step strong{margin-top:4px;font-size:25px;color:#eff4ff;line-height:1.25}.dc-step small{margin-top:6px;font-size:10px;color:#9fbbdf}.dc-step-empty{background:#142238;border-color:#293b54}.dc-step-empty strong{color:#70829e}.dc-product-table{max-width:100%;overflow-x:auto;border-radius:10px;background:#15243a;padding:8px}.dc-product-table table{min-width:320px}.dc-extras{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.dc-extras span{font-size:11px;padding:4px 7px;background:#263148;border-radius:6px;color:#c8c8e4}.dc-unchecked{color:#e7c38d;font-size:11px}
@@ -121,7 +143,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
 #schoolList,#pkList{min-width:0;gap:14px;align-items:stretch}
 #schoolList article,#pkList article{min-width:0;box-shadow:0 4px 16px #02061720!important}
 #schoolList .dc-card,#pkList .dc-card{display:flex;flex-direction:column;min-width:0;padding:18px;border:1px solid #33465f;border-radius:18px;background:#132136;opacity:1;backdrop-filter:none}
-#schoolList .dc-card:hover,#pkList .dc-card:hover{border-color:#526888;box-shadow:0 4px 16px #02061720}
+@media (hover:hover) and (pointer:fine){#schoolList .dc-card:hover,#pkList .dc-card:hover{border-color:#526888;box-shadow:0 4px 16px #02061720}}
 #schoolList .dc-card[data-delivery-state=done],#pkList .dc-card[data-delivery-state=done]{background:#13282b;border-color:#365c52;opacity:1}
 #schoolList .dc-card.dc-near,#pkList .dc-card.dc-near{border-color:#b99a56}
 #schoolList .dc-name-row,#schoolList [data-action=popup],#pkList .dc-name-row,#pkList [data-pk-detail]{min-width:0}
@@ -202,7 +224,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
 }
 @media(max-width:359px){.dc-name-row{flex-wrap:wrap;gap:3px}.dc-distance{font-size:10px}.dc-state-row{gap:5px}.dc-progress{font-size:10px}#deliveryActionToolbar .da-actions button,#pickupActionToolbar .da-actions button,#pickupActionToolbar .da-actions label{font-size:10px}.dc-secondary-actions .dc-button{font-size:10px}}
 @media(max-height:440px){#itemsModal>div,#importModal>div,#editModal>div{height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)}.items-search{padding:7px}#itemsModal .items-search label{margin-bottom:4px}}
-@media(prefers-reduced-motion:reduce){#schoolList *,#pkList *{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.pulse-ring,.animate-ping,#headerUpdateDot,#domOverlayGpsDot.searching,#domOverlayColGpsDot.searching,#schoolList *,#pkList *{animation:none!important}#schoolList *,#pkList *{transition-property:color,background-color,border-color,opacity!important;transform:none!important}}
 .nk-modal-footer{display:grid;grid-template-columns:1fr 1.15fr auto;gap:8px;padding-top:8px;padding-bottom:2px}
 .nk-modal-footer button{min-height:44px;padding:10px 8px;border-radius:14px;font-size:13px;line-height:1.25}
 #domFloatingOverlay{width:min(276px,88vw)!important;padding:8px 9px 9px!important;background:var(--dom-ov-w-bg,rgba(12,20,36,0.93))!important;border-color:var(--dom-ov-border,rgba(56,189,248,0.6))!important;color:var(--dom-ov-ink,#f8fafc)!important;opacity:var(--dom-ov-win-opacity,1);text-shadow:var(--dom-ov-text-shadow,none);transition:border-color .18s ease,box-shadow .18s ease}
@@ -291,7 +313,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
 #domOverlayDragHeader{border-color:rgba(51,65,85,.45)}
 #domOverlayBadge{background:#059669;color:#fff}
 #domOverlayWebPipBtn{background:rgba(99,102,241,.28);border:1px solid rgba(129,140,248,.48);color:#e0e7ff}
-#domOverlayWebPipBtn:hover{background:rgba(99,102,241,.48)}
+@media (hover:hover) and (pointer:fine){#domOverlayWebPipBtn:hover{background:rgba(99,102,241,.48)}}
 #domOverlayCloseBtn{background:#991b1b!important;border:1px solid #ef4444!important;color:#fecaca!important}
 #domFloatingOverlay.nk-dom-light #domOverlayCloseBtn{background:#dc2626!important;color:#ffffff!important;border-color:#b91c1c!important}
 #domFloatingOverlay.nk-dom-light #domOverlayWebPipBtn{background:#e0e7ff!important;color:#3730a3!important;border-color:#818cf8!important}
@@ -308,7 +330,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
 .nk-dom-memo-chip.is-edit{background:rgba(120,53,15,.82);color:#fde68a;border-color:rgba(245,158,11,.55)}
 .nk-dom-quick-target-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;padding:5px 7px;border-radius:8px;font-size:10.5px;font-weight:700;background:#1e293b;color:#f8fafc;border:1px solid #334155}
 #domOverlayMainNaviBtn{background:#03C75A;color:#020617;border:1px solid #10b981;font-weight:900}
-#domOverlayMainNaviBtn:hover{background:#34d399}
+@media (hover:hover) and (pointer:fine){#domOverlayMainNaviBtn:hover{background:#34d399}}
 #domOverlayMainNaviBtn.nk-navi-kakao{background:#FEE500!important;color:#1e1b06!important;border:1px solid #facc15}
 #domOverlayMainNaviBtn.nk-navi-tmap{background:#0064FF!important;color:#ffffff!important;border:1px solid #60a5fa}
 </style>
@@ -379,7 +401,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     cursor: pointer;
     white-space: nowrap;
   }
-  #appUpdateApplyBtn:hover { background: #7dd3fc; }
+  @media (hover: hover) and (pointer: fine) { #appUpdateApplyBtn:hover { background: #7dd3fc; } }
   #appUpdateApplyBtn:disabled { opacity: 0.6; cursor: wait; }
   #appUpdateDismissBtn {
     padding: 0.45rem 0.7rem;
@@ -392,7 +414,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     cursor: pointer;
     white-space: nowrap;
   }
-  #appUpdateDismissBtn:hover { background: #334155; }
+  @media (hover: hover) and (pointer: fine) { #appUpdateDismissBtn:hover { background: #334155; } }
   #checkAppUpdateBtn.has-update {
     background: rgba(14, 165, 233, 0.25) !important;
     border-color: rgba(56, 189, 248, 0.7) !important;
@@ -793,7 +815,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
   </main>
 
   <!-- Full-Screen Arrival / Quantity Display Modal -->
-  <div id="arrivalModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-end sm:items-center justify-center p-2 sm:p-4">
+  <div id="arrivalModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-end sm:items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="도착 알림">
     <div class="bg-slate-900 border-2 border-amber-500 rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-3 sm:space-y-4 relative overflow-y-auto max-h-[96vh] pb-safe">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -893,7 +915,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
   </div>
 
   <!-- Edit / Add School Modal -->
-  <div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+  <div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="원 목록 편집">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-3 sm:p-5 shadow-2xl h-[96dvh] sm:h-[92vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between shrink-0 pb-2">
         <div>
@@ -948,7 +970,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
   </div>
 
   <!-- Smartphone App Install & GPS Troubleshooting Modal -->
-  <div id="installModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+  <div id="installModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-label="앱 설치 안내">
     <div class="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-3.5 max-h-[94vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base sm:text-lg font-extrabold text-white">📦 APK 생성(터치형 오버레이) · 폰 앱 설치 설정</h3>
@@ -1057,7 +1079,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
   </div>
 
   <!-- Import (photo / Excel) Modal -->
-  <div id="importModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3">
+  <div id="importModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="명단 가져오기">
     <div class="bg-slate-900 border border-sky-500/40 rounded-3xl max-w-3xl w-full p-4 sm:p-5 shadow-2xl space-y-3 max-h-[94vh] flex flex-col">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -1166,7 +1188,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
   </div>
 
   <!-- Location (geocode) confirm Modal -->
-  <div id="geoModal" class="fixed inset-0 z-[60] hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3">
+  <div id="geoModal" class="fixed inset-0 z-[60] hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="좌표 검색">
     <div class="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl space-y-3 max-h-[94vh] flex flex-col">
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
@@ -1197,7 +1219,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
   </div>
 
   <!-- Settings Modal -->
-  <div id="itemsModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3">
+  <div id="itemsModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="품목 합계">
     <div class="bg-slate-900 border border-violet-500/50 rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl space-y-3 max-h-[92vh] flex flex-col">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -1233,7 +1255,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     </div>
   </div>
 
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3">
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="앱 설정">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">⚙️ 연동 설정 (선택)</h3>
@@ -1276,7 +1298,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     </div>
   </div>
 
-  <div id="syncModal" class="fixed inset-0 z-[60] hidden bg-slate-950/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-3">
+  <div id="syncModal" class="fixed inset-0 z-[60] hidden bg-slate-950/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-3" role="dialog" aria-modal="true" aria-label="클라우드 동기화 로그인">
     <div class="bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">☁️ 여러 기기 실시간 공유</h3>
@@ -1356,7 +1378,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     <div id="pkDetailBox" class="bg-slate-900 border-2 border-rose-500/60 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-3 max-h-[94dvh] overflow-y-auto overscroll-contain pb-safe"></div>
   </div>
 
-  <div id="pkEditModal" class="fixed inset-0 z-[55] hidden bg-slate-950/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-3">
+  <div id="pkEditModal" class="fixed inset-0 z-[55] hidden bg-slate-950/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-3" role="dialog" aria-modal="true" aria-label="회수·반품 편집">
     <form id="pkEditForm" autocomplete="off" onsubmit="return false" class="bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-2.5 max-h-[94dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="pkEditTitle" class="text-base font-extrabold text-white">↩️ 회수·반품 할 일</h3>
@@ -1398,7 +1420,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
   </div>
 
   <!-- 회수 장소 도착 알림 -->
-  <div id="pkAlertModal" class="fixed inset-0 z-[52] hidden bg-slate-950/90 backdrop-blur-md flex items-end sm:items-center justify-center p-2 sm:p-4">
+  <div id="pkAlertModal" class="fixed inset-0 z-[52] hidden bg-slate-950/90 backdrop-blur-md flex items-end sm:items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="회수·반품 도착 알림">
     <div class="bg-slate-900 border-2 border-rose-500 rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-3 max-h-[94dvh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
@@ -8878,8 +8900,8 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-08.1';
-    var NK_EXPECTED_OVERLAY_VERSION = '2026-11-27.8';
+    var NK_APP_VERSION = '2026-12-14.1';
+    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-14.1';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
       'index.html',
@@ -10152,7 +10174,7 @@ ${school.address || ''}`;
           quickList: [],
           nextPreview: null,
           smsBodies: null,
-          latestOverlayVersion: nkLatestOverlayVersion || '2026-11-27.8',
+          latestOverlayVersion: nkLatestOverlayVersion || '2026-12-14.1',
           overlayAssetSig: nkLatestOverlayAssetSig || '',
           items: []
         };
@@ -10265,7 +10287,7 @@ ${school.address || ''}`;
           smsBodies: buildOverlaySmsBodies(grp.name, totalQtyLabel),
           closeOnOpenApp: true,
           autoHideOnAppOpen: true,
-          latestOverlayVersion: nkLatestOverlayVersion || '2026-11-27.8',
+          latestOverlayVersion: nkLatestOverlayVersion || '2026-12-14.1',
           overlayAssetSig: nkLatestOverlayAssetSig || '',
           items: overlayItems
         };
@@ -10370,7 +10392,7 @@ ${school.address || ''}`;
         smsBodies: buildOverlaySmsBodies(s.name, totalQtyLabel),
         closeOnOpenApp: true,
         autoHideOnAppOpen: true,
-        latestOverlayVersion: nkLatestOverlayVersion || '2026-11-27.8',
+        latestOverlayVersion: nkLatestOverlayVersion || '2026-12-14.1',
         overlayAssetSig: nkLatestOverlayAssetSig || '',
         items: mappedItems
       };

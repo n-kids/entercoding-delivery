@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>납품알리미 미니창</title>
 <!--
   WEB_OVERLAY_SHELL_V1
@@ -130,6 +130,7 @@
   .gps-dot.manual { background: #38BDF8; }
   .gps-dot.denied { background: #EF4444; }
   @keyframes ovPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(0.82); } }
+  @media (prefers-reduced-motion: reduce) { .gps-dot.searching { animation: none; } }
 
   /* =========================================================
      1. ULTRA-SLIM DRIVING CAPSULE (Collapsed Mode ~9% area)
@@ -651,7 +652,7 @@
 <script>
 (function () {
   'use strict';
-  var VERSION = '2026-11-27.8';
+  var VERSION = '2026-12-14.1';
   var H = window.OverlayHost || null;
   var $ = function (id) { return document.getElementById(id); };
   var w = $('w');
@@ -1697,7 +1698,7 @@
     H.ready(VERSION);
   } else if (/[?&]demo=1/.test(location.search)) {
     document.body.style.background = 'linear-gradient(135deg, #cbd5e1 0%, #94a3b8 50%, #475569 100%)';
-    document.body.style.minHeight = '100vh';
+    document.body.style.minHeight = '100dvh';
     document.body.style.padding = '12px';
     window.nkRender({
       modeBadge: '🧭 내비고정', modeColor: '#059669', name: '1. 달빛유치원',
