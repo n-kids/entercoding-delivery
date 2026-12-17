@@ -1632,7 +1632,7 @@
     const pickups = getPickups();
     let pkPending = 0, exPending = 0;
     pickups.forEach(p => {
-      if (!p || p.done) return;
+      if (!p || p.done || (typeof pkIsHiddenDup === 'function' && pkIsHiddenDup(p))) return;
       if (typeof pkGroupOf === 'function' && pkGroupOf(p) === 'extra') exPending++;
       else pkPending++;
     });

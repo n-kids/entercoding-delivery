@@ -807,7 +807,7 @@
     const pickups = {};
     if (typeof PICKUPS !== 'undefined' && Array.isArray(PICKUPS)) {
       PICKUPS.forEach(p => {
-        if (!p.done || p.worksClosedRemote || dayKeyOf(p.doneAt) !== dayKey) return;
+        if (!p || !p.done || p.worksClosedRemote || (typeof pkIsHiddenDup === 'function' && pkIsHiddenDup(p)) || dayKeyOf(p.doneAt) !== dayKey) return;
         const rec = { type: p.type || '', school: p.school || '', items: p.items || p.title || '', at: p.doneAt };
         if (p.assignee) rec.assignee = p.assignee;
         pickups[p.id] = rec;

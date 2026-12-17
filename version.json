@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-14.1",
-  "overlayVersion": "2026-12-14.1",
-  "swBuild": "integrated-20261214-uxpolish1",
-  "updatedAt": "2026-12-14T06:30:00Z",
-  "notes": "모바일 네이티브 UX·모션·접근성 개선: 호버 미디어쿼리 분리, dvh 뷰포트·키보드 리사이즈 대응, 햇빛 모드 상태바 동기화, 모달 접근성(role/aria-modal), 모션 축소 전역 대응, 터치 타겟 44px 보강"
+  "appVersion": "2026-12-17.1",
+  "overlayVersion": "2026-12-17.1",
+  "swBuild": "integrated-20261217-exclude-sample1",
+  "updatedAt": "2026-12-17T09:00:00Z",
+  "notes": "추가·회수 동기화 항목에서 샘플 관련 항목 자동 제외"
 }
