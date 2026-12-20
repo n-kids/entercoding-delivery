@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import './check-versions.mjs';
 
 const required = [
   'index.html',

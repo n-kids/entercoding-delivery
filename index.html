@@ -4803,7 +4803,7 @@ function speakSchoolQuantity(school, opts = {}) {
       if (prob) { const out = document.getElementById('kakaoTestResult'); out.textContent = '✕ ' + prob; out.className = 'text-xs text-rose-300'; document.getElementById('kakaoKeyInput').focus(); return; }
       readSettingsInputs(); saveSettings();
       document.getElementById('settingsModal').classList.add('hidden');
-      try { renderPickups(); if (kakaoUsable()) pkAutoGeocode(PICKUPS.filter(p => !p.done)); } catch (e) {}
+      try { renderPickups(); if (kakaoUsable()) pkAutoGeocode(PICKUPS.filter(p => p && !p.done && !pkIsHiddenDup(p))); } catch (e) {}
       showToast('연동 설정을 저장했습니다.');
     });
     document.getElementById('clearKeysBtn').addEventListener('click', () => {
@@ -5057,7 +5057,7 @@ function speakSchoolQuantity(school, opts = {}) {
       if (!isSync) return false;
       return p.excludedReason === 'balju'
         || String(p.type || '').trim() === '발주'
-        || [p.title, p.rawTitle, p.items, p.worksContent, p.worksSummary].some(pkIsBaljuText);
+        || [p.title, p.rawTitle, p.tag, p.prefix, p.category, p.items].some(pkIsBaljuText);
     }
     function pkIsSampleTask(t) {
       if (!t || typeof t !== 'object') return false;
@@ -5081,6 +5081,7 @@ function speakSchoolQuantity(school, opts = {}) {
       '추가': 'bg-teal-500/20 text-teal-200 border-teal-500/40',
       '증정': 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40',
       '방문': 'bg-sky-500/20 text-sky-200 border-sky-500/40',
+      '발주': 'bg-slate-700/60 text-slate-300 border-slate-500/60',
       '기타': 'bg-slate-700/60 text-slate-200 border-slate-600'
     };
 
@@ -5678,7 +5679,10 @@ function speakSchoolQuantity(school, opts = {}) {
       return {
         include: !(pkIsBaljuText(o.title) || pkIsSampleText(o.title)), title: stripWorksUserId(o.title || ''),
         school, schoolId: a.schoolId,
-        type: PK_TYPES.includes(o.type) ? o.type : (t => pkMode === 'extra' && !PK_EXTRA_TYPES.includes(t) ? '추가' : t)(detectedType),
+        type: PK_TYPES.includes(o.type) ? o.type : (t => {
+          if (t === '발주') return '기타';
+          return pkMode === 'extra' && !PK_EXTRA_TYPES.includes(t) ? '추가' : t;
+        })(detectedType),
         items,
         qty: o.qty || a.qty,
         fieldQuantities,
@@ -7243,7 +7247,7 @@ function speakSchoolQuantity(school, opts = {}) {
       document.getElementById('pkAlertDist').textContent = d !== null ? `현재 거리 ${formatDistance(d)}${p0.address ? ' · ' + p0.address : ''}` : (p0.address || '');
       document.getElementById('pkAlertList').innerHTML = list.map(p => `
         <div class="rounded-2xl border ${p.done ? 'border-slate-800 opacity-60' : 'border-rose-500/40 bg-rose-950/30'} p-3 space-y-2">
-          <div class="flex items-center gap-1.5 text-[11px] font-bold"><span class="px-2 py-0.5 rounded-full border ${PK_TYPE_CLASS[p.type]}">${escapeHtml(p.type)}</span>${p.assignee ? `<span class="text-slate-400">👤 ${escapeHtml(p.assignee)}</span>` : ''}</div>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold"><span class="px-2 py-0.5 rounded-full border ${PK_TYPE_CLASS[p.type] || PK_TYPE_CLASS['기타']}">${escapeHtml(p.type)}</span>${p.assignee ? `<span class="text-slate-400">👤 ${escapeHtml(p.assignee)}</span>` : ''}</div>
           <div class="text-lg font-black text-amber-200 leading-snug ${p.done ? 'line-through' : ''}">${escapeHtml(p.items || p.title)}</div>
           ${p.memo ? `<div class="text-xs text-sky-200">📝 ${escapeHtml(p.memo)}</div>` : ''}
           ${p.worksSummary ? `<div class="text-xs text-emerald-200">✨ ${escapeHtml(p.worksSummary)}</div>` : ''}
@@ -7837,15 +7841,22 @@ function speakSchoolQuantity(school, opts = {}) {
       }
     }
 
+    var NK_LEGACY_SCRUB_FLAG_KEY = 'nk_legacy_cloud_secrets_scrubbed_v1';
     async function scrubLegacyCloudSecrets() {
       if (!sb || !syncUser) return;
+      const actor = syncActorId();
+      try {
+        if (localStorage.getItem(NK_LEGACY_SCRUB_FLAG_KEY) === actor) return;
+      } catch (e) {}
       try {
         const nowIso = new Date().toISOString();
-        const actor = syncActorId();
-        await sb.from('ec_records').upsert([
+        const { error } = await sb.from('ec_records').upsert([
           { kind: 'setting', rid: 'kakaoKey', value: null, deleted: true, updated_by: actor, updated_at: nowIso },
           { kind: 'setting', rid: 'geminiKey', value: null, deleted: true, updated_by: actor, updated_at: nowIso }
         ], { onConflict: 'kind,rid' });
+        if (!error) {
+          try { localStorage.setItem(NK_LEGACY_SCRUB_FLAG_KEY, actor); } catch (e) {}
+        }
       } catch (e) {}
     }
 
@@ -8946,7 +8957,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-20.1';
+    var NK_APP_VERSION = '2026-12-20.2';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-12-20.1';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
@@ -9320,39 +9331,46 @@ function speakSchoolQuantity(school, opts = {}) {
         let latestIndexLm = '';
         let newlySeededOverlay = false;
 
-        await Promise.allSettled(NK_CHECK_ASSETS.map(async (file) => {
-          const res = await fetch(`./${file}?t=${nowTs}`, { method: 'HEAD', cache: 'no-store' });
-          if (!res.ok) return;
-          const etag = res.headers.get('etag') || '';
-          const lm = res.headers.get('last-modified') || '';
-          const sig = `${etag}|${lm}`;
-          if (file === 'index.html' && lm) latestIndexLm = lm;
-          if (!nkKnownAssetSigs[file]) {
-            if (sig !== '|') {
-              nkKnownAssetSigs[file] = sig;
-              if (file === 'overlay.html' && !nkLatestOverlayAssetSig) {
-                nkLatestOverlayAssetSig = sig;
+        const metaValid = !!(meta && meta.appVersion && meta.overlayVersion);
+        const versionAppChangedPre = !!(metaValid && String(meta.appVersion) !== NK_APP_VERSION);
+        const versionOverlayChangedPre = !!(metaValid && String(meta.overlayVersion) !== NK_EXPECTED_OVERLAY_VERSION);
+        const needAssetHeadCheck = manual || !metaValid || versionAppChangedPre || versionOverlayChangedPre;
+
+        if (needAssetHeadCheck) {
+          await Promise.allSettled(NK_CHECK_ASSETS.map(async (file) => {
+            const res = await fetch(`./${file}?t=${nowTs}`, { method: 'HEAD', cache: 'no-store' });
+            if (!res.ok) return;
+            const etag = res.headers.get('etag') || '';
+            const lm = res.headers.get('last-modified') || '';
+            const sig = `${etag}|${lm}`;
+            if (file === 'index.html' && lm) latestIndexLm = lm;
+            if (!nkKnownAssetSigs[file]) {
+              if (sig !== '|') {
+                nkKnownAssetSigs[file] = sig;
+                if (file === 'overlay.html' && !nkLatestOverlayAssetSig) {
+                  nkLatestOverlayAssetSig = sig;
+                  latestOverlayHdrSig = sig;
+                  newlySeededOverlay = true;
+                }
+              }
+              if (file === 'index.html' && lm && nkBootLastModMs > 0 && Math.abs(nkBootLastModMs - NK_APP_BOOT_AT) > 10000) {
+                const srvMs = Date.parse(lm);
+                if (Number.isFinite(srvMs) && (srvMs - nkBootLastModMs) > 5000 && srvMs <= (Date.now() + 60000)) {
+                  indexNewerByLastMod = true;
+                }
+              }
+              return;
+            }
+            if (sig && sig !== '|' && sig !== nkKnownAssetSigs[file]) {
+              if (file === 'overlay.html') {
+                overlayHeaderChanged = true;
                 latestOverlayHdrSig = sig;
-                newlySeededOverlay = true;
+              } else {
+                changedMainAssets.push(`${file}:${sig}`);
               }
             }
-            if (file === 'index.html' && lm && nkBootLastModMs > 0 && Math.abs(nkBootLastModMs - NK_APP_BOOT_AT) > 10000) {
-              const srvMs = Date.parse(lm);
-              if (Number.isFinite(srvMs) && (srvMs - nkBootLastModMs) > 5000 && srvMs <= (Date.now() + 60000)) {
-                indexNewerByLastMod = true;
-              }
-            }
-            return;
-          }
-          if (sig && sig !== '|' && sig !== nkKnownAssetSigs[file]) {
-            if (file === 'overlay.html') {
-              overlayHeaderChanged = true;
-              latestOverlayHdrSig = sig;
-            } else {
-              changedMainAssets.push(`${file}:${sig}`);
-            }
-          }
-        }));
+          }));
+        }
 
         if (newlySeededOverlay) syncNativeAndDomOverlays();
 
@@ -10220,7 +10238,7 @@ ${school.address || ''}`;
           quickList: [],
           nextPreview: null,
           smsBodies: null,
-          latestOverlayVersion: nkLatestOverlayVersion || '2026-12-20.1',
+          latestOverlayVersion: nkLatestOverlayVersion || NK_EXPECTED_OVERLAY_VERSION,
           overlayAssetSig: nkLatestOverlayAssetSig || '',
           items: []
         };
@@ -10333,7 +10351,7 @@ ${school.address || ''}`;
           smsBodies: buildOverlaySmsBodies(grp.name, totalQtyLabel),
           closeOnOpenApp: true,
           autoHideOnAppOpen: true,
-          latestOverlayVersion: nkLatestOverlayVersion || '2026-12-20.1',
+          latestOverlayVersion: nkLatestOverlayVersion || NK_EXPECTED_OVERLAY_VERSION,
           overlayAssetSig: nkLatestOverlayAssetSig || '',
           items: overlayItems
         };
@@ -10438,7 +10456,7 @@ ${school.address || ''}`;
         smsBodies: buildOverlaySmsBodies(s.name, totalQtyLabel),
         closeOnOpenApp: true,
         autoHideOnAppOpen: true,
-        latestOverlayVersion: nkLatestOverlayVersion || '2026-12-20.1',
+        latestOverlayVersion: nkLatestOverlayVersion || NK_EXPECTED_OVERLAY_VERSION,
         overlayAssetSig: nkLatestOverlayAssetSig || '',
         items: mappedItems
       };
@@ -11969,40 +11987,6 @@ ${school.address || ''}`;
       }
       prepareOverlayOpenForView();
       openPopupModeWithScreenOff();
-      return;
-      try {
-        if (document.pictureInPictureElement) {
-          await document.exitPictureInPicture();
-          pipActive = false;
-          updatePipButtons();
-          return;
-        }
-        ensurePipElements();
-        drawPipHudCanvas();
-        if (!pipCanvasEl.captureStream || !document.pictureInPictureEnabled) {
-          // 폴백: 대형 HUD 패널 열기 + 백그라운드 오디오 유지
-          document.getElementById('miniHudPanel').classList.remove('hidden');
-          startBgKeepAlive(true);
-          showToast('이 브라우저는 팝업 미니창(PiP)을 지원하지 않아 상단 대형 HUD 모드와 백그라운드 알림 유지를 켰습니다.');
-          return;
-        }
-        if (!pipVideoEl.srcObject) {
-          pipVideoEl.srcObject = pipCanvasEl.captureStream(5);
-        }
-        await pipVideoEl.play();
-        await pipVideoEl.requestPictureInPicture();
-        pipActive = true;
-        updatePipButtons();
-        startBgKeepAlive(true);
-        if (!gpsActive) startGpsTracking();
-        if (pipAnimTimer) clearInterval(pipAnimTimer);
-        pipAnimTimer = setInterval(drawPipHudCanvas, 1000);
-        showToast('🪟 내비 위 미니창이 켜졌습니다! 이제 네이버 내비게이션을 열어도 화면 위에 수량과 남은 거리가 계속 표시됩니다.');
-      } catch (e) {
-        document.getElementById('miniHudPanel').classList.remove('hidden');
-        startBgKeepAlive(true);
-        showToast('미니창(PiP)을 열지 못해 상단 대형 HUD 모드와 백그라운드 유지를 활성화했습니다.');
-      }
     }
 
     function updateBgMediaAndPip() {
@@ -12690,7 +12674,7 @@ ${school.address || ''}`;
       }
       function groups(){
         const a=SCHOOLS.map(s=>({key:'s:'+s.id,name:s.name,s,ps:[]}));
-        PICKUPS.filter(p=>p&&!p.duplicateMergedInto).forEach(p=>{const s=linked(p);let g=s?a.find(g=>g.s===s):a.find(g=>!g.s&&g.key==='p:'+norm(p.school||p.id));if(!g){g={key:'p:'+norm(p.school||p.id),name:p.school||'미지정 원',s:null,ps:[]};a.push(g);}g.ps.push(p);});return a;
+        PICKUPS.filter(p=>p&&!pkIsHiddenDup(p)).forEach(p=>{const s=linked(p);let g=s?a.find(g=>g.s===s):a.find(g=>!g.s&&g.key==='p:'+norm(p.school||p.id));if(!g){g={key:'p:'+norm(p.school||p.id),name:p.school||'미지정 원',s:null,ps:[]};a.push(g);}g.ps.push(p);});return a;
       }
       const remaining=(qty,done)=>Math.max(0,Number(qty)-Number(done||0));
       function delivered(s,it){return completedMap[s.id]?Number(it.qty):Math.min(Number(it.qty),Math.max(0,Number(s.fieldOps?.delivered?.[it.key]||0)));}
@@ -12709,7 +12693,7 @@ ${school.address || ''}`;
       function loads(){
         const a=[];
         SCHOOLS.filter(s=>!completedMap[s.id]).forEach(s=>deliveryItems(s).forEach(it=>{const q=remaining(it.qty,delivered(s,it));if(q)a.push({owner:s,key:'s:'+s.id+':'+it.key,label:it.label,school:s.name,qty:q});}));
-        PICKUPS.filter(p=>p&&!p.done&&!p.duplicateMergedInto&&extra(p)).forEach(p=>{const rows=pickupRows(p);if(rows.length)rows.forEach((r,i)=>{const q=remaining(r.qty,r.done);if(q)a.push({owner:p,key:'p:'+p.id+':'+i,label:r.label,school:p.school,qty:q});});else a.push({owner:p,key:'p:'+p.id,label:p.items||p.title||p.type,school:p.school,qty:null});});return a;
+        PICKUPS.filter(p=>p&&!p.done&&!pkIsHiddenDup(p)&&extra(p)).forEach(p=>{const rows=pickupRows(p);if(rows.length)rows.forEach((r,i)=>{const q=remaining(r.qty,r.done);if(q)a.push({owner:p,key:'p:'+p.id+':'+i,label:r.label,school:p.school,qty:q});});else a.push({owner:p,key:'p:'+p.id,label:p.items||p.title||p.type,school:p.school,qty:null});});return a;
       }
       const fingerprint=r=>JSON.stringify([r.label,r.qty,r.school]);
       function loadState(r){const v=r.owner.fieldLoad?.[day()]?.[r.key];return v&&v.fingerprint===fingerprint(r)?v.state:'준비 전';}
@@ -12721,7 +12705,7 @@ ${school.address || ''}`;
       for(const [m,t] of [['visit','원별 통합 업무'],['load','상차 체크']]){const b=document.createElement('button');b.type='button';b.className='px-3 py-2 rounded-xl bg-slate-700 text-sm';b.textContent=t;b.onclick=()=>{focusBack=document.activeElement;mode=m;if(activeModalSchoolId)selected='s:'+activeModalSchoolId;panel.hidden=false;draw();panel.querySelector('button')?.focus();};document.getElementById('headerTools')?.append(b);}
       function status(){
         try{const cur=syncLocalRecords(),snap=syncSnap||{};const pending=new Set([...Object.keys(cur),...Object.keys(snap)]);let n=0;pending.forEach(k=>{if(stableStr(cur[k])!==snap[k])n++;});
-          const w=PICKUPS.filter(p=>p&&!p.duplicateMergedInto&&p.worksTaskId&&p.worksSyncPending).length;
+          const w=PICKUPS.filter(p=>p&&!pkIsHiddenDup(p)&&p.worksTaskId&&p.worksSyncPending).length;
           let text=localError?'기기 저장 실패: '+localError:localAt?'기기 저장 '+new Date(localAt).toLocaleTimeString('ko-KR'):'기기 저장: 이번 실행 중 신규 저장 없음';
           text+=' | '+(!syncUser?'서버 미연결':navigator.onLine===false?'오프라인 · 서버 미반영 '+n+'건':syncState==='error'?'서버 오류 · '+(syncDetail||'재시도 대기'):syncPushing?'서버 전송 중':!syncHasSnap?'서버 초기 동기화 중':n?'서버 반영 대기 '+n+'건':'서버 기준과 변경 내역 일치');
           if(syncLastAt)text+=' | 서버 확인 '+new Date(syncLastAt).toLocaleTimeString('ko-KR');text+=' | 웍스 반영 대기 '+w+'건';badge.textContent=text;const target=panel.querySelector('#opsInnerStatus');if(target)target.textContent=text;
@@ -12767,7 +12751,7 @@ ${school.address || ''}`;
         const shownTotals=[...totals].filter(([k])=>!loadSelectedLabels.size||loadSelectedLabels.has(k));
         panel.innerHTML+=`<h2>출발 전 상차 체크 · ${day()}</h2><p>원하는 품목만 선택해서 체크할 수 있습니다. 선택하지 않은 품목의 기존 상태는 그대로 유지됩니다.</p>${chipHtml}<p>${btn('toggleLoadOrder',loadReverse?'📦 현재: 방문 역순 적재 (마지막 원 먼저 싣기) → 기본순 보기':'🚚 현재: '+E(orderLabel)+' → 역순 상차(마지막 원 먼저)로 보기')}${btn('markVisibleLoaded','✓ 표시 품목 모두 상차 완료')}</p><h3>${loadSelectedLabels.size?'선택 품목 잔여 합계':'품목별 전체 잔여 합계'}</h3>${shownTotals.map(([k,v])=>`<p>${E(k)}: ${v.q} <small>(${E(v.names.join(' / '))})</small></p>`).join('')||'표시할 품목 없음'}<h3>원별 준비 (${indexed.length}건)</h3>`;
         indexed.forEach(({r,idx})=>{panel.innerHTML+=`<article><p>${E(r.school)} · ${E(r.label)} · ${r.qty===null?'수량 미설정 (원문 확인)':r.qty}</p><label>이번 출발 대상 / 준비 상태<select data-load="${idx}">${['이번 출발 제외','준비 전','포장 완료','상차 완료'].map(v=>`<option ${loadState(r)===v?'selected':''}>${v}</option>`).join('')}</select></label></article>`;});
-        panel.innerHTML+=btn('saveLoad','상차 체크 저장')+btn('departure','출발 전 점검')+'<h3>현장에서 가져올 것</h3>'+PICKUPS.filter(p=>p&&!p.done&&!p.duplicateMergedInto&&!extra(p)).map(p=>`<p>${E(p.school)} · ${E(p.type)} · ${E(p.items||p.title||'')}</p>`).join('');
+        panel.innerHTML+=btn('saveLoad','상차 체크 저장')+btn('departure','출발 전 점검')+'<h3>현장에서 가져올 것</h3>'+PICKUPS.filter(p=>p&&!p.done&&!pkIsHiddenDup(p)&&!extra(p)).map(p=>`<p>${E(p.school)} · ${E(p.type)} · ${E(p.items||p.title||'')}</p>`).join('');
       }
       panel.onchange=e=>{if(e.target.id==='opsGroup'){selected=e.target.value;draw();}};
       panel.onclick=async e=>{

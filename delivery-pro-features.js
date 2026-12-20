@@ -904,7 +904,7 @@
     const tKey = todayStr();
     const dueSchools = getSchools().filter(isRevisitDueSchool);
     const duePickups = getPickups().filter(p => {
-      if (!p || p.done) return false;
+      if (!p || p.done || (typeof pkIsHiddenDup === 'function' && pkIsHiddenDup(p))) return false;
       const rd = String(p.fieldRevisitDate || '').trim();
       const due = String(p.due || '').trim();
       return (/^\d{4}-\d{2}-\d{2}$/.test(rd) && rd <= tKey) || (/^\d{4}-\d{2}-\d{2}$/.test(due) && due < tKey);

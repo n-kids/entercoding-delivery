@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-20.1",
+  "appVersion": "2026-12-20.2",
   "overlayVersion": "2026-12-20.1",
-  "swBuild": "integrated-20261220-verfix1",
-  "updatedAt": "2026-12-20T09:15:00Z",
-  "notes": "앱·미니창·서비스워커 버전 불일치로 인한 무한 업데이트 루프 수정"
+  "swBuild": "integrated-20261220-auditfix2",
+  "updatedAt": "2026-12-20T10:36:00Z",
+  "notes": "[발주] 본문 오탐 수정, 제외 항목 누락 6곳 보완, 업데이트 체크·버전 검증 강화 및 정리"
 }
