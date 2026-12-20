@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-17.2",
-  "overlayVersion": "2026-12-17.2",
-  "swBuild": "integrated-20261217-exclude-sample-balju1",
-  "updatedAt": "2026-12-17T09:05:00Z",
-  "notes": "추가·회수 동기화 항목에서 샘플 및 [발주] 항목 자동 제외"
+  "appVersion": "2026-12-20.1",
+  "overlayVersion": "2026-12-20.1",
+  "swBuild": "integrated-20261220-verfix1",
+  "updatedAt": "2026-12-20T09:15:00Z",
+  "notes": "앱·미니창·서비스워커 버전 불일치로 인한 무한 업데이트 루프 수정"
 }

@@ -8946,8 +8946,8 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-14.1';
-    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-14.1';
+    var NK_APP_VERSION = '2026-12-20.1';
+    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-20.1';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
       'index.html',
@@ -10220,7 +10220,7 @@ ${school.address || ''}`;
           quickList: [],
           nextPreview: null,
           smsBodies: null,
-          latestOverlayVersion: nkLatestOverlayVersion || '2026-12-14.1',
+          latestOverlayVersion: nkLatestOverlayVersion || '2026-12-20.1',
           overlayAssetSig: nkLatestOverlayAssetSig || '',
           items: []
         };
@@ -10333,7 +10333,7 @@ ${school.address || ''}`;
           smsBodies: buildOverlaySmsBodies(grp.name, totalQtyLabel),
           closeOnOpenApp: true,
           autoHideOnAppOpen: true,
-          latestOverlayVersion: nkLatestOverlayVersion || '2026-12-14.1',
+          latestOverlayVersion: nkLatestOverlayVersion || '2026-12-20.1',
           overlayAssetSig: nkLatestOverlayAssetSig || '',
           items: overlayItems
         };
@@ -10438,7 +10438,7 @@ ${school.address || ''}`;
         smsBodies: buildOverlaySmsBodies(s.name, totalQtyLabel),
         closeOnOpenApp: true,
         autoHideOnAppOpen: true,
-        latestOverlayVersion: nkLatestOverlayVersion || '2026-12-14.1',
+        latestOverlayVersion: nkLatestOverlayVersion || '2026-12-20.1',
         overlayAssetSig: nkLatestOverlayAssetSig || '',
         items: mappedItems
       };
