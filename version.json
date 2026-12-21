@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-21.1",
+  "appVersion": "2026-12-21.2",
   "overlayVersion": "2026-12-20.1",
-  "swBuild": "integrated-20261221-gpsfix1",
-  "updatedAt": "2026-12-21T10:48:00Z",
-  "notes": "GPS 저정확도 고착, APK 백그라운드 GPS 중지/오류 처리, 정확도 누락 위조, 복귀 재시작, WakeLock 오타 수정"
+  "swBuild": "integrated-20261221-gpsresume2",
+  "updatedAt": "2026-12-21T11:45:00Z",
+  "notes": "태블릿 절전·자동 중지 복귀 시 네이티브 GPS 자동 재연결 및 권한 설정 바로가기 버튼 추가"
 }

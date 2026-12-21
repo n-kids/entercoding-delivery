@@ -446,6 +446,9 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
           <span id="gpsBtnIcon">📍</span>
           <span id="gpsBtnLabel"><span class="sm:hidden">GPS 켜기</span><span class="hidden sm:inline">실시간 GPS 켜기</span></span>
         </button>
+        <button id="gpsSettingsBtn" type="button" class="hidden justify-center px-3 py-2 rounded-xl text-xs font-extrabold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 transition items-center gap-1 whitespace-nowrap" title="앱 위치 권한 설정 화면 열기">
+          <span>⚙️</span><span>권한 설정</span>
+        </button>
 
         <!-- Desktop Quick Action Buttons: 품목, 불러오기, 수량관리 -->
         <div class="hidden sm:flex items-center gap-1.5">
@@ -1865,6 +1868,8 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     let gpsUseLowAccuracy = false;
     let gpsLowAccSince = 0;
     let gpsLastFixAt = 0;
+    let gpsStartedAt = 0;
+    let gpsLastRecoverAt = 0;
     let gpsBgActive = false;
     let capBgWatcherStarting = false;
     let gpsRetryTimer = null;
@@ -2517,8 +2522,8 @@ function speakSchoolQuantity(school, opts = {}) {
         if (wakeLockWanted && !wakeLockSentinel) {
           try { await acquireWakeLock(); } catch (e) {}
         }
-        if (gpsActive && !gpsBgActive && (watchId === null || !gpsLastFixAt || (Date.now() - gpsLastFixAt) > 15000)) {
-          startWatchPosition(); // refresh GPS watch only when missing or stale (>15s)
+        if (gpsActive && typeof recoverGpsAfterResume === 'function') {
+          recoverGpsAfterResume('visibility');
         }
       }
     });
@@ -2942,6 +2947,15 @@ function speakSchoolQuantity(school, opts = {}) {
       const on = gpsActive;
       btnLabel.innerHTML = on ? '<span class="sm:hidden">GPS 중지</span><span class="hidden sm:inline">GPS 추적 중 (중지)</span>' : '<span class="sm:hidden">GPS 켜기</span><span class="hidden sm:inline">실시간 GPS 켜기</span>';
       btn.className = on ? GPS_BTN_ON_CLASS : GPS_BTN_OFF_CLASS;
+      const permBtn = document.getElementById('gpsSettingsBtn');
+      if (permBtn) {
+        const canOpenNativeSettings = state === 'denied'
+          && typeof isCapacitorBgGeoAvailable === 'function'
+          && isCapacitorBgGeoAvailable()
+          && typeof window.Capacitor.Plugins.BackgroundGeolocation.openSettings === 'function';
+        permBtn.classList.toggle('hidden', !canOpenNativeSettings);
+        permBtn.classList.toggle('flex', canOpenNativeSettings);
+      }
       if (!opts.skipOverlaySync && typeof syncNativeAndDomOverlays === 'function') {
         try { syncNativeAndDomOverlays(); } catch (e) {}
       }
@@ -3071,6 +3085,52 @@ function speakSchoolQuantity(school, opts = {}) {
       } catch (e) {}
     }
 
+    function openNativeLocationSettings() {
+      if (!isCapacitorBgGeoAvailable()) {
+        showToast('브라우저 주소창 자물쇠 → 위치 권한을 [허용]으로 변경해 주세요.');
+        return false;
+      }
+      const bgPlugin = window.Capacitor.Plugins.BackgroundGeolocation;
+      if (typeof bgPlugin.openSettings !== 'function') {
+        showToast('기기 설정 → 애플리케이션 → 납품알리미 → 권한 → 위치 [항상 허용]으로 설정해 주세요.');
+        return false;
+      }
+      try {
+        bgPlugin.openSettings();
+        return true;
+      } catch (e) {
+        showToast('앱 설정 화면을 열지 못했습니다. 기기 설정에서 직접 위치 권한을 허용해 주세요.');
+        return false;
+      }
+    }
+
+    async function recoverGpsAfterResume(trigger = 'resume') {
+      if (!gpsActive || gpsUiState === 'manual') return false;
+      const now = Date.now();
+      if (isCapacitorBgGeoAvailable()) {
+        const missingWatcher = !gpsBgActive || !capBgWatcherId;
+        const fixStale = gpsLastFixAt > 0
+          ? (now - gpsLastFixAt) > 60000
+          : (gpsStartedAt > 0 && (now - gpsStartedAt) > 30000);
+        if (!missingWatcher && !fixStale) return false;
+        if (capBgWatcherStarting || (gpsLastRecoverAt && (now - gpsLastRecoverAt) < 20000)) return false;
+        gpsLastRecoverAt = now;
+        setGpsUi('searching', '절전·백그라운드 복귀 감지 · GPS 신호를 다시 연결하는 중...');
+        await stopNativeBgGeolocation();
+        if (!gpsActive || gpsUiState === 'manual') return false;
+        const ok = await startNativeBgGeolocation({ silent: true });
+        if (!ok && gpsActive && gpsUiState !== 'manual' && 'geolocation' in navigator) {
+          startWatchPosition();
+        }
+        return true;
+      }
+      if (watchId === null || !gpsLastFixAt || (now - gpsLastFixAt) > 15000) {
+        startWatchPosition();
+        return true;
+      }
+      return false;
+    }
+
     async function startNativeBgGeolocation({ silent = false } = {}) {
       if (!isCapacitorBgGeoAvailable()) return false;
       if (capBgWatcherId && gpsBgActive) return true;
@@ -3187,6 +3247,8 @@ function speakSchoolQuantity(school, opts = {}) {
       userAccuracy = null;
       gpsLastFixAt = 0;
       gpsLowAccSince = 0;
+      gpsStartedAt = 0;
+      gpsLastRecoverAt = 0;
       setGpsUi('off', '실시간 GPS 추적이 일시 중지되었습니다.');
       if (!silent) showToast('실시간 GPS 위치 추적을 중지했습니다.');
     }
@@ -3209,6 +3271,8 @@ function speakSchoolQuantity(school, opts = {}) {
       gpsUseLowAccuracy = false;
       gpsLowAccSince = 0;
       gpsLastFixAt = 0;
+      gpsStartedAt = Date.now();
+      gpsLastRecoverAt = 0;
       document.querySelectorAll('.quick-loc-btn').forEach(b => { b.className = QUICK_BTN_CLASS; });
       activeQuickLabel = null;
       setGpsUi('searching', 'GPS 위치 신호 검색 중... (위성 + Wi-Fi/기지국 동시 탐색)');
@@ -3273,6 +3337,7 @@ function speakSchoolQuantity(school, opts = {}) {
     });
 
     document.getElementById('toggleGpsBtn').addEventListener('click', toggleGpsTracking);
+    document.getElementById('gpsSettingsBtn')?.addEventListener('click', openNativeLocationSettings);
     document.getElementById('downloadStandaloneBtn').addEventListener('click', downloadStandaloneHtml);
     document.getElementById('modalDownloadAppBtn').addEventListener('click', downloadStandaloneHtml);
     document.getElementById('toggleWakeLockBtn').addEventListener('click', toggleWakeLock);
@@ -9067,7 +9132,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-21.1';
+    var NK_APP_VERSION = '2026-12-21.2';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-12-20.1';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
@@ -12140,11 +12205,14 @@ ${school.address || ''}`;
       if (Plugins.App) {
         try {
           Plugins.App.addListener('appStateChange', (state) => {
-            if (state && state.isActive) nkMarkAppVisibleAndCheck('capacitor-resume');
-            else if (state && !state.isActive) nkMarkAppHidden();
+            if (state && state.isActive) {
+              nkMarkAppVisibleAndCheck('capacitor-resume');
+              if (gpsActive && typeof recoverGpsAfterResume === 'function') recoverGpsAfterResume('appStateChange');
+            } else if (state && !state.isActive) nkMarkAppHidden();
           });
           Plugins.App.addListener('resume', () => {
             nkMarkAppVisibleAndCheck('capacitor-resume');
+            if (gpsActive && typeof recoverGpsAfterResume === 'function') recoverGpsAfterResume('capacitor-resume');
             try { if (typeof syncUser !== 'undefined' && syncUser) { syncPullAll(); if (!syncChannelOk()) syncSubscribe(); } } catch (e) {}
           });
         } catch (e) {}
@@ -12160,8 +12228,13 @@ ${school.address || ''}`;
       }
       if (Plugins.BackgroundGeolocation && !gpsActive && gpsUiState !== 'manual') {
         gpsActive = true;
+        gpsStartedAt = Date.now();
+        gpsLastRecoverAt = 0;
         setGpsUi('searching', '안드로이드 백그라운드 GPS 신호 검색 중...');
-        await startNativeBgGeolocation({ silent: true });
+        const ok = await startNativeBgGeolocation({ silent: true });
+        if (!ok && gpsActive && gpsUiState !== 'manual' && 'geolocation' in navigator) {
+          startWatchPosition();
+        }
       }
     }
 
