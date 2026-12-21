@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-20.2",
+  "appVersion": "2026-12-21.1",
   "overlayVersion": "2026-12-20.1",
-  "swBuild": "integrated-20261220-auditfix2",
-  "updatedAt": "2026-12-20T10:36:00Z",
-  "notes": "[발주] 본문 오탐 수정, 제외 항목 누락 6곳 보완, 업데이트 체크·버전 검증 강화 및 정리"
+  "swBuild": "integrated-20261221-gpsfix1",
+  "updatedAt": "2026-12-21T10:48:00Z",
+  "notes": "GPS 저정확도 고착, APK 백그라운드 GPS 중지/오류 처리, 정확도 누락 위조, 복귀 재시작, WakeLock 오타 수정"
 }

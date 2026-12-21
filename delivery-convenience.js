@@ -1134,7 +1134,8 @@
 
   window.nkOnGpsPositionUpdated = function (lat, lng, accuracy, radiusMeters) {
     if (!preAlertEnabled || lat == null || lng == null) return;
-    if (accuracy !== null && accuracy > 400) return;
+    const maxAcc = Math.max(150, Number(radiusMeters) || 300);
+    if (accuracy === null || !Number.isFinite(Number(accuracy)) || Number(accuracy) > maxAcc) return;
 
     const preMin = Math.max(radiusMeters + 80, 380);
     const preMax = 1000;

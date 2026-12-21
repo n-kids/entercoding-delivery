@@ -1863,8 +1863,12 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     let gpsErrCount = 0;
     let gpsHadFix = false;
     let gpsUseLowAccuracy = false;
+    let gpsLowAccSince = 0;
+    let gpsLastFixAt = 0;
+    let gpsBgActive = false;
+    let capBgWatcherStarting = false;
     let gpsRetryTimer = null;
-    let userAccuracy = null;   // meters, null = manual location
+    let userAccuracy = null;   // meters, null = manual or unknown accuracy
     let wakeLockWanted = false;
     const SCHOOLS_KEY = 'entercoding_schools_v3';
 
@@ -2513,7 +2517,9 @@ function speakSchoolQuantity(school, opts = {}) {
         if (wakeLockWanted && !wakeLockSentinel) {
           try { await acquireWakeLock(); } catch (e) {}
         }
-        if (gpsActive) startWatchPosition(); // refresh GPS watch after returning from background
+        if (gpsActive && !gpsBgActive && (watchId === null || !gpsLastFixAt || (Date.now() - gpsLastFixAt) > 15000)) {
+          startWatchPosition(); // refresh GPS watch only when missing or stale (>15s)
+        }
       }
     });
 
@@ -2804,8 +2810,8 @@ function speakSchoolQuantity(school, opts = {}) {
       const container = document.getElementById('schoolList');
 
       const enriched = SCHOOLS.map(s => ({ ...s, dist: distanceToSchool(s), noCoords: !hasCoords(getSchoolCoords(s)) }));
-      // GPS accuracy check: do not auto-popup on a rough fix (e.g. ±1km network location)
-      const accuracyOk = userAccuracy === null || userAccuracy <= Math.max(150, radiusMeters);
+      // GPS accuracy check: do not auto-popup on a rough or unknown GPS fix (manual area mode stays allowed)
+      const accuracyOk = gpsUiState === 'manual' || (userAccuracy !== null && userAccuracy <= Math.max(150, radiusMeters));
 
       if (userLat !== null && userLng !== null) {
         const pendingWithDist = enriched.filter(s => !completedMap[s.id] && s.dist !== null && (typeof isSchoolHiddenInPopupToday !== 'function' || !isSchoolHiddenInPopupToday(s)));
@@ -2819,7 +2825,10 @@ function speakSchoolQuantity(school, opts = {}) {
           document.getElementById('nearestDist').textContent = `현재 거리: ${formatDistance(nearest.dist)} · ${nearest.address}`;
 
           const badgesHtml = stepLabelParts(nearest).map(p => `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold card-badge">${escapeHtml(p)}</span>`).join('');
-          if (!accuracyOk) document.getElementById('nearestDist').textContent += ` · GPS 정확도 낮음(±${userAccuracy}m) - 자동 알림 대기`;
+          if (!accuracyOk) {
+            const accTxt = userAccuracy !== null ? `±${userAccuracy}m` : '확인 중';
+            document.getElementById('nearestDist').textContent += ` · GPS 정확도 낮음(${accTxt}) - 자동 알림 대기`;
+          }
           document.getElementById('nearestBadges').innerHTML = badgesHtml;
           document.getElementById('nearestOpenModalBtn').onclick = () => openArrivalModal(nearest.id, false);
 
@@ -2969,12 +2978,19 @@ function speakSchoolQuantity(school, opts = {}) {
     function applyIncomingCoords(lat, lng, accRaw, sourceTag = 'web') {
       const latNum = Number(lat);
       const lngNum = Number(lng);
-      if (!gpsActive || !Number.isFinite(latNum) || !Number.isFinite(lngNum)) return false;
-      const acc = (accRaw != null && Number.isFinite(Number(accRaw))) ? Math.round(Number(accRaw)) : 0;
-      // 이미 정밀 GPS 좌표를 받은 직후에 부정확한 기지국/Wi-Fi 좌표가 늦게 도착해 덮어쓰는 현상 방지
-      if (gpsHadFix && userAccuracy !== null && userAccuracy <= 80 && acc > 300) return false;
+      if (!gpsActive || gpsUiState === 'manual' || !Number.isFinite(latNum) || !Number.isFinite(lngNum)) return false;
+      const hasAcc = accRaw != null && Number.isFinite(Number(accRaw)) && Number(accRaw) > 0;
+      const acc = hasAcc ? Math.round(Number(accRaw)) : null;
+      const now = Date.now();
+      const prevFixAgeMs = gpsLastFixAt ? (now - gpsLastFixAt) : Infinity;
+      // 최근(60초 이내) 정밀 GPS 좌표가 있는데 부정확(±300m 초과)하거나 정확도 미상 좌표가 늦게 도착해 덮어쓰는 현상 방지
+      if (gpsHadFix && prevFixAgeMs < 60000) {
+        if (userAccuracy !== null && userAccuracy <= 80 && acc !== null && acc > 300) return false;
+        if (userAccuracy !== null && acc === null) return false;
+      }
       gpsErrCount = 0;
       gpsHadFix = true;
+      gpsLastFixAt = now;
       userLat = latNum;
       userLng = lngNum;
       userAccuracy = acc;
@@ -2985,14 +3001,15 @@ function speakSchoolQuantity(school, opts = {}) {
         }
       }
       const radius = parseInt(document.getElementById('radiusSelect')?.value, 10) || 300;
-      const rough = userAccuracy > Math.max(150, radius);
+      const rough = userAccuracy === null || userAccuracy > Math.max(150, radius);
+      const accLabel = userAccuracy !== null ? `±${userAccuracy}m` : '정확도 확인 중';
       const msg = sourceTag === 'bg'
         ? (rough
-          ? `안드로이드 백그라운드 GPS 정확도 낮음 (±${userAccuracy}m) · 정밀 신호 탐색 중`
-          : `안드로이드 백그라운드 GPS 수신 중 (±${userAccuracy}m) · 화면이 꺼져도 도착 알림이 울립니다`)
+          ? `안드로이드 백그라운드 GPS 정확도 낮음 (${accLabel}) · 정밀 신호 탐색 중`
+          : `안드로이드 백그라운드 GPS 수신 중 (${accLabel}) · 화면이 꺼져도 도착 알림이 울립니다`)
         : (rough
-          ? `GPS 수신 중이나 정확도 낮음 (±${userAccuracy}m) · 정밀 위성 신호를 계속 탐색 중입니다`
-          : `실시간 GPS 수신 중 (정확도 ±${userAccuracy}m) · 반경 진입 시 납품수량이 자동 팝업됩니다`);
+          ? `GPS 수신 중이나 정확도 낮음 (${accLabel}) · 정밀 위성 신호를 계속 탐색 중입니다`
+          : `실시간 GPS 수신 중 (정확도 ${accLabel}) · 반경 진입 시 납품수량이 자동 팝업됩니다`);
       setGpsUi(rough ? 'weak' : 'live', msg, { skipOverlaySync: true });
       if (typeof nkHandleOverlayProximityOnPositionChange === 'function') {
         try { nkHandleOverlayProximityOnPositionChange(radius, !rough); } catch (e) {}
@@ -3004,6 +3021,17 @@ function speakSchoolQuantity(school, opts = {}) {
       }
       if (typeof currentView !== 'undefined' && currentView === 'pickup' && typeof renderPickups === 'function') {
         renderPickups();
+      }
+      // 실내/지하주차장 타임아웃으로 저정확도 모드에 내려간 뒤 30초 이상 지나면 고정밀 위성 모드로 자동 복귀 시도
+      if (sourceTag === 'web' && !gpsBgActive && gpsUseLowAccuracy && gpsLowAccSince && (now - gpsLowAccSince >= 30000)) {
+        gpsUseLowAccuracy = false;
+        gpsLowAccSince = 0;
+        const upgradeGen = watchGen;
+        setTimeout(() => {
+          if (gpsActive && !gpsBgActive && gpsUiState !== 'manual' && upgradeGen === watchGen) {
+            startWatchPosition();
+          }
+        }, 300);
       }
       return true;
     }
@@ -3028,7 +3056,73 @@ function speakSchoolQuantity(school, opts = {}) {
       return '위치 권한이 거부되었습니다 · 브라우저 주소창 왼쪽 자물쇠(또는 앱 설정) → 위치 [허용] 후 다시 켜주세요';
     }
 
+    function isCapacitorBgGeoAvailable() {
+      return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+        && window.Capacitor.Plugins && window.Capacitor.Plugins.BackgroundGeolocation);
+    }
+
+    async function stopNativeBgGeolocation() {
+      const id = capBgWatcherId;
+      capBgWatcherId = null;
+      gpsBgActive = false;
+      if (!id || !isCapacitorBgGeoAvailable()) return;
+      try {
+        await window.Capacitor.Plugins.BackgroundGeolocation.removeWatcher({ id });
+      } catch (e) {}
+    }
+
+    async function startNativeBgGeolocation({ silent = false } = {}) {
+      if (!isCapacitorBgGeoAvailable()) return false;
+      if (capBgWatcherId && gpsBgActive) return true;
+      if (capBgWatcherStarting) return true;
+      capBgWatcherStarting = true;
+      const bgPlugin = window.Capacitor.Plugins.BackgroundGeolocation;
+      try {
+        const watcherId = await bgPlugin.addWatcher(
+          {
+            backgroundTitle: '엔터코딩 납품 GPS 알리미 작동 중',
+            backgroundMessage: '화면이 꺼져 있어도 원 근처 진입 시 도착 알림과 수량을 안내합니다.',
+            requestPermissions: true,
+            stale: false,
+            distanceFilter: 15
+          },
+          (location, error) => {
+            if (error) {
+              if (error.code === 'NOT_AUTHORIZED') {
+                stopGpsTracking(true);
+                const msg = '위치 권한이 거부되었습니다 · 앱 설정 → 권한 → 위치 [항상 허용]으로 설정해 주세요';
+                setGpsUi('denied', msg);
+                showToast(msg);
+              } else if (gpsActive && gpsUiState !== 'manual') {
+                setGpsUi('weak', 'GPS 신호 약함 또는 기기 위치 서비스 확인 필요 · 자동 재검색 중입니다');
+              }
+              return;
+            }
+            if (!location || !gpsActive || gpsUiState === 'manual') return;
+            applyIncomingCoords(location.latitude, location.longitude, location.accuracy, 'bg');
+          }
+        );
+        if (!gpsActive || gpsUiState === 'manual') {
+          try { await bgPlugin.removeWatcher({ id: watcherId }); } catch (e) {}
+          return false;
+        }
+        capBgWatcherId = watcherId;
+        gpsBgActive = true;
+        clearCurrentWatch(); // 네이티브 백그라운드 감시 활성 시 웹 watchPosition 이중 실행 방지
+        return true;
+      } catch (e) {
+        gpsBgActive = false;
+        if (!silent) {
+          console.warn('[BackgroundGeolocation] 시작 실패, 웹 GPS로 대체합니다.', e);
+        }
+        return false;
+      } finally {
+        capBgWatcherStarting = false;
+      }
+    }
+
     function startWatchPosition() {
+      if (gpsBgActive) return;
       clearCurrentWatch();
       const gen = watchGen;
       const highAccuracy = !gpsUseLowAccuracy;
@@ -3059,12 +3153,15 @@ function speakSchoolQuantity(school, opts = {}) {
             showToast(reasonMsg);
             return;
           }
-          // TIMEOUT / POSITION_UNAVAILABLE: 첫 타임아웃 발생 시 즉시 저전력/네트워크 위치 모드로 전환해 실내·차량에서도 바로 잡히도록 개선
+          // TIMEOUT / POSITION_UNAVAILABLE: 첫 타임아웃 발생 시 저전력/네트워크 위치 모드로 전환해 초기 위치를 확보하되 30초 후 고정밀 복귀 허용
           gpsErrCount++;
           if (!gpsHadFix && !gpsUseLowAccuracy && gpsErrCount >= 1) {
             gpsUseLowAccuracy = true;
+            gpsLowAccSince = Date.now();
           } else if (gpsUseLowAccuracy && gpsErrCount >= 3) {
-            gpsUseLowAccuracy = false; gpsErrCount = 0;
+            gpsUseLowAccuracy = false;
+            gpsLowAccSince = 0;
+            gpsErrCount = 0;
           }
           setGpsUi('weak', gpsHadFix
             ? 'GPS 신호 약함 (터널·실내 등) · 자동으로 계속 재검색 중입니다. 마지막 위치 기준으로 표시합니다'
@@ -3072,7 +3169,7 @@ function speakSchoolQuantity(school, opts = {}) {
           clearCurrentWatch();
           const retryGen = watchGen;
           gpsRetryTimer = setTimeout(() => {
-            if (gpsActive && retryGen === watchGen) startWatchPosition();
+            if (gpsActive && !gpsBgActive && retryGen === watchGen) startWatchPosition();
           }, 1200);
         },
         {
@@ -3086,13 +3183,16 @@ function speakSchoolQuantity(school, opts = {}) {
     function stopGpsTracking(silent) {
       gpsActive = false;
       clearCurrentWatch();
+      stopNativeBgGeolocation();
       userAccuracy = null;
+      gpsLastFixAt = 0;
+      gpsLowAccSince = 0;
       setGpsUi('off', '실시간 GPS 추적이 일시 중지되었습니다.');
       if (!silent) showToast('실시간 GPS 위치 추적을 중지했습니다.');
     }
 
     function startGpsTracking() {
-      if (!('geolocation' in navigator)) {
+      if (!('geolocation' in navigator) && !isCapacitorBgGeoAvailable()) {
         setGpsUi('denied', '이 브라우저는 위치 기능을 지원하지 않습니다 · 아래 동네 버튼을 이용해 주세요');
         showToast('이 브라우저에서는 GPS를 사용할 수 없습니다. 크롬이나 사파리로 열어주세요.');
         return;
@@ -3107,10 +3207,20 @@ function speakSchoolQuantity(school, opts = {}) {
       gpsErrCount = 0;
       gpsHadFix = false;
       gpsUseLowAccuracy = false;
+      gpsLowAccSince = 0;
+      gpsLastFixAt = 0;
       document.querySelectorAll('.quick-loc-btn').forEach(b => { b.className = QUICK_BTN_CLASS; });
       activeQuickLabel = null;
       setGpsUi('searching', 'GPS 위치 신호 검색 중... (위성 + Wi-Fi/기지국 동시 탐색)');
-      startWatchPosition();
+      if (isCapacitorBgGeoAvailable()) {
+        startNativeBgGeolocation({ silent: false }).then((ok) => {
+          if (!ok && gpsActive && gpsUiState !== 'manual' && 'geolocation' in navigator) {
+            startWatchPosition();
+          }
+        });
+      } else {
+        startWatchPosition();
+      }
     }
 
     function toggleGpsTracking() {
@@ -7255,7 +7365,7 @@ function speakSchoolQuantity(school, opts = {}) {
         </div>`).join('');
     }
     function checkPickupProximity(radiusMeters, accuracyOk) {
-      if (userLat === null || !accuracyOk) return;
+      if (userLat === null || userLng === null || !accuracyOk) return;
       const near = [];
       PICKUPS.forEach(p => {
         if (p.done || pkIsHiddenDup(p) || (typeof isPickupHiddenInPopupToday === 'function' && isPickupHiddenInPopupToday(p))) return;
@@ -7266,7 +7376,7 @@ function speakSchoolQuantity(school, opts = {}) {
         if (d > Math.max(1000, radiusMeters * 3)) { delete pkShownSet[p.id]; return; }
         if (d <= radiusMeters && !pkShownSet[p.id]) near.push(p);
       });
-      if (!near.length || !document.getElementById('arrivalModal').classList.contains('hidden')) return;
+      if (!near.length || !document.getElementById('arrivalModal').classList.contains('hidden') || !document.getElementById('pkAlertModal').classList.contains('hidden')) return;
       // group by place (same school name)
       const key = normName(near[0].school);
       const group = PICKUPS.filter(p => !p.done && !pkIsHiddenDup(p) && (typeof isPickupHiddenInPopupToday !== 'function' || !isPickupHiddenInPopupToday(p)) && normName(p.school) === key);
@@ -8957,7 +9067,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-20.2';
+    var NK_APP_VERSION = '2026-12-21.1';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-12-20.1';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
@@ -12048,24 +12158,10 @@ ${school.address || ''}`;
           });
         } catch (e) {}
       }
-      if (Plugins.BackgroundGeolocation) {
-        try {
-          capBgWatcherId = await Plugins.BackgroundGeolocation.addWatcher(
-            {
-              backgroundTitle: '엔터코딩 납품 GPS 알리미 작동 중',
-              backgroundMessage: '화면이 꺼져 있어도 원 근처 300m 진입 시 도착 알림과 수량을 안내합니다.',
-              requestPermissions: true,
-              stale: false,
-              distanceFilter: 15
-            },
-            (location, error) => {
-              if (error || !location) return;
-              if (gpsUiState === 'manual' && !isAnyOverlayActive() && !mainAppScreenOff) return;
-              gpsActive = true;
-              applyIncomingCoords(location.latitude, location.longitude, location.accuracy ?? 10, 'bg');
-            }
-          );
-        } catch (e) {}
+      if (Plugins.BackgroundGeolocation && !gpsActive && gpsUiState !== 'manual') {
+        gpsActive = true;
+        setGpsUi('searching', '안드로이드 백그라운드 GPS 신호 검색 중...');
+        await startNativeBgGeolocation({ silent: true });
       }
     }
 
@@ -12898,7 +12994,7 @@ window.__nkBridge = {
     if (!('wakeLock' in navigator)) return false;
     try {
       wakeLockWanted = true;
-      if (!wakeLockSentinel && typeof requestWakeLock === 'function') await requestWakeLock();
+      if (!wakeLockSentinel && typeof acquireWakeLock === 'function') await acquireWakeLock();
       return !!wakeLockSentinel;
     } catch (e) { return false; }
   },
