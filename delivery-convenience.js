@@ -357,7 +357,7 @@
     const infoEl = document.getElementById('nkRouteInfo');
     const banner = document.getElementById('nkRouteBanner');
     if (banner && infoEl) {
-      const mode = bridge().getSortMode ? bridge().getSortMode() : 'order';
+      const mode = bridge().getSortMode ? bridge().getSortMode() : 'distance';
       banner.classList.toggle('open', mode === 'route' && res.count > 0);
       if (mode === 'route' && res.count > 0) {
         const kmText = (res.totalMeters / 1000).toFixed(1);
@@ -368,7 +368,7 @@
   };
 
   window.nkUpdateSortButtons = function () {
-    const mode = bridge().getSortMode ? bridge().getSortMode() : 'order';
+    const mode = bridge().getSortMode ? bridge().getSortMode() : 'distance';
     const banner = document.getElementById('nkRouteBanner');
     if (banner && mode !== 'route') banner.classList.remove('open');
     const routeBtn = document.getElementById('sortByRouteBtn');

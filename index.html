@@ -766,8 +766,8 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
           <select id="pkAssigneeSelect" class="flex-1 min-w-[110px] bg-slate-800 text-slate-200 text-xs font-semibold rounded-lg px-2.5 py-2 border border-slate-700" aria-label="담당자"></select>
           <select id="pkSortSelect" class="flex-1 min-w-[120px] bg-slate-800 text-slate-200 text-xs font-semibold rounded-lg px-2.5 py-2 border border-slate-700" aria-label="정렬">
+            <option value="near" selected>가까운 순 (GPS)</option>
             <option value="due">기한 빠른 순</option>
-            <option value="near">가까운 순 (GPS)</option>
             <option value="new">최근 추가 순</option>
             <option value="name">원 이름 순</option>
           </select>
@@ -1849,7 +1849,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     let customCoords = {};
     let autoShownSet = {};
     let currentFilter = 'all';
-    let sortMode = 'order';
+    let sortMode = 'distance';
     let watchId = null;
     let userLat = null;
     let userLng = null;
@@ -6295,7 +6295,7 @@ function speakSchoolQuantity(school, opts = {}) {
       }).map(p => ({ p, dist: pkDistance(p) }));
       list.sort((a, b) => {
         if (a.p.done !== b.p.done) return a.p.done ? 1 : -1;
-        if (sort === 'near') return (a.dist ?? 1e12) - (b.dist ?? 1e12);
+        if (sort === 'near') return (a.dist ?? 1e12) - (b.dist ?? 1e12) || (a.p.due || '9999').localeCompare(b.p.due || '9999') || (a.p.createdAt || 0) - (b.p.createdAt || 0);
         if (sort === 'new') return (b.p.createdAt || 0) - (a.p.createdAt || 0);
         if (sort === 'name') return String(a.p.school).localeCompare(String(b.p.school), 'ko');
         return (a.p.due || '9999') .localeCompare(b.p.due || '9999') || (a.p.createdAt || 0) - (b.p.createdAt || 0);
@@ -9132,7 +9132,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-22.1';
+    var NK_APP_VERSION = '2026-12-22.2';
     var NK_EXPECTED_OVERLAY_VERSION = '2026-12-22.1';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [

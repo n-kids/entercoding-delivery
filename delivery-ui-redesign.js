@@ -1431,9 +1431,9 @@
     sortBtn.id = 'nkQuickSortCycleBtn';
     sortBtn.type = 'button';
     sortBtn.className = 'nk-hdr-quick';
-    sortBtn.textContent = '🧭 동선순';
+    sortBtn.textContent = '↕ 가까운 순';
     sortBtn.addEventListener('click', () => {
-      const cur = bridge().getSortMode ? bridge().getSortMode() : 'order';
+      const cur = bridge().getSortMode ? bridge().getSortMode() : 'distance';
       if (cur === 'route') document.getElementById('sortByDistanceBtn')?.click();
       else if (cur === 'distance') document.getElementById('resetOrderBtn')?.click();
       else document.getElementById('sortByRouteBtn')?.click();
@@ -1455,8 +1455,8 @@
   function syncQuickSortLabel() {
     const b = document.getElementById('nkQuickSortCycleBtn');
     if (!b) return;
-    const mode = bridge().getSortMode ? bridge().getSortMode() : 'order';
-    b.textContent = mode === 'route' ? '🧭 동선순' : mode === 'distance' ? '↕ 거리순' : '📋 기본순';
+    const mode = bridge().getSortMode ? bridge().getSortMode() : 'distance';
+    b.textContent = mode === 'route' ? '🧭 동선순' : mode === 'distance' ? '↕ 가까운 순' : '📋 기본순';
     b.classList.toggle('is-on', mode === 'route' || mode === 'distance');
   }
 
