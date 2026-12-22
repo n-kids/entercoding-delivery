@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-21.2",
-  "overlayVersion": "2026-12-20.1",
-  "swBuild": "integrated-20261221-gpsresume2",
-  "updatedAt": "2026-12-21T11:45:00Z",
-  "notes": "태블릿 절전·자동 중지 복귀 시 네이티브 GPS 자동 재연결 및 권한 설정 바로가기 버튼 추가"
+  "appVersion": "2026-12-22.1",
+  "overlayVersion": "2026-12-22.1",
+  "swBuild": "integrated-20261222-uxpolish1",
+  "updatedAt": "2026-12-22T13:45:00Z",
+  "notes": "Stitch UI/UX 분석 반영: 상단 중복 버튼 정리, 토스트 가림 해소, 기본순/보고 라벨 개선, 오버레이 빈 상태 완료 버튼 잠금·길게누르기 기본 켜짐·44px 터치 영역 및 2x2 도구 서랍 개선"
 }

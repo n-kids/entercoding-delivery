@@ -193,22 +193,22 @@
   /* =========================================================
      2. CLEAN EXPANDED HEADER (No accidental X close button!)
      ========================================================= */
-  #header { padding-bottom: 5px; touch-action: none; }
+  #header { padding-bottom: 6px; touch-action: none; gap: 4px; }
   #badge {
-    flex: none; max-width: 96px; min-height: 26px; padding: 3px 7px; font-size: 10px;
-    font-weight: 900; color: #fff; background: #059669; border-radius: 8px;
+    flex: none; max-width: 96px; min-height: 32px; padding: 3px 7px; font-size: 10.5px;
+    font-weight: 900; color: #fff; background: #059669; border-radius: 9px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #w.arrived #badge { color: #020617; background: #F59E0B !important; }
   #dist {
-    flex: 1; min-width: 0; font-size: 11.5px; font-weight: 900; color: var(--ov-dist);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 3px 2px; touch-action: none;
+    flex: 1; min-width: 0; font-size: 11px; font-weight: 900; color: var(--ov-dist);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 1px; touch-action: none;
   }
   #w.sz-sm #dist { font-size: 10.5px; }
   #w.sz-lg #dist { font-size: 12.5px; }
   #alphaBtn, #collapse {
-    flex: none; min-width: 28px; min-height: 28px; padding: 0 7px; font-size: 12px;
-    border-radius: 8px; color: var(--ov-ink); background: var(--ov-btn-bg); border: 1px solid var(--ov-btn-bd);
+    flex: none; min-width: 32px; min-height: 32px; padding: 0 5px; font-size: 13px;
+    border-radius: 9px; color: var(--ov-ink); background: var(--ov-btn-bg); border: 1px solid var(--ov-btn-bd);
     display: inline-flex; align-items: center; justify-content: center;
   }
   #alphaBtn.is-open { border-color: #38BDF8; box-shadow: 0 0 0 1px #38BDF8; }
@@ -374,12 +374,12 @@
   .item-row { display: flex; align-items: stretch; gap: 4px; margin: 0 0 4px; }
   .item {
     flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    text-align: left; font-size: 12px; font-weight: 800; min-height: 34px; padding: 5px 8px;
+    text-align: left; font-size: 12.5px; font-weight: 800; min-height: 40px; padding: 6px 9px;
     border-radius: 10px; background: var(--ov-item-bg); border: 1px solid var(--ov-item-bd); color: var(--ov-ink);
   }
   .item .it-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #w.sz-sm .item { font-size: 11px; min-height: 30px; padding: 4px 6px; }
-  #w.sz-lg .item { font-size: 13px; min-height: 38px; padding: 6px 9px; }
+  #w.sz-sm .item { font-size: 11.5px; min-height: 36px; padding: 5px 7px; }
+  #w.sz-lg .item { font-size: 13.5px; min-height: 44px; padding: 7px 10px; }
   .item.on {
     background: var(--ov-item-on-bg); border-color: var(--ov-item-on-bd); color: var(--ov-item-on-ink);
   }
@@ -393,25 +393,53 @@
   }
   #w.sz-sm .step-btn { width: 24px; min-height: 30px; font-size: 12px; }
   #w.sz-lg .step-btn { width: 30px; min-height: 38px; font-size: 15px; }
-  .empty { font-size: 11px; color: #94A3B8; padding: 6px 2px; }
+  .empty { font-size: 12px; color: #94A3B8; padding: 6px 2px; }
+  .empty-guide {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 10px; border-radius: 11px;
+    background: rgba(15, 23, 42, 0.72); border: 1px dashed rgba(148, 163, 184, 0.45);
+    text-align: center;
+  }
+  #w.theme-light .empty-guide { background: #F1F5F9; border-color: #94A3B8; }
+  .empty-guide-msg { font-size: 12px; font-weight: 700; color: #CBD5E1; line-height: 1.4; }
+  #w.theme-light .empty-guide-msg { color: #334155; }
+  .empty-guide-btn {
+    width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 900;
+    color: #022C22; background: #10B981; border: 1px solid #6EE7B7;
+  }
+  #safetyNote {
+    margin-top: 4px; text-align: center; font-size: 11px; font-weight: 700; color: #94A3B8;
+  }
+  #w.theme-light #safetyNote { color: #475569; }
 
   /* =========================================================
-     7. COLLAPSIBLE SECONDARY TOOLS DRAWER (Zero Clutter!)
+     7. COLLAPSIBLE SECONDARY TOOLS DRAWER (2x2 Driving Priority!)
      ========================================================= */
   #toolsDrawer {
-    display: none; margin-top: 5px; padding-top: 5px;
+    display: none; margin-top: 6px; padding-top: 6px;
     border-top: 1px solid rgba(100, 116, 139, 0.35);
   }
   #toolsDrawer.open { display: block; }
-  .tools-grid {
+  .tools-grid-primary {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px;
+  }
+  .tools-grid-primary button {
+    min-height: 42px; font-size: 12.5px; font-weight: 900; border-radius: 10px;
+    padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tools-grid-secondary {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
   }
-  .tools-grid button {
-    min-height: 34px; font-size: 11px; font-weight: 800; border-radius: 10px;
+  .tools-grid-secondary button {
+    min-height: 36px; font-size: 11px; font-weight: 800; border-radius: 9px;
     padding: 3px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  #w.sz-sm .tools-grid button { min-height: 30px; font-size: 10px; }
-  #w.sz-lg .tools-grid button { min-height: 38px; font-size: 12px; }
+  .tools-grid-secondary #app { grid-column: span 2; }
+  #w.sz-sm .tools-grid-primary button { min-height: 38px; font-size: 11.5px; }
+  #w.sz-lg .tools-grid-primary button { min-height: 46px; font-size: 13.5px; }
+  #w.sz-sm .tools-grid-secondary button { min-height: 32px; font-size: 10.5px; }
+  #w.sz-lg .tools-grid-secondary button { min-height: 40px; font-size: 11.5px; }
 
   #callBtn { color: #A7F3D0; background: rgba(6, 78, 59, 0.88); border: 1px solid #10B981; }
   #smsBtn { color: #BAE6FD; background: rgba(12, 74, 110, 0.88); border: 1px solid #38BDF8; }
@@ -442,19 +470,24 @@
   #holdHint.open { display: block; }
 
   /* =========================================================
-     8. ERGONOMIC 2 PRIMARY BUTTONS + ⋯ TOGGLE (40px tall!)
+     8. ERGONOMIC 2 PRIMARY BUTTONS + ⋯ TOGGLE (44px tall!)
      ========================================================= */
   #actions {
-    display: grid; grid-template-columns: 1fr 1.55fr 40px; gap: 5px; margin-top: 6px;
+    display: grid; grid-template-columns: 1fr 1.55fr 44px; gap: 6px; margin-top: 7px;
   }
   #actions button {
     position: relative; overflow: hidden;
-    min-height: 40px; font-size: 12px; font-weight: 900; border-radius: 11px; white-space: nowrap;
+    min-height: 44px; font-size: 13px; font-weight: 900; border-radius: 11px; white-space: nowrap;
   }
-  #w.sz-sm #actions { grid-template-columns: 1fr 1.5fr 36px; gap: 4px; }
-  #w.sz-sm #actions button { min-height: 36px; font-size: 11px; }
-  #w.sz-lg #actions { grid-template-columns: 1fr 1.55fr 44px; }
-  #w.sz-lg #actions button { min-height: 44px; font-size: 13px; }
+  #actions button:disabled {
+    opacity: 0.42;
+    filter: grayscale(0.75);
+    cursor: not-allowed;
+  }
+  #w.sz-sm #actions { grid-template-columns: 1fr 1.5fr 40px; gap: 5px; }
+  #w.sz-sm #actions button { min-height: 40px; font-size: 12px; }
+  #w.sz-lg #actions { grid-template-columns: 1fr 1.55fr 48px; }
+  #w.sz-lg #actions button { min-height: 48px; font-size: 14px; }
   #done { color: #F0FDFA; background: #0F766E; border: 1px solid #2DD4BF; }
   #doneNext { color: #052E16; background: #03C75A; border: 1px solid #6EE7B7; }
   #toolsToggle {
@@ -564,7 +597,7 @@
     </div>
     <button type="button" id="autoDriveToggle" style="width:100%;margin-bottom:4px">🚗 주행캡슐↔도착 자동전환: 켜짐</button>
     <button type="button" id="autoNearToggle" style="width:100%;margin-bottom:4px">📍 가까운 원 자동전환: 켜짐</button>
-    <button type="button" id="holdDoneToggle" style="width:100%">🔒 완료 길게누르기: 꺼짐</button>
+    <button type="button" id="holdDoneToggle" style="width:100%">🔒 완료 길게누르기: 켜짐 (0.6초)</button>
 
     <button id="close" type="button" aria-label="미니창 닫기">✕ 미니창 안전 닫기</button>
     <div style="margin-top:5px;text-align:right;font-size:8.5px;opacity:0.68">미니창 v<span id="ovVerLabel"></span></div>
@@ -607,18 +640,20 @@
     </div>
     <div id="items"></div>
 
-    <!-- 4. 접이식 보조 도구 서랍 (⋯ 버튼으로 필요 시 펼침) -->
+    <!-- 4. 접이식 보조 도구 서랍 (주행 빈도 높은 2x2 대형 + 하단 정차용 5열) -->
     <div id="toolsDrawer" role="group" aria-label="보조 도구">
-      <div class="tools-grid">
+      <div class="tools-grid-primary">
+        <button id="naviBtn" type="button" title="내비 길안내 출발">🟢 내비</button>
         <button id="callBtn" type="button" title="원 전화 걸기">📞 전화</button>
-        <button id="smsBtn" type="button" title="도착·완료 문자 보내기">📩 문자</button>
-        <button id="photoBtn" type="button" title="납품 증빙 사진 촬영">📷 사진</button>
         <button id="speakBtn" type="button" title="수량 음성 다시 듣기">🔊 읽기</button>
         <button id="holdBtn" type="button" title="보류·재방문 상태 표시">⏸ 보류</button>
-        <button id="naviBtn" type="button" title="내비 길안내 출발">🟢 내비</button>
+      </div>
+      <div class="tools-grid-secondary">
+        <button id="smsBtn" type="button" title="도착·완료 문자 보내기">📩 문자</button>
+        <button id="photoBtn" type="button" title="납품 증빙 사진 촬영">📷 사진</button>
         <button id="next" type="button" title="다음 정거장으로 이동">다음 ▶</button>
         <button id="addrBtn" type="button" aria-expanded="false" title="주소 보기 및 복사">📍 주소</button>
-        <button id="app" type="button" title="메인 앱 화면 열기">📱 앱열기</button>
+        <button id="app" type="button" title="메인 앱 화면 열기">📱 메인 앱 열기</button>
       </div>
 
       <div id="holdMenu" role="group" aria-label="빠른 상태 기록">
@@ -645,14 +680,15 @@
     <div id="actions">
       <button id="done" type="button"><span class="hold-fill"></span>✓ 완료</button>
       <button id="doneNext" type="button"><span class="hold-fill"></span>완료 ▶ 내비</button>
-      <button id="toolsToggle" type="button" aria-expanded="false" aria-label="보조 도구 열기" title="전화·문자·사진·보류·주소·앱">⋯</button>
+      <button id="toolsToggle" type="button" aria-expanded="false" aria-label="보조 도구 열기" title="내비·전화·읽기·보류·문자·사진·주소·앱">⋯</button>
     </div>
+    <div id="safetyNote">🔒 완료 길게누르기: 켜짐 (0.6초)</div>
   </div>
 </div>
 <script>
 (function () {
   'use strict';
-  var VERSION = '2026-12-20.1';
+  var VERSION = '2026-12-22.1';
   var H = window.OverlayHost || null;
   var $ = function (id) { return document.getElementById(id); };
   var w = $('w');
@@ -685,7 +721,7 @@
     bgAlpha: 0.92,
     winAlpha: 1.0,
     naviApp: 'naver',
-    holdDone: false,
+    holdDone: true,
     collapsed: false,
     menuOpen: false,
     cfgOpen: false,
@@ -711,7 +747,8 @@
     if (svAd === '0') state.autoDrive = false;
     var svNv = localStorage.getItem('nk_overlay_navi_app');
     if (svNv && NAVI_META[svNv]) state.naviApp = svNv;
-    state.holdDone = localStorage.getItem('nk_overlay_hold_done') === '1';
+    var svHd = localStorage.getItem('nk_overlay_hold_done');
+    state.holdDone = svHd === null ? true : svHd === '1';
 
     var svBg = localStorage.getItem('nk_overlay_bg_alpha');
     if (svBg !== null) {
@@ -962,6 +999,10 @@
     var hdBtn = $('holdDoneToggle');
     hdBtn.classList.toggle('on', state.holdDone);
     hdBtn.textContent = state.holdDone ? '🔒 완료 길게누르기: 켜짐 (0.6초)' : '🔒 완료 길게누르기: 꺼짐';
+    var snEl = $('safetyNote');
+    if (snEl) {
+      snEl.textContent = state.holdDone ? '🔒 완료 길게누르기: 켜짐 (0.6초)' : '⚠️ 완료 즉시 실행 중 (◐ 설정에서 안전잠금 권장)';
+    }
 
     // Quick target switcher list inside #menu
     var remCount = typeof p.remainingCount === 'number' ? p.remainingCount : 0;
@@ -1043,7 +1084,15 @@
     // Memo bar & quick chips
     var memoStr = String(p.memo || '').trim();
     var memoBtn = $('memoBtn');
-    var hasTarget = p.targetKind !== 'none' && name !== '모든 납품·회수 완료!' && name !== '선택한 종류의 미완료 업무 없음' && name !== '목적지 준비중';
+    var hasTarget = p.targetKind !== 'none'
+      && name !== '목적지 없음'
+      && name !== '모든 납품·회수 완료!'
+      && name !== '선택한 종류의 미완료 업무 없음'
+      && name !== '목적지 준비중';
+    $('done').disabled = !hasTarget;
+    $('doneNext').disabled = !hasTarget;
+    $('done').setAttribute('aria-disabled', String(!hasTarget));
+    $('doneNext').setAttribute('aria-disabled', String(!hasTarget));
     if (hasTarget) {
       memoBtn.classList.remove('hidden');
       memoBtn.classList.toggle('empty-memo', !memoStr);
@@ -1085,10 +1134,32 @@
     var box = $('items');
     box.textContent = '';
     if (!items.length) {
-      var empty = document.createElement('div');
-      empty.className = 'empty';
-      empty.textContent = '표시할 품목이 없습니다.';
-      box.appendChild(empty);
+      if (!hasTarget) {
+        var guide = document.createElement('div');
+        guide.className = 'empty-guide';
+        var gm = document.createElement('div');
+        gm.className = 'empty-guide-msg';
+        gm.textContent = name === '모든 납품·회수 완료!'
+          ? '오늘 예정된 납품·회수가 모두 완료되었습니다.'
+          : (gpsState === 'off' || gpsState === 'denied'
+            ? 'GPS가 꺼져 있거나 선택된 방문처가 없습니다. 메인 앱에서 GPS를 켜거나 오늘 방문 원을 선택해 주세요.'
+            : '표시할 방문처가 없습니다. 메인 앱에서 코스나 필터를 확인해 주세요.');
+        var gb = document.createElement('button');
+        gb.type = 'button';
+        gb.className = 'empty-guide-btn';
+        gb.textContent = '📱 메인 앱에서 원 선택';
+        gb.addEventListener('click', function () {
+          if (H && H.openApp) H.openApp(); else log('openApp');
+        });
+        guide.appendChild(gm);
+        guide.appendChild(gb);
+        box.appendChild(guide);
+      } else {
+        var empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = '표시할 품목이 없습니다.';
+        box.appendChild(empty);
+      }
     }
     items.forEach(function (it, i) {
       var idx = typeof it.index === 'number' ? it.index : i;
@@ -1482,7 +1553,7 @@
     var timer = null;
     var fired = false;
     btn.addEventListener('pointerdown', function (e) {
-      if (!state.holdDone || e.button > 0) return;
+      if (btn.disabled || !state.holdDone || e.button > 0) return;
       fired = false;
       btn.classList.add('holding');
       clearTimeout(timer);
@@ -1510,6 +1581,7 @@
       btn.classList.remove('holding');
     });
     btn.addEventListener('click', function (e) {
+      if (btn.disabled) { e.preventDefault(); return; }
       if (state.holdDone) {
         if (fired) { fired = false; e.preventDefault(); return; }
         if (e.detail === 0) { actionFn(); return; }

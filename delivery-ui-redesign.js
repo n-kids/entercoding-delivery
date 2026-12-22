@@ -246,6 +246,55 @@
     }
     body.nk-redesign #nkProToolbar::-webkit-scrollbar { display: none; }
     body.nk-redesign #nkProToolbar > * { flex-shrink: 0; }
+    /* Hide duplicate skill buttons already shown in #nkFocusHero (keep DOM for JS/test compatibility) */
+    body.nk-redesign #nkDepartureModeBtn,
+    body.nk-redesign #nkLoadSummaryBtn,
+    body.nk-redesign #nkVoiceCmdBtn,
+    body.nk-redesign #nkRestoreHiddenChipBtn { display: none !important; }
+    /* Calm semantic color hierarchy: keep primary neon emerald only for GPS / 출발 */
+    body.nk-redesign #nkFocusHero .fh-chip.fh-chip-go {
+      background: rgba(16, 185, 129, 0.16) !important;
+      border-color: rgba(52, 211, 153, 0.45) !important;
+      color: #a7f3d0 !important;
+    }
+    body.nk-redesign #nkFocusHero .fh-chip.fh-chip-voice:not(.on) {
+      background: rgba(15, 23, 42, 0.65) !important;
+      border-color: rgba(148, 163, 184, 0.35) !important;
+      color: #e2e8f0 !important;
+    }
+    /* Prevent toast from blocking delivery cards OR header buttons */
+    body.nk-redesign #toastBanner {
+      top: auto !important;
+      bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%);
+      width: min(92vw, 420px);
+      max-width: 420px !important;
+      padding: 8px 13px !important;
+      font-size: 12px !important;
+      text-align: center;
+      border-color: rgba(245, 158, 11, 0.55) !important;
+      background: rgba(15, 23, 42, 0.96) !important;
+      pointer-events: none;
+    }
+    @media (min-width: 640px) {
+      body.nk-redesign #toastBanner {
+        top: 10px !important;
+        bottom: auto !important;
+        left: auto !important;
+        right: 14px !important;
+        transform: none;
+        width: auto;
+        max-width: min(44vw, 460px) !important;
+        text-align: left;
+      }
+    }
+    body.nk-redesign.nk-theme-sunlight #toastBanner {
+      background: rgba(255, 255, 255, 0.98) !important;
+      color: #0f172a !important;
+      border-color: #d97706 !important;
+    }
     body.nk-redesign #nkOpenStatsQuickBtn,
     body.nk-redesign #nkOpenAssigneeMgrBtn,
     body.nk-redesign #nkOpenCoursePickerBtn { display: none; }
@@ -1348,7 +1397,7 @@
       const pip = document.getElementById('togglePipHudBtn') || document.getElementById('bannerPipHudBtn');
       if (pip) pip.click();
     });
-    const toolsBtn = mkHdrBtn('nkHdrToolsSheetBtn', '📊 도구', 'hidden lg:inline-flex', () => openToolsSheet());
+    const toolsBtn = mkHdrBtn('nkHdrToolsSheetBtn', '📊 보고', 'hidden lg:inline-flex', () => openToolsSheet());
     menuBtn.before(themeBtn, compactBtn, miniBtn, toolsBtn);
   }
 
@@ -1407,7 +1456,7 @@
     const b = document.getElementById('nkQuickSortCycleBtn');
     if (!b) return;
     const mode = bridge().getSortMode ? bridge().getSortMode() : 'order';
-    b.textContent = mode === 'route' ? '🧭 동선순' : mode === 'distance' ? '↕ 거리순' : '📋 표순';
+    b.textContent = mode === 'route' ? '🧭 동선순' : mode === 'distance' ? '↕ 거리순' : '📋 기본순';
     b.classList.toggle('is-on', mode === 'route' || mode === 'distance');
   }
 
