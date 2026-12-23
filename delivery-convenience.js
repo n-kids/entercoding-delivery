@@ -26,12 +26,12 @@
     #nkDeliverySearchWrap .nk-search-box,#nkPickupSearchWrap .nk-search-box{position:relative;flex:1;min-width:190px;display:flex;align-items:center}
     #nkDeliverySearchInput,#nkPickupSearchInput{width:100%;min-height:40px;padding:8px 34px 8px 12px;border-radius:10px;border:1px solid #384c68;background:#0e1b2e;color:#f1f5f9;font-size:14px}
     #nkDeliverySearchInput::placeholder,#nkPickupSearchInput::placeholder{color:#8fa1bb}
-    #nkDeliverySearchInput:focus,#nkPickupSearchInput:focus{outline:none;border-color:#f59e0b}
+    #nkDeliverySearchInput:focus,#nkPickupSearchInput:focus{outline:2px solid transparent;outline-offset:2px;border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.28)}
     .nk-clear-btn{position:absolute;right:6px;min-width:28px;min-height:28px;border-radius:7px;background:#26364c;color:#cbd5e1;font-size:12px;font-weight:700}
     .nk-report-btn{min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid #2f6956;background:#16342c;color:#9de8c8;font-size:12px;font-weight:800;white-space:nowrap}
     #nkRouteBanner{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:10px 12px;border-radius:12px;background:#172554;border:1px solid #3b82f6;color:#dbeafe;font-size:12px}
     #nkRouteBanner.open{display:flex}
-    #nkRouteBanner button{min-height:36px;padding:6px 11px;border-radius:9px;font-size:11px;font-weight:800;background:#2563eb;color:#fff;border:1px solid #60a5fa}
+    #nkRouteBanner button{min-height:36px;padding:6px 11px;border-radius:9px;font-size:12px;font-weight:800;background:#2563eb;color:#fff;border:1px solid #60a5fa}
     #nkUndoToast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:95;display:none;align-items:center;gap:10px;max-width:min(94vw,420px);padding:10px 12px;border-radius:14px;background:#1e293b;border:1.5px solid #f59e0b;box-shadow:0 12px 32px rgba(2,6,23,.65);color:#fef3c7;font-size:12px;font-weight:700}
     #nkUndoToast.open{display:flex}
     #nkUndoToast button{min-height:34px;padding:5px 11px;border-radius:9px;background:#f59e0b;color:#020617;font-weight:900;font-size:12px;white-space:nowrap}
@@ -44,7 +44,7 @@
     .nk-dialog input,.nk-dialog select,.nk-dialog textarea{width:100%;margin-top:4px;padding:9px 11px;border-radius:10px;border:1px solid #3f5573;background:#0c1728;color:#fff;font-size:15px}
     .nk-dialog textarea{min-height:76px;resize:vertical}
     .nk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-    .nk-chips button{min-height:32px;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:700;background:#1f314a;color:#bae6fd;border:1px solid #36557c}
+    .nk-chips button{min-height:34px;padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700;background:#1f314a;color:#bae6fd;border:1px solid #36557c}
     .nk-status-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
     .nk-status-pills button{min-height:36px;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;background:#1e2d44;color:#cbd5e1;border:1px solid #394e6c}
     .nk-status-pills button[aria-pressed=true]{background:#4f46e5;color:#fff;border-color:#818cf8}
@@ -54,7 +54,8 @@
     .nk-btn-save{background:#10b981;color:#022c22}
     .nk-btn-copy{background:#3b82f6;color:#fff}
     .nk-btn-call{background:#064e3b;color:#a7f3d0;border:1px solid #10b981}
-    .nk-pk-phone{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:700;background:#16342c;border:1px solid #2f6956;color:#9de8c8;text-decoration:none;margin-top:5px}
+    .nk-pk-phone{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:7px;font-size:12px;font-weight:700;background:#16342c;border:1px solid #2f6956;color:#9de8c8;text-decoration:none;margin-top:5px}
+    @media(prefers-reduced-motion:reduce){#nkUndoToast,.nk-dialog{animation:none!important;transition:none!important}}
   `;
   document.head.appendChild(style);
 

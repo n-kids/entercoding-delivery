@@ -44,10 +44,14 @@
     }
     body.nk-redesign header > div { gap: 6px !important; }
     body.nk-redesign #gpsStatusText {
-      white-space: nowrap;
+      white-space: normal;
       overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: 11px !important;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.35;
+      word-break: keep-all;
+      font-size: 12px !important;
     }
     body.nk-redesign #opsSaveStatus { display: none !important; }
     body.nk-redesign .nk-hdr-quick {
@@ -1117,10 +1121,17 @@
     body.nk-redesign input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.sr-only):focus,
     body.nk-redesign textarea:focus,
     body.nk-redesign select:focus {
-      outline: none !important;
+      outline: 2px solid transparent !important;
+      outline-offset: 2px;
       border-color: var(--nk-input-focus) !important;
       background-color: var(--nk-input-bg-focus) !important;
       box-shadow: 0 0 0 3.5px var(--nk-input-ring) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.nk-redesign *, body.nk-redesign *::before, body.nk-redesign *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
     body.nk-redesign input[type="checkbox"],
     body.nk-redesign input[type="radio"] {

@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-22.2",
-  "overlayVersion": "2026-12-22.1",
-  "swBuild": "integrated-20261222-sortnear1",
-  "updatedAt": "2026-12-22T13:52:00Z",
-  "notes": "납품·회수·추가 리스트 기본 정렬을 가까운 순으로 변경 (GPS 미수신 시 안전 폴백 포함)"
+  "appVersion": "2026-12-23.1",
+  "overlayVersion": "2026-12-23.1",
+  "swBuild": "integrated-20261223-hudui1",
+  "updatedAt": "2026-12-23T06:04:00Z",
+  "notes": "게임 UI 기준 미니창 가독성·터치 영역·tabular-nums 개선, GPS 경고문 잘림 해제, 포커스·모션 접근성 보완"
 }

@@ -56,21 +56,28 @@
     user-select: none; -webkit-user-select: none;
   }
   #w {
-    width: 262px; padding: 7px 8px 8px; border-radius: 16px;
+    width: 274px; padding: 7px 8px 8px; border-radius: 16px;
     border: 2px solid var(--ov-border);
     background: var(--ov-w-bg); color: var(--ov-ink);
     opacity: var(--ov-win-opacity);
     text-shadow: var(--ov-text-shadow);
+    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     transition: border-color .18s ease, box-shadow .18s ease;
   }
-  #w.sz-sm { width: 228px; padding: 6px 7px 7px; }
-  #w.sz-lg { width: 292px; padding: 8px 10px 9px; }
+  @supports (backdrop-filter: blur(10px)) {
+    #w, #w.collapsed {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+  }
+  #w.sz-sm { width: 240px; padding: 6px 7px 7px; }
+  #w.sz-lg { width: 304px; padding: 8px 10px 9px; }
   #w.collapsed {
-    width: 226px !important; padding: 6px 8px; border-width: 1.8px; border-radius: 15px;
+    width: 236px !important; padding: 6px 8px; border-width: 1.8px; border-radius: 15px;
     background: var(--ov-col-bg);
   }
-  #w.sz-sm.collapsed { width: 200px !important; padding: 5px 7px; }
-  #w.sz-lg.collapsed { width: 252px !important; padding: 7px 9px; }
+  #w.sz-sm.collapsed { width: 210px !important; padding: 5px 7px; }
+  #w.sz-lg.collapsed { width: 262px !important; padding: 7px 9px; }
 
   #w.arrived {
     border-color: var(--ov-arr-border) !important;
@@ -117,7 +124,11 @@
   .row { display: flex; align-items: center; gap: 4px; }
   button { font: inherit; font-weight: 800; color: inherit; border: 0; border-radius: 10px; cursor: pointer; padding: 0; }
   button:active { filter: brightness(1.16); }
+  button:focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }
   button:disabled { opacity: 0.42; cursor: default; filter: none; }
+  #colDist, #colQty, #dist, #heroQty, #progress, #nextPrevMeta, .qt-meta, .slider-row {
+    font-variant-numeric: tabular-nums;
+  }
 
   /* GPS Status Dot */
   .gps-dot {
@@ -154,10 +165,10 @@
     font-size: 12px; font-weight: 900; color: var(--ov-ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  #w.sz-sm #colName { font-size: 11px; }
-  #w.sz-lg #colName { font-size: 13px; }
+  #w.sz-sm #colName { font-size: 11.5px; }
+  #w.sz-lg #colName { font-size: 13.5px; }
   #colDist {
-    flex: none; font-size: 11.5px; font-weight: 900; color: var(--ov-dist); white-space: nowrap;
+    flex: none; font-size: 12px; font-weight: 900; color: var(--ov-dist); white-space: nowrap;
   }
   .pill-bottom {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -172,15 +183,15 @@
   #w.sz-lg #colQty { font-size: 15px; padding: 4px 9px; }
   .pill-btns { display: flex; align-items: center; gap: 4px; flex: none; }
   #colSpeak {
-    min-width: 30px; min-height: 28px; padding: 0 7px; font-size: 12px; border-radius: 8px;
+    min-width: 34px; min-height: 34px; padding: 0 8px; font-size: 12.5px; border-radius: 8px;
     color: var(--ov-ink); background: var(--ov-btn-bg); border: 1px solid var(--ov-btn-bd);
   }
   #colExpand {
-    min-height: 28px; padding: 0 8px; font-size: 11px; font-weight: 900; border-radius: 8px;
+    min-height: 34px; padding: 0 10px; font-size: 12px; font-weight: 900; border-radius: 8px;
     color: #FFFFFF; background: #2563EB; border: 1px solid #60A5FA; white-space: nowrap;
   }
   #colUrgent {
-    display: none; font-size: 10.5px; font-weight: 800; line-height: 1.25;
+    display: none; font-size: 11.5px; font-weight: 800; line-height: 1.25;
     padding: 3px 6px; border-radius: 7px;
     background: var(--ov-urgent-bg); border: 1px solid var(--ov-urgent-bd); color: var(--ov-urgent-ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -195,19 +206,19 @@
      ========================================================= */
   #header { padding-bottom: 6px; touch-action: none; gap: 4px; }
   #badge {
-    flex: none; max-width: 96px; min-height: 32px; padding: 3px 7px; font-size: 10.5px;
+    flex: none; max-width: 102px; min-height: 34px; padding: 3px 8px; font-size: 11.5px;
     font-weight: 900; color: #fff; background: #059669; border-radius: 9px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #w.arrived #badge { color: #020617; background: #F59E0B !important; }
   #dist {
-    flex: 1; min-width: 0; font-size: 11px; font-weight: 900; color: var(--ov-dist);
+    flex: 1; min-width: 0; font-size: 12px; font-weight: 900; color: var(--ov-dist);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 1px; touch-action: none;
   }
-  #w.sz-sm #dist { font-size: 10.5px; }
-  #w.sz-lg #dist { font-size: 12.5px; }
+  #w.sz-sm #dist { font-size: 11.5px; }
+  #w.sz-lg #dist { font-size: 13px; }
   #alphaBtn, #collapse {
-    flex: none; min-width: 32px; min-height: 32px; padding: 0 5px; font-size: 13px;
+    flex: none; min-width: 36px; min-height: 36px; padding: 0 6px; font-size: 13px;
     border-radius: 9px; color: var(--ov-ink); background: var(--ov-btn-bg); border: 1px solid var(--ov-btn-bd);
     display: inline-flex; align-items: center; justify-content: center;
   }
@@ -225,29 +236,29 @@
   .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   .menu-sec-label {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 9.5px; color: #94A3B8; margin: 7px 0 3px; font-weight: 800;
+    font-size: 11px; color: #94A3B8; margin: 7px 0 3px; font-weight: 800;
   }
   .menu-sec-label strong { color: #38BDF8; font-weight: 800; }
   .menu-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
   .menu-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
   #menu button, #cfgMenu button, #holdMenu button, #smsMenu button {
-    min-height: 28px; font-size: 10.5px; color: #fff; background: #334155;
-    border: 1px solid rgba(100, 116, 139, 0.45); border-radius: 8px; padding: 3px 5px;
+    min-height: 34px; font-size: 11.5px; color: #fff; background: #334155;
+    border: 1px solid rgba(100, 116, 139, 0.45); border-radius: 8px; padding: 4px 6px;
   }
   #menu button.on, #cfgMenu button.on { background: #2563EB; border-color: #93C5FD; color: #fff; }
 
   #quickList { display: flex; flex-direction: column; gap: 3px; }
   .quick-target-btn {
     display: flex !important; align-items: center; justify-content: space-between; gap: 4px;
-    width: 100%; text-align: left; padding: 5px 7px !important; min-height: 28px !important; font-size: 10px !important;
+    width: 100%; text-align: left; padding: 6px 8px !important; min-height: 34px !important; font-size: 11.5px !important;
   }
   .quick-target-btn .qt-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .quick-target-btn .qt-meta { flex: none; font-size: 9.5px; opacity: 0.88; white-space: nowrap; }
+  .quick-target-btn .qt-meta { flex: none; font-size: 11px; opacity: 0.9; white-space: nowrap; }
 
-  .slider-row { display: flex; align-items: center; gap: 4px; }
+  .slider-row { display: flex; align-items: center; gap: 5px; }
   .slider-row .adj-btn {
-    flex: none; width: 26px; min-height: 26px !important; font-size: 13px !important; line-height: 1;
-    border-radius: 7px; padding: 0 !important;
+    flex: none; width: 32px; min-height: 32px !important; font-size: 14px !important; line-height: 1;
+    border-radius: 8px; padding: 0 !important;
   }
   .slider-row input[type=range] {
     flex: 1; min-width: 0; height: 22px; accent-color: #38BDF8; cursor: pointer; margin: 0;
@@ -263,7 +274,7 @@
     background: #D1FAE5 !important; border-color: #059669 !important; color: #065F46 !important;
   }
   #close {
-    width: 100%; margin-top: 7px; min-height: 32px !important; font-size: 11px !important; font-weight: 900;
+    width: 100%; margin-top: 7px; min-height: 38px !important; font-size: 12px !important; font-weight: 900;
     color: #FECACA !important; background: #991B1B !important; border: 1px solid #EF4444 !important;
   }
 
@@ -271,7 +282,7 @@
      4. UNDO BAR & 0.5-SECOND QUANTITY HERO BLOCK
      ========================================================= */
   #undoBar, #restoreHiddenBar {
-    display: none; width: 100%; margin-bottom: 5px; padding: 5px 8px; font-size: 11px; font-weight: 900;
+    display: none; width: 100%; margin-bottom: 5px; padding: 6px 8px; font-size: 11.5px; font-weight: 900;
     color: var(--ov-undo-ink); background: var(--ov-undo-bg); border: 1px solid var(--ov-undo-bd); border-radius: 10px;
     text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
@@ -290,11 +301,11 @@
   #w.sz-sm #title { font-size: 13px; }
   #w.sz-lg #title { font-size: 16px; }
   #heroSteps {
-    margin-top: 2px; font-size: 10.5px; font-weight: 800; color: var(--ov-qty-ink); opacity: 0.92;
+    margin-top: 2px; font-size: 11.5px; font-weight: 800; color: var(--ov-qty-ink); opacity: 0.94;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  #w.sz-sm #heroSteps { font-size: 9.5px; }
-  #w.sz-lg #heroSteps { font-size: 11.5px; }
+  #w.sz-sm #heroSteps { font-size: 11px; }
+  #w.sz-lg #heroSteps { font-size: 12px; }
   #heroQty {
     flex: none; font-size: 18px; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em;
     color: var(--ov-qty-ink); white-space: nowrap;
@@ -308,8 +319,8 @@
      ========================================================= */
   #body { padding-top: 5px; }
   #urgentStrip, #linkedStrip {
-    display: none; margin-bottom: 4px; padding: 4px 8px; border-radius: 9px;
-    font-size: 11px; font-weight: 900; line-height: 1.3;
+    display: none; margin-bottom: 4px; padding: 5px 8px; border-radius: 9px;
+    font-size: 11.5px; font-weight: 900; line-height: 1.3;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #urgentStrip.open {
@@ -325,23 +336,23 @@
   }
 
   #addrBar {
-    display: none; margin-bottom: 4px; padding: 5px 7px; border-radius: 9px; font-size: 10px; line-height: 1.35;
+    display: none; margin-bottom: 4px; padding: 5px 7px; border-radius: 9px; font-size: 11px; line-height: 1.35;
     color: var(--ov-ink); background: var(--ov-card-bg); border: 1px solid var(--ov-card-bd);
     align-items: center; justify-content: space-between; gap: 5px;
   }
   #addrBar.open { display: flex; }
   #addrText { flex: 1; min-width: 0; word-break: keep-all; }
   #copyAddrBtn {
-    flex: none; font-size: 9.5px; padding: 4px 7px; min-height: 24px; border-radius: 7px;
+    flex: none; font-size: 11px; padding: 4px 9px; min-height: 30px; border-radius: 7px;
     color: #EFF6FF; background: #2563EB; border: 1px solid #60A5FA;
   }
 
   #memoBtn {
-    display: block; width: 100%; text-align: left; margin-bottom: 4px; padding: 4px 7px; border-radius: 9px;
-    font-size: 10.5px; line-height: 1.3; font-weight: 700;
+    display: block; width: 100%; text-align: left; margin-bottom: 4px; padding: 5px 7px; border-radius: 9px;
+    font-size: 11.5px; line-height: 1.3; font-weight: 700;
     color: #BAE6FD; background: var(--ov-card-bg); border: 1px solid var(--ov-card-bd);
   }
-  #memoBtn.empty-memo { opacity: 0.72; font-size: 10px; }
+  #memoBtn.empty-memo { opacity: 0.78; font-size: 11px; }
   #memoText {
     display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
   }
@@ -352,7 +363,7 @@
   #memoChips { display: none; flex-wrap: wrap; gap: 3px; margin-bottom: 4px; }
   #memoChips.open { display: flex; }
   .memo-chip {
-    font-size: 9.5px; font-weight: 800; padding: 3px 6px; min-height: 24px; border-radius: 7px;
+    font-size: 11px; font-weight: 800; padding: 4px 8px; min-height: 30px; border-radius: 7px;
     color: #BAE6FD; background: rgba(30, 58, 95, 0.82); border: 1px solid rgba(56, 189, 248, 0.45);
   }
   .memo-chip.edit-chip { color: #FDE68A; background: rgba(120, 53, 15, 0.82); border-color: rgba(245, 158, 11, 0.55); }
@@ -361,9 +372,9 @@
      6. LARGE TOUCH-FRIENDLY CHECKLIST
      ========================================================= */
   #progressRow { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 1px 4px; }
-  #progress { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 800; color: var(--ov-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #progress { flex: 1; min-width: 0; font-size: 11.5px; font-weight: 800; color: var(--ov-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #checkAllBtn {
-    flex: none; font-size: 10px; padding: 3px 7px; min-height: 22px; border-radius: 7px;
+    flex: none; font-size: 11px; padding: 4px 9px; min-height: 30px; border-radius: 7px;
     color: #A7F3D0; background: rgba(6, 78, 59, 0.88); border: 1px solid #10B981;
   }
   #checkAllBtn.hidden { display: none; }
@@ -387,12 +398,12 @@
   .item.linked-extra { border-left: 3.5px solid #A855F7; }
   .step-wrap { flex: none; display: flex; gap: 3px; }
   .step-btn {
-    width: 28px; min-height: 34px; font-size: 14px; font-weight: 900; border-radius: 9px;
+    width: 32px; min-height: 38px; font-size: 15px; font-weight: 900; border-radius: 9px;
     color: var(--ov-ink); background: var(--ov-btn-bg); border: 1px solid var(--ov-btn-bd);
     display: inline-flex; align-items: center; justify-content: center;
   }
-  #w.sz-sm .step-btn { width: 24px; min-height: 30px; font-size: 12px; }
-  #w.sz-lg .step-btn { width: 30px; min-height: 38px; font-size: 15px; }
+  #w.sz-sm .step-btn { width: 28px; min-height: 34px; font-size: 13px; }
+  #w.sz-lg .step-btn { width: 34px; min-height: 42px; font-size: 16px; }
   .empty { font-size: 12px; color: #94A3B8; padding: 6px 2px; }
   .empty-guide {
     display: flex; flex-direction: column; gap: 8px;
@@ -438,8 +449,8 @@
   .tools-grid-secondary #app { grid-column: span 2; }
   #w.sz-sm .tools-grid-primary button { min-height: 38px; font-size: 11.5px; }
   #w.sz-lg .tools-grid-primary button { min-height: 46px; font-size: 13.5px; }
-  #w.sz-sm .tools-grid-secondary button { min-height: 32px; font-size: 10.5px; }
-  #w.sz-lg .tools-grid-secondary button { min-height: 40px; font-size: 11.5px; }
+  #w.sz-sm .tools-grid-secondary button { min-height: 34px; font-size: 11px; }
+  #w.sz-lg .tools-grid-secondary button { min-height: 42px; font-size: 12px; }
 
   #callBtn { color: #A7F3D0; background: rgba(6, 78, 59, 0.88); border: 1px solid #10B981; }
   #smsBtn { color: #BAE6FD; background: rgba(12, 74, 110, 0.88); border: 1px solid #38BDF8; }
@@ -454,18 +465,18 @@
   #app { color: var(--ov-ink); background: var(--ov-btn-bg); border: 1px solid var(--ov-btn-bd); }
 
   #nextPreview {
-    display: none; width: 100%; margin-top: 5px; padding: 5px 8px; border-radius: 9px;
-    font-size: 10.5px; font-weight: 800; text-align: left;
+    display: none; width: 100%; margin-top: 5px; padding: 6px 8px; border-radius: 9px;
+    font-size: 11.5px; font-weight: 800; text-align: left;
     color: #BFDBFE; background: rgba(30, 58, 138, 0.50); border: 1px solid rgba(59, 130, 246, 0.50);
     align-items: center; justify-content: space-between; gap: 5px;
   }
   #nextPreview.open { display: flex; }
   #nextPrevName { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #nextPrevMeta { flex: none; font-size: 10px; opacity: 0.9; white-space: nowrap; }
+  #nextPrevMeta { flex: none; font-size: 11px; opacity: 0.92; white-space: nowrap; }
 
   #holdHint {
-    display: none; margin-top: 5px; padding: 4px 7px; border-radius: 8px; text-align: center;
-    font-size: 10px; font-weight: 800; color: #FEF3C7; background: rgba(120, 53, 15, 0.90); border: 1px solid #F59E0B;
+    display: none; margin-top: 5px; padding: 5px 8px; border-radius: 8px; text-align: center;
+    font-size: 11px; font-weight: 800; color: #FEF3C7; background: rgba(120, 53, 15, 0.90); border: 1px solid #F59E0B;
   }
   #holdHint.open { display: block; }
 
@@ -600,7 +611,7 @@
     <button type="button" id="holdDoneToggle" style="width:100%">🔒 완료 길게누르기: 켜짐 (0.6초)</button>
 
     <button id="close" type="button" aria-label="미니창 닫기">✕ 미니창 안전 닫기</button>
-    <div style="margin-top:5px;text-align:right;font-size:8.5px;opacity:0.68">미니창 v<span id="ovVerLabel"></span></div>
+    <div style="margin-top:5px;text-align:right;font-size:11px;opacity:0.76">미니창 v<span id="ovVerLabel"></span></div>
   </div>
 
   <button id="undoBar" type="button" aria-label="방금 완료 되돌리기">↩ 되돌리기</button>
@@ -688,7 +699,7 @@
 <script>
 (function () {
   'use strict';
-  var VERSION = '2026-12-22.1';
+  var VERSION = '2026-12-23.1';
   var H = window.OverlayHost || null;
   var $ = function (id) { return document.getElementById(id); };
   var w = $('w');
