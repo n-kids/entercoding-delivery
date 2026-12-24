@@ -5218,9 +5218,26 @@ function speakSchoolQuantity(school, opts = {}) {
     const PK_TYPES = ['회수', '반품', '추가', '교구', 'A/S', '증정', '방문', '기타'];
     // 추가 납품 탭: 정규 납품(주문앱)과 별개로 웍스에서 오는 [추가] 교재 수량 추가, [교구], [A/S]
     const PK_EXTRA_TYPES = ['추가', '교구', 'A/S'];
+    // 웍스 동기화 허용 유형: 추가, 회수, 반품, A/S 만 동기화
+    const PK_ALLOWED_SYNC_TYPES = ['추가', '회수', '반품', 'A/S'];
     function pkGroupOf(p) { return PK_EXTRA_TYPES.includes(p && p.type) ? 'extra' : 'return'; }
     function pkIsSampleText(text) { return /샘플|sample/i.test(String(text || '')); }
     function pkIsBaljuText(text) { return /\[\s*발주\s*\]/.test(String(text || '')); }
+    function pkIsWorkPhoneText(text) { return /(?:문자|카톡)\s*[:：]\s*업무폰|\[업무폰|업무폰\s*\d+/i.test(String(text || '')); }
+    function pkHasAllowedBracketTag(fields) {
+      return (fields || []).some(f => /\[\s*(추가|회수|수거|반품|반송|A\s*\/\s*S|AS|에이에스|수리|교체)\s*\]/i.test(String(f || '')));
+    }
+    function pkIsAllowedWorkPhoneContent(tagFields, titleText, contentText, explicitType) {
+      if (pkHasAllowedBracketTag(tagFields)) return true;
+      const t = String(explicitType || '').trim();
+      if (t === '회수' || t === '반품' || t === 'A/S') return true;
+      const combined = `${String(titleText || '')}\n${String(contentText || '')}`;
+      if (/(회수|수거|가져오|픽업|반품|반송|A\s*\/\s*S|에이에스|수리|고장|파손|불량|교체)/i.test(combined)) return true;
+      if (/추가/.test(String(titleText || ''))) return true;
+      const cleanedContent = String(contentText || '').replace(/추가분인지|추가인지|추가\s*여부/g, '');
+      if (/(?:\d+\s*(?:권|개|부|세트|박스|통|장|매|조|점|대|팩|종|명)?\s*(?:더|추가)|추가로?\s*(?:납품|주문|발주|배송|발송|요청|부탁|신청|건|전달|보내))/.test(cleanedContent)) return true;
+      return false;
+    }
     function pkIsSyncSample(p) {
       if (!p || typeof p !== 'object') return false;
       const isSync = !!(p.worksTaskId || p.source === 'works-api' || p.source === 'works');
@@ -5235,6 +5252,22 @@ function speakSchoolQuantity(school, opts = {}) {
         || String(p.type || '').trim() === '발주'
         || [p.title, p.rawTitle, p.tag, p.prefix, p.category, p.items].some(pkIsBaljuText);
     }
+    function pkIsSyncWorkPhoneOrder(p) {
+      if (!p || typeof p !== 'object') return false;
+      const isSync = !!(p.worksTaskId || p.source === 'works-api' || p.source === 'works');
+      if (!isSync) return false;
+      if (p.excludedReason === 'workphone_order') return true;
+      if (![p.title, p.worksContent, p.worksSummary].some(pkIsWorkPhoneText)) return false;
+      return !pkIsAllowedWorkPhoneContent([p.title, p.rawTitle, p.tag, p.prefix, p.category], p.title, p.worksContent, p.type);
+    }
+    function pkIsSyncDisallowedType(p) {
+      if (!p || typeof p !== 'object') return false;
+      const isSync = !!(p.worksTaskId || p.source === 'works-api' || p.source === 'works');
+      if (!isSync) return false;
+      if (p.excludedReason === 'disallowed_type') return true;
+      const t = String(p.type || '').trim();
+      return !!t && !PK_ALLOWED_SYNC_TYPES.includes(t);
+    }
     function pkIsSampleTask(t) {
       if (!t || typeof t !== 'object') return false;
       return [t.title, t.content, t.description, t.body, t.summary, t.items, t.type].some(pkIsSampleText);
@@ -5244,8 +5277,25 @@ function speakSchoolQuantity(school, opts = {}) {
       return String(t.type || '').trim() === '발주'
         || [t.title, t.rawTitle, t.tag, t.prefix, t.category, t.items].some(pkIsBaljuText);
     }
-    function pkIsExcludedTask(t) { return pkIsSampleTask(t) || pkIsBaljuTask(t); }
-    function pkIsHiddenDup(p) { return !!(p && (p.duplicateMergedInto || pkIsSyncSample(p) || pkIsSyncBalju(p))); }
+    function pkIsWorkPhoneOrderTask(t) {
+      if (!t || typeof t !== 'object') return false;
+      const content = t.content || t.description || t.body || '';
+      if (![t.title, t.rawTitle, content, t.summary].some(pkIsWorkPhoneText)) return false;
+      return !pkIsAllowedWorkPhoneContent([t.title, t.rawTitle, t.tag, t.prefix, t.category], t.title, content, t.type);
+    }
+    function pkIsDisallowedTypeTask(t) {
+      if (!t || typeof t !== 'object') return false;
+      const explicit = String(t.type || '').trim();
+      if (explicit && !PK_ALLOWED_SYNC_TYPES.includes(explicit)) return true;
+      const detected = worksTypeFromTitle(t.title, t.content || t.description || t.body || '');
+      return !PK_ALLOWED_SYNC_TYPES.includes(detected);
+    }
+    function pkIsExcludedTask(t) {
+      return pkIsSampleTask(t) || pkIsBaljuTask(t) || pkIsWorkPhoneOrderTask(t) || pkIsDisallowedTypeTask(t);
+    }
+    function pkIsHiddenDup(p) {
+      return !!(p && (p.duplicateMergedInto || pkIsSyncSample(p) || pkIsSyncBalju(p) || pkIsSyncWorkPhoneOrder(p) || pkIsSyncDisallowedType(p)));
+    }
     function pkInMode(p) { return !pkIsHiddenDup(p) && pkGroupOf(p) === pkMode; }
     function pkIcon(t) { return t === '추가' ? '➕' : t === '교구' ? '📦' : t === 'A/S' ? '🔧' : t === '증정' ? '🎁' : t === '방문' ? '🚪' : '↩️'; }
     function pkDoneLabel(t) { return t === '증정' ? '전달' : t === '방문' ? '방문' : t === '교구' ? '교구 납품' : t === '추가' ? '추가 납품' : t; }
@@ -5852,13 +5902,16 @@ function speakSchoolQuantity(school, opts = {}) {
       const dupIds = Array.isArray(o.duplicateWorksTaskIds)
         ? o.duplicateWorksTaskIds.filter(Boolean)
         : (Array.isArray(o.duplicateTaskIds) ? o.duplicateTaskIds.filter(Boolean) : []);
-      return {
-        include: !(pkIsBaljuText(o.title) || pkIsSampleText(o.title)), title: stripWorksUserId(o.title || ''),
-        school, schoolId: a.schoolId,
-        type: PK_TYPES.includes(o.type) ? o.type : (t => {
+      const resolvedType = PK_TYPES.includes(o.type) ? o.type : (t => {
           if (t === '발주') return '기타';
           return pkMode === 'extra' && !PK_EXTRA_TYPES.includes(t) ? '추가' : t;
-        })(detectedType),
+        })(detectedType);
+      const isExcludedWp = [o.title, rawContent, worksSummary].some(pkIsWorkPhoneText)
+        && !pkIsAllowedWorkPhoneContent([o.title], o.title, rawContent, o.type || detectedType);
+      return {
+        include: !(pkIsBaljuText(o.title) || pkIsSampleText(o.title) || isExcludedWp || !PK_ALLOWED_SYNC_TYPES.includes(resolvedType)), title: stripWorksUserId(o.title || ''),
+        school, schoolId: a.schoolId,
+        type: resolvedType,
         items,
         qty: o.qty || a.qty,
         fieldQuantities,
@@ -6918,19 +6971,24 @@ function speakSchoolQuantity(school, opts = {}) {
       if (!Array.isArray(tasks) || !tasks.length) return { added: [], closed: 0, reopened: 0, updated: 0, deduped: 0 };
       const openRaw = [];
       const seenTid = new Set();
-      let skippedSample = 0, skippedBalju = 0, excludedExisting = 0;
+      let skippedSample = 0, skippedBalju = 0, skippedWorkPhone = 0, skippedType = 0, excludedExisting = 0;
       tasks.forEach(t => {
         if (!t || worksTaskDone(t)) return;
         const tid = String(t.taskId || t.id || '').trim();
         const isSample = pkIsSampleTask(t);
         const isBalju = pkIsBaljuTask(t);
-        if (isSample || isBalju) {
-          if (isSample) skippedSample++;
-          if (isBalju) skippedBalju++;
+        const isWpOrder = !isSample && !isBalju && pkIsWorkPhoneOrderTask(t);
+        const isDisallowedType = !isSample && !isBalju && !isWpOrder && pkIsDisallowedTypeTask(t);
+        if (isSample || isBalju || isWpOrder || isDisallowedType) {
+          let reason = 'sample';
+          if (isSample) { skippedSample++; reason = 'sample'; }
+          else if (isBalju) { skippedBalju++; reason = 'balju'; }
+          else if (isWpOrder) { skippedWorkPhone++; reason = 'workphone_order'; }
+          else { skippedType++; reason = 'disallowed_type'; }
           if (tid) {
             const ex = PICKUPS.find(x => x && (String(x.worksTaskId || '') === tid || x.id === 'w_' + tid));
-            if (ex && ex.excludedReason !== (isBalju ? 'balju' : 'sample')) {
-              ex.excludedReason = isBalju ? 'balju' : 'sample';
+            if (ex && ex.excludedReason !== reason) {
+              ex.excludedReason = reason;
               ex.worksSyncPending = false;
               excludedExisting++;
             }
@@ -7128,7 +7186,7 @@ function speakSchoolQuantity(school, opts = {}) {
           }
         });
       }
-      return { added, closed, reopened, updated: updated + excludedExisting, deduped, skippedSample, skippedBalju };
+      return { added, closed, reopened, updated: updated + excludedExisting, deduped, skippedSample, skippedBalju, skippedWorkPhone, skippedType };
     }
     var worksServerSync = null; // null=모름, true=봇 서버 실시간 동기화 켜짐, false=꺼짐(앱이 직접 맞춤)
     function worksSummary(r) {
@@ -7207,7 +7265,7 @@ function speakSchoolQuantity(school, opts = {}) {
           ...(Array.isArray(data.allTasks) ? data.allTasks : []),
           ...(Array.isArray(data.manualTasks) ? data.manualTasks : [])
         ];
-        const { added, closed, reopened, deduped, skippedSample, skippedBalju } = worksUpsertTasks(tasks, { checkClosed: true });
+        const { added, closed, reopened, deduped, skippedSample, skippedBalju, skippedWorkPhone, skippedType } = worksUpsertTasks(tasks, { checkClosed: true });
         pkEnrichWorks();
         savePickups(); renderPickups(); renderList();
         worksLastFetchAt = Date.now();
@@ -7218,6 +7276,8 @@ function speakSchoolQuantity(school, opts = {}) {
         const parts = [`웍스 ${visibleTasks.length}건 확인${visibleTasks.length ? ' (' + Object.keys(byType).map(k => k + ' ' + byType[k]).join(', ') + ')' : ''}`];
         if (skippedSample) parts.push(`샘플 ${skippedSample}건 제외`);
         if (skippedBalju) parts.push(`[발주] ${skippedBalju}건 제외`);
+        if (skippedWorkPhone) parts.push(`업무폰 발주 ${skippedWorkPhone}건 제외`);
+        if (skippedType) parts.push(`허용 외 유형 ${skippedType}건 제외`);
         if (totalDeduped) parts.push(`중복 ${totalDeduped}건 자동 필터`);
         if (added.length) parts.push(`새로 ${added.length}건 추가`);
         if (closed) parts.push(`웍스에서 완료된 ${closed}건 완료 표시`);
@@ -9133,8 +9193,8 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-23.1';
-    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-23.1';
+    var NK_APP_VERSION = '2026-12-24.1';
+    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-24.1';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
       'index.html',

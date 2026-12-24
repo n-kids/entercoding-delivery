@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-23.1",
-  "overlayVersion": "2026-12-23.1",
-  "swBuild": "integrated-20261223-hudui1",
-  "updatedAt": "2026-12-23T06:04:00Z",
-  "notes": "게임 UI 기준 미니창 가독성·터치 영역·tabular-nums 개선, GPS 경고문 잘림 해제, 포커스·모션 접근성 보완"
+  "appVersion": "2026-12-24.1",
+  "overlayVersion": "2026-12-24.1",
+  "swBuild": "integrated-20261224-syncfilter1",
+  "updatedAt": "2026-12-24T06:30:00Z",
+  "notes": "웍스 동기화에서 추가·회수·반품·A/S 외 유형 및 업무폰 발주/주문 항목 제외"
 }
