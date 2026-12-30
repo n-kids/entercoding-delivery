@@ -29,7 +29,7 @@ jobs:
           cache: "npm"
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -108,11 +108,46 @@ jobs:
           print(f"Android versionName: {app_version}, versionCode: {version_code}")
           PY
 
+      - name: Configure Gradle Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat <<'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          def MIRROR_URL = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+          def prependMirrors = { repos ->
+              def mirrorRepo = repos.maven { url = uri(MIRROR_URL) }
+              repos.remove(mirrorRepo)
+              repos.addFirst(mirrorRepo)
+              def googleRepo = repos.google()
+              repos.remove(googleRepo)
+              repos.addFirst(googleRepo)
+          }
+
+          gradle.settingsEvaluated { settings ->
+              prependMirrors(settings.pluginManagement.repositories)
+          }
+
+          gradle.beforeProject { proj ->
+              prependMirrors(proj.buildscript.repositories)
+              prependMirrors(proj.repositories)
+          }
+          EOF
+
       - name: Build release APK
         working-directory: ./android
         run: |
+          set -euo pipefail
           chmod +x gradlew
-          ./gradlew assembleRelease
+          for attempt in 1 2; do
+            if ./gradlew assembleRelease --max-workers=2 --no-daemon; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 1 ]; then
+              echo "Gradle build failed (attempt 1); waiting 15s before retry..."
+              sleep 15
+            fi
+          done
+          exit 1
 
       - name: Restore signing key
         if: github.event_name != 'pull_request'
