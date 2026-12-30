@@ -8,10 +8,6 @@
   if (!box) return;
   const style = document.createElement('style');
   style.textContent = `
-  #pkList .return-manual-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #2d3b50}
-  #pkList .return-manual-row>span{font-size:11px;color:#a3b2c8;margin-right:auto}
-  #pkList .return-manual-row button{min-height:44px;padding:8px 12px;background:#293b60;color:#d7e3ff;border:1px solid #526a97;border-radius:9px;font-size:12px}
-  #pkList .return-manual-row button:disabled{opacity:.5}
   #returnWorkflowDialog{width:min(480px,calc(100% - 28px));max-height:90dvh;overflow:auto;padding:22px;background:#152238;color:#edf2ff;border:1px solid #445874;border-radius:20px}
   #returnWorkflowDialog::backdrop{background:#020617b8}
   #returnWorkflowDialog h2{font-size:20px;font-weight:800;margin-bottom:8px}
@@ -28,6 +24,13 @@
   #returnWorkflowDialog .rw-actions{display:flex;gap:8px;margin-top:18px}
   #returnWorkflowDialog .rw-actions button{flex:1}
   #returnWorkflowDialog #rwError{color:#f7b2c1;min-height:1.5em;margin-top:8px}
+  body.nk-theme-sunlight #returnWorkflowDialog{background:#ffffff;color:#0f172a;border-color:#cbd5e1}
+  body.nk-theme-sunlight #returnWorkflowDialog p{color:#475569}
+  body.nk-theme-sunlight #returnWorkflowDialog textarea,body.nk-theme-sunlight #returnWorkflowDialog input[type=number]{background:#f8fafc;color:#0f172a;border-color:#cbd5e1}
+  body.nk-theme-sunlight #returnWorkflowDialog button{background:#e2e8f0;color:#1e293b}
+  body.nk-theme-sunlight #returnWorkflowDialog button[aria-pressed=true],body.nk-theme-sunlight #returnWorkflowDialog button[type=submit]{background:#2563eb;color:#ffffff}
+  body.nk-theme-sunlight #returnWorkflowDialog .rw-item{border-bottom-color:#e2e8f0}
+  body.nk-theme-sunlight #returnWorkflowDialog #rwError{color:#be123c}
   `;
   document.head.append(style);
   const dialog = document.createElement('dialog');
@@ -42,29 +45,17 @@
     box.querySelectorAll('[data-pk-card]').forEach(card=>{
       const p=taskById(card.getAttribute('data-pk-card'));if(!p)return;
       const w=p.manualWorkflow||{};
-      const sig=JSON.stringify([p.done,w,p.fieldQuantities]);
-      let status=card.querySelector('[data-return-workflow]');
-      let partial=card.querySelector('[data-partial-check]');
-      // 통일된 .dc-card 안에는 이미 하단 .dc-secondary-actions에 버튼이 배치되어 있으므로 위치 삽입 없이 상태만 동기화
-      if(status&&partial&&!card.querySelector('.return-manual-row')){
-        if(signatures.get(card)===sig)return;
-        signatures.set(card,sig);
-        status.dataset.returnWorkflow=String(p.id);
-        status.textContent=p.done?'완료됨':(labels.get(w.status)||'상태 · 메모')+' · 변경';
-        status.disabled=!!p.done;status.title=w.note||'진행 상태 선택';
-        partial.dataset.partialCheck=String(p.id);partial.disabled=!!p.done;
-        partial.title=p.done?'전체 완료를 취소한 뒤 수량을 변경하세요.':'품목별 완료 체크 또는 처리 수량 입력';
-        return;
-      }
-      if(signatures.get(card)===sig&&card.querySelector('.return-manual-row'))return;
+      const sig=JSON.stringify([p.done,w,p.fieldStatus,p.fieldQuantities]);
+      const status=card.querySelector('[data-return-workflow]');
+      const partial=card.querySelector('[data-partial-check]');
+      if(!status||!partial)return;
+      if(signatures.get(card)===sig)return;
       signatures.set(card,sig);
-      let row=card.querySelector('.return-manual-row');
-      if(!row){row=document.createElement('div');row.className='return-manual-row';row.innerHTML='<span>진행 상태</span><button type=button data-return-workflow></button><button type=button data-partial-check>일부 완료 체크</button>';const header=card.querySelector('.pk-ui-statusrow');if(header)header.after(row);else card.prepend(row);}
-      status=row.querySelector('[data-return-workflow]');
       status.dataset.returnWorkflow=String(p.id);
-      status.textContent=p.done?'처리 완료':(labels.get(w.status)||'상태 선택')+' · 변경';
+      const labelTxt=labels.get(w.status)||p.fieldStatus||'상태 · 메모';
+      status.textContent=p.done?'완료됨':(labelTxt==='대기'?'상태 · 메모':labelTxt)+' · 변경';
       status.disabled=!!p.done;status.title=w.note||'진행 상태 선택';
-      partial=row.querySelector('[data-partial-check]');partial.dataset.partialCheck=String(p.id);partial.disabled=!!p.done;
+      partial.dataset.partialCheck=String(p.id);partial.disabled=!!p.done;
       partial.title=p.done?'전체 완료를 취소한 뒤 수량을 변경하세요.':'품목별 완료 체크 또는 처리 수량 입력';
     });
   }
@@ -101,7 +92,7 @@
       const note=document.createElement('textarea');note.id='rwNote';note.maxLength=300;note.value=p.manualWorkflow?.note||'';
       fields.append(tabs,label,note);
     }
-    dialog.querySelector('button[type=submit]').disabled=partial&&!quantities.length;dialog.showModal();
+    dialog.querySelector('button[type=submit]').disabled=partial&&!quantities.length;if(!dialog.open)dialog.showModal();
   });
   dialog.querySelector('#rwCancel').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{if(focusBack?.isConnected)focusBack.focus();});
@@ -111,21 +102,26 @@
     const key=mode==='partial'?'fieldQuantities':'manualWorkflow';const previous=p[key];
     const prevHidden = p.popupHiddenDate;
     const prevFieldStatus = p.fieldStatus;
+    const prevRevisitDate = p.fieldRevisitDate;
+    const prevStatusUpdatedAt = p.statusUpdatedAt;
     const isHoldHide = mode !== 'partial' && (selected === 'hold' || selected === 'revisit');
     const todayKey = typeof window.nkLocalTodayKey === 'function' ? window.nkLocalTodayKey() : '';
-    const fieldStatusMap = { hold: '보류', revisit: '재방문', contact: '연락필요' };
+    const fieldStatusMap = { scheduled: '대기', moving: '대기', arrived: '대기', hold: '보류', revisit: '재방문', contact: '연락필요' };
     if(mode==='partial'){
       const inputs=[...dialog.querySelectorAll('[data-quantity-index]')];
       if(!quantities.length||inputs.some((input,i)=>input.value.trim()===''||!Number.isSafeInteger(Number(input.value))||Number(input.value)<0||Number(input.value)>Math.max(0,Number(quantities[i].qty)||0))){error.textContent='처리 수량을 0부터 전체 수량 사이의 정수로 입력하세요.';return;}
       p.fieldQuantities=quantities.map((q,i)=>({...q,done:Number(inputs[i].value)}));
+      if (typeof syncPickupFieldStatus === 'function') syncPickupFieldStatus(p);
     }else if(selected){
       p.manualWorkflow={status:selected,note:dialog.querySelector('#rwNote').value.trim(),popupHiddenDate:isHoldHide?todayKey:'',updatedAt:new Date().toISOString()};
       p.fieldStatus=fieldStatusMap[selected]||'';
       p.popupHiddenDate=isHoldHide?todayKey:'';
+      if(!isHoldHide && selected !== 'revisit') p.fieldRevisitDate='';
       p.statusUpdatedAt=Date.now();
     }else{
       delete p.manualWorkflow;
       p.fieldStatus='';
+      p.fieldRevisitDate='';
       p.popupHiddenDate='';
       p.statusUpdatedAt=Date.now();
     }
@@ -133,17 +129,26 @@
       if(typeof savePickups==='function'){if(!savePickups())throw new Error('verify');}
       else{const raw=JSON.stringify(PICKUPS);localStorage.setItem(PICKUPS_KEY,raw);if(localStorage.getItem(PICKUPS_KEY)!==raw)throw new Error('verify');}
     }
-    catch(_){if(previous===undefined)delete p[key];else p[key]=previous;if(prevHidden===undefined)delete p.popupHiddenDate;else p.popupHiddenDate=prevHidden;if(prevFieldStatus===undefined)delete p.fieldStatus;else p.fieldStatus=prevFieldStatus;error.textContent='기기에 저장하지 못했습니다. 저장 공간·권한을 확인하고 다시 시도하세요.';return;}
+    catch(_){
+      if(previous===undefined)delete p[key];else p[key]=previous;
+      if(prevHidden===undefined)delete p.popupHiddenDate;else p.popupHiddenDate=prevHidden;
+      if(prevFieldStatus===undefined)delete p.fieldStatus;else p.fieldStatus=prevFieldStatus;
+      if(prevRevisitDate===undefined)delete p.fieldRevisitDate;else p.fieldRevisitDate=prevRevisitDate;
+      if(prevStatusUpdatedAt===undefined)delete p.statusUpdatedAt;else p.statusUpdatedAt=prevStatusUpdatedAt;
+      error.textContent='기기에 저장하지 못했습니다. 저장 공간·권한을 확인하고 다시 시도하세요.';return;
+    }
     dialog.close();
     if(isHoldHide&&typeof window.nkReleasePopupLockIfHidden==='function'){try{window.nkReleasePopupLockIfHidden('pickup',p.id);}catch(_){}}
     if(typeof renderPickups==='function')renderPickups();
+    if(typeof renderList==='function')renderList();
     if(typeof syncNativeAndDomOverlays==='function')syncNativeAndDomOverlays();
     if(typeof updateBgMediaAndPip==='function')updateBgMediaAndPip();
     update();
     if(typeof scheduleSync==='function')scheduleSync();
     if(typeof showToast==='function')showToast(isHoldHide?'저장했습니다 · 오늘 팝업창에서 숨깁니다.':'기기에 저장했습니다. 서버 동기화는 별도로 진행됩니다.');
   });
-  new MutationObserver(update).observe(box,{childList:true});
+  if(window.nkHooks&&typeof window.nkHooks.on==='function')window.nkHooks.on('pickupsRendered',update);
+  else new MutationObserver(update).observe(box,{childList:true});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')update();});
   update();
 })();

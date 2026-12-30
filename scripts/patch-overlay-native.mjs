@@ -37,6 +37,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SCRIPT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const PATCH_ID = 'NK_OVERLAY_PATCH_V1';
 const LOG_TAG = 'NkOverlay';
@@ -65,7 +68,7 @@ const opts = {
   check: flag('--check'),
   backup: !flag('--no-backup'),
   restore: value('--restore'),
-  root: path.resolve(typeof value('--root') === 'string' ? value('--root') : process.cwd()),
+  root: path.resolve(typeof value('--root') === 'string' ? value('--root') : SCRIPT_ROOT),
 };
 
 // ------------------------------------------------------------- logging ------
@@ -342,7 +345,8 @@ const OVERLAY_METHODS = `
         if ("show".equals(event)) nkShowCount++;
         if (event.startsWith("blocked")) nkBlockedCount++;
         Log.d(NK_TAG, "event=" + event
-            + " showing=" + isShowing
+            + " showing=" + isOverlayShowing()
+            + " engine=" + getOverlayEngine()
             + " collapsed=" + isCollapsed
             + " canDraw=" + canDrawOverlays()
             + " payloadBytes=" + (lastPayloadJson != null ? lastPayloadJson.length() : 0)
@@ -385,7 +389,9 @@ const OVERLAY_METHODS = `
     public String getOverlayState() {
         JSONObject o = new JSONObject();
         try {
-            o.put("showing", isShowing);
+            o.put("showing", isOverlayShowing());
+            o.put("nativeShowing", isShowing);
+            o.put("engine", getOverlayEngine());
             o.put("collapsed", isCollapsed);
             o.put("canDrawOverlays", canDrawOverlays());
             o.put("viewCreated", rootContainer != null);
@@ -472,7 +478,7 @@ function planPatches() {
   // 2) FloatingOverlayManager
   overlay.addImports(['android.util.Log', 'android.content.pm.PackageInfo', 'android.content.pm.PackageManager']);
   overlay.insert('디버그 필드', {
-    anchor: /private String lastPayloadJson = "\{\}";/,
+    anchor: /private (?:volatile )?String lastPayloadJson = "\{\}";/,
     snippet: OVERLAY_FIELDS,
     marker: `// ${PATCH_ID}: overlay debug state`,
   });
@@ -558,7 +564,6 @@ function main() {
     if (!pending.length) { log.ok('패치 적용 상태 정상 (빌드 정보 파일만 갱신 대상)'); return 0; }
     log.warn(`미적용 파일 ${pending.length}개 — check 모드라 쓰지 않습니다.`); return 2;
   }
-  if (false) { log.warn(`미적용 파일 ${changed.length}개 — check 모드라 쓰지 않습니다.`); return 2; }
   if (opts.dryRun) { log.info(`dry-run: ${changed.length}개 파일이 바뀔 예정이며 실제로 쓰지 않았습니다.`); return 0; }
 
   if (opts.backup) backupFiles(changed);

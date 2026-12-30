@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // 1. Patch AndroidManifest.xml with Location, Notification, Overlay (SYSTEM_ALERT_WINDOW), and PiP attributes
-const manifestPath = 'android/app/src/main/AndroidManifest.xml';
+const manifestPath = path.join(ROOT, 'android/app/src/main/AndroidManifest.xml');
 if (fs.existsSync(manifestPath)) {
   let xml = fs.readFileSync(manifestPath, 'utf8');
   const perms = [
@@ -17,25 +20,62 @@ if (fs.existsSync(manifestPath)) {
     '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
     '<uses-permission android:name="android.permission.WAKE_LOCK" />',
     '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
-    '<uses-permission android:name="android.permission.RECORD_AUDIO" />'
+    '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+    '<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />'
   ];
   for (const p of perms) {
     const name = p.match(/android:name="([^"]+)"/)[1];
-    if (!xml.includes(name)) {
+    if (!xml.includes(`android:name="${name}"`)) {
       xml = xml.replace('</manifest>', `    ${p}\n</manifest>`);
     }
   }
 
-  // Enable supportsPictureInPicture on MainActivity tag if not already present
+  // Enable supportsPictureInPicture on MainActivity tag safely (including self-closing <activity ... />)
   if (!xml.includes('android:supportsPictureInPicture')) {
     xml = xml.replace(
-      /<activity([^>]*android:name="[^"]*MainActivity"[^>]*)>/,
-      '<activity$1 android:supportsPictureInPicture="true">'
+      /<activity\b([^>]*android:name="[^"]*MainActivity"[^>]*)>/,
+      (m, attrs) => {
+        const isSelfClosing = /\/\s*$/.test(attrs);
+        const cleanAttrs = attrs.replace(/\/\s*$/, '').trimEnd();
+        return `<activity${cleanAttrs} android:supportsPictureInPicture="true"${isSelfClosing ? ' />' : '>'}`;
+      }
     );
   }
 
+  // Ensure BackgroundGeolocationService has foregroundServiceType="location"
+  const bgServiceName = 'com.equimaps.capacitor_background_geolocation.BackgroundGeolocationService';
+  if (xml.includes(bgServiceName)) {
+    xml = xml.replace(
+      /<service\b([^>]*BackgroundGeolocationService[^>]*)>/,
+      (m, attrs) => {
+        if (attrs.includes('android:foregroundServiceType')) return m;
+        const isSelfClosing = /\/\s*$/.test(attrs);
+        const cleanAttrs = attrs.replace(/\/\s*$/, '').trimEnd();
+        return `<service${cleanAttrs} android:foregroundServiceType="location"${isSelfClosing ? ' />' : '>'}`;
+      }
+    );
+  } else if (xml.includes('</application>')) {
+    xml = xml.replace(
+      '</application>',
+      `        <service\n            android:name="${bgServiceName}"\n            android:enabled="true"\n            android:exported="false"\n            android:foregroundServiceType="location" />\n    </application>`
+    );
+  }
+
+  // Ensure navigation app package visibility queries exist
+  const naviPkgs = ['com.nhn.android.nmap', 'net.daum.android.map', 'com.skt.tmap.ku'];
+  for (const pkg of naviPkgs) {
+    if (!xml.includes(`android:name="${pkg}"`)) {
+      const pkgTag = `\n        <package android:name="${pkg}" />\n`;
+      if (xml.includes('</queries>')) {
+        xml = xml.replace('</queries>', `${pkgTag}    </queries>`);
+      } else {
+        xml = xml.replace('</manifest>', `    <queries>${pkgTag}    </queries>\n</manifest>`);
+      }
+    }
+  }
+
   fs.writeFileSync(manifestPath, xml, 'utf8');
-  console.log('Patched AndroidManifest.xml with SYSTEM_ALERT_WINDOW (overlay), background location & notification permissions.');
+  console.log('Patched AndroidManifest.xml with overlay, background location, battery optimization, FGS type & navi queries.');
 }
 
 // 2. Locate MainActivity.java and inject FloatingOverlayManager.java + WebView JavascriptInterface ("AndroidOverlay")
@@ -54,8 +94,8 @@ function findMainActivity(dir) {
   return null;
 }
 
-const javaRoot = 'android/app/src/main/java';
-const mainActivityPath = findMainActivity(javaRoot) || 'android/app/src/main/java/com/nkids/entercoding/delivery/MainActivity.java';
+const javaRoot = path.join(ROOT, 'android/app/src/main/java');
+const mainActivityPath = findMainActivity(javaRoot) || path.join(ROOT, 'android/app/src/main/java/com/nkids/entercoding/delivery/MainActivity.java');
 
 if (fs.existsSync(path.dirname(mainActivityPath))) {
   let pkgName = 'com.nkids.entercoding.delivery';
@@ -79,11 +119,14 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -120,8 +163,8 @@ public class FloatingOverlayManager {
     private TextView collapseBtn;
     private TextView titleView;
     private TextView progressView;
-    private boolean isShowing = false;
-    private boolean isCollapsed = false;
+    private volatile boolean isShowing = false;
+    private volatile boolean isCollapsed = false;
     private TextView headerNaviView;
     private ScrollView itemsScroll;
     private String lastName = "";
@@ -130,11 +173,11 @@ public class FloatingOverlayManager {
     private static final String PREFS = "overlay_prefs";
     private static final int EXPANDED_W_DP = 208;
     private static final int COLLAPSED_W_DP = 158;
-    private String lastPayloadJson = "{}";
+    private volatile String lastPayloadJson = "{}";
     // WEB_OVERLAY_SHELL_V1: 미니창 화면은 overlay.html(웹)이 그리고, 실패 시 아래 네이티브 미니창 사용
     private WebOverlayController webOverlay;
-    private String currentNaviUrl = "";
-    private String currentWebNaviUrl = "";
+    private volatile String currentNaviUrl = "";
+    private volatile String currentWebNaviUrl = "";
 
     public FloatingOverlayManager(Activity activity, WebView webView) {
         this.activity = activity;
@@ -263,7 +306,18 @@ public class FloatingOverlayManager {
             String scheme = u.getScheme();
             if (scheme == null) return false;
             String s = scheme.toLowerCase();
-            return "nmap".equals(s) || "kakaomap".equals(s) || "tmap".equals(s) || "geo".equals(s) || "https".equals(s) || "http".equals(s);
+            if ("nmap".equals(s) || "kakaomap".equals(s) || "tmap".equals(s) || "geo".equals(s)) {
+                return true;
+            }
+            if ("https".equals(s) || "http".equals(s)) {
+                String host = u.getHost();
+                if (host == null) return false;
+                String h = host.toLowerCase();
+                return "map.naver.com".equals(h) || "m.map.naver.com".equals(h) || "naver.me".equals(h)
+                    || "map.kakao.com".equals(h) || "m.map.kakao.com".equals(h) || "kko.to".equals(h) || "kko.kakao.com".equals(h)
+                    || "apis.openapi.sk.com".equals(h) || "tmap.life".equals(h) || "www.tmap.co.kr".equals(h);
+            }
+            return false;
         } catch (Exception e) {
             return false;
         }
@@ -272,7 +326,12 @@ public class FloatingOverlayManager {
     private void launchNaviIntent(String naviUrl, String webUrl) {
         try {
             if (isAllowedNaviUri(naviUrl)) {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(naviUrl));
+                Uri uri = Uri.parse(naviUrl);
+                Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                String s = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
+                if ("nmap".equals(s)) intent.setPackage("com.nhn.android.nmap");
+                else if ("kakaomap".equals(s)) intent.setPackage("net.daum.android.map");
+                else if ("tmap".equals(s)) intent.setPackage("com.skt.tmap.ku");
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 appContext.startActivity(intent);
                 return;
@@ -296,15 +355,74 @@ public class FloatingOverlayManager {
         return true;
     }
 
+    @JavascriptInterface
+    public void minimizeApp() {
+        mainHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    activity.moveTaskToBack(true);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    @JavascriptInterface
+    public boolean isIgnoringBatteryOptimizations() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        try {
+            PowerManager pm = (PowerManager) appContext.getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(appContext.getPackageName());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public void requestIgnoreBatteryOptimizations() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+        mainHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (isIgnoringBatteryOptimizations()) return;
+                    Intent intent = new Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:" + appContext.getPackageName())
+                    );
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    appContext.startActivity(intent);
+                } catch (Exception e) {
+                    try {
+                        Intent fallback = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                        fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        appContext.startActivity(fallback);
+                    } catch (Exception ignored) {}
+                }
+            }
+        });
+    }
+
     private boolean isNetworkConnectedSafe() {
         try {
             ConnectivityManager cm = (ConnectivityManager) appContext.getSystemService(Context.CONNECTIVITY_SERVICE);
-            if (cm != null) {
-                NetworkInfo info = cm.getActiveNetworkInfo();
-                return info != null && info.isConnected();
+            if (cm == null) return false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Network network = cm.getActiveNetwork();
+                if (network == null) return false;
+                NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                return caps != null
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
             }
-        } catch (Exception ignored) {}
-        return true;
+            @SuppressWarnings("deprecation")
+            NetworkInfo info = cm.getActiveNetworkInfo();
+            return info != null && info.isConnected();
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     @JavascriptInterface
@@ -321,7 +439,6 @@ public class FloatingOverlayManager {
                 }
                 if (webView != null) {
                     webView.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
-                    webView.clearCache(true);
                     webView.loadUrl("https://n-kids.github.io/entercoding-delivery/?nk_upd=" + System.currentTimeMillis());
                 }
             }
@@ -541,6 +658,16 @@ public class FloatingOverlayManager {
                 }
             }
         });
+    }
+
+    public void destroy() {
+        hideOverlay();
+        mainHandler.removeCallbacksAndMessages(null);
+        if (webOverlay != null) {
+            try { webOverlay.destroy(); } catch (Exception ignored) {}
+            webOverlay = null;
+        }
+        rootContainer = null;
     }
 
     private void triggerStartNaviFromOverlay() {
@@ -812,7 +939,7 @@ public class FloatingOverlayManager {
 
             @Override
             public boolean onTouch(View v, MotionEvent event) {
-                switch (event.getAction()) {
+                switch (event.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
                         initialX = layoutParams.x;
                         initialY = layoutParams.y;
@@ -824,10 +951,15 @@ public class FloatingOverlayManager {
                         float dx = event.getRawX() - initialTouchX;
                         float dy = event.getRawY() - initialTouchY;
                         if (Math.abs(dx) > dp(6) || Math.abs(dy) > dp(6)) moved = true;
-                        layoutParams.x = initialX + (int) dx;
-                        layoutParams.y = initialY + (int) dy;
-                        clampPosition();
-                        refreshLayout();
+                        if (moved) {
+                            layoutParams.x = initialX + (int) dx;
+                            layoutParams.y = initialY + (int) dy;
+                            clampPosition();
+                            refreshLayout();
+                        }
+                        return true;
+                    case MotionEvent.ACTION_CANCEL:
+                        moved = false;
                         return true;
                     case MotionEvent.ACTION_UP:
                         if (!moved) {
@@ -1022,7 +1154,10 @@ public class FloatingOverlayManager {
 
 import android.content.Context;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
+import android.os.Build;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -1034,14 +1169,21 @@ public class MainActivity extends BridgeActivity {
     private boolean isNetworkConnected() {
         try {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-            if (cm != null) {
-                NetworkInfo info = cm.getActiveNetworkInfo();
-                return info != null && info.isConnected();
+            if (cm == null) return false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Network network = cm.getActiveNetwork();
+                if (network == null) return false;
+                NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                return caps != null
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
             }
+            @SuppressWarnings("deprecation")
+            NetworkInfo info = cm.getActiveNetworkInfo();
+            return info != null && info.isConnected();
         } catch (Exception e) {
-            e.printStackTrace();
+            return false;
         }
-        return true;
     }
 
     @Override
@@ -1077,7 +1219,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onDestroy() {
         if (overlayManager != null) {
-            overlayManager.hideOverlay();
+            overlayManager.destroy();
         }
         super.onDestroy();
     }
@@ -1215,7 +1357,7 @@ public class DeliveryAppBridge {
 
     private void notifyUser(String message) {
         Toast.makeText(
-            activity,
+            activity.getApplicationContext(),
             message,
             Toast.LENGTH_LONG
         ).show();
@@ -1652,7 +1794,7 @@ public class DeliveryAppBridge {
   fs.writeFileSync(patchMainPath, mainSource, 'utf8');
 
   const patchManifestPath =
-    'android/app/src/main/AndroidManifest.xml';
+    path.join(ROOT, 'android/app/src/main/AndroidManifest.xml');
 
   let patchedManifest = fs.readFileSync(
     patchManifestPath, 'utf8'
@@ -1701,7 +1843,7 @@ public class DeliveryAppBridge {
 {
   const shellMain = findMainActivity(javaRoot);
   if (shellMain) {
-    const shellSrcPath = 'android-overlay/WebOverlayController.java';
+    const shellSrcPath = path.join(ROOT, 'android-overlay/WebOverlayController.java');
     if (!fs.existsSync(shellSrcPath)) {
       throw new Error(`[WebOverlay] ${shellSrcPath} 파일이 없습니다.`);
     }

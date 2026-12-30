@@ -81,7 +81,9 @@ create policy ec_drivers_self_select
   to authenticated
   using (email = lower(coalesce((select auth.jwt()) ->> 'email', '')));
 
--- 2. public.ec_records RLS 엄격화 (기존 과다 허용 정책 정리 후 허가된 기사만 허용)
+-- 최소 권한 원칙: anon/public의 직접 테이블 접근 차단
+revoke all on table public.ec_drivers from public, anon;
+revoke all on table public.ec_records from public, anon;
 alter table if exists public.ec_records enable row level security;
 
 do $$
@@ -114,14 +116,14 @@ create policy ec_records_authorized_insert
   on public.ec_records
   for insert
   to authenticated
-  with check ((select public.ec_is_authorized_driver()));
+  with check ((select public.ec_is_authorized_driver()) and kind <> 'setting');
 
 create policy ec_records_authorized_update
   on public.ec_records
   for update
   to authenticated
   using ((select public.ec_is_authorized_driver()))
-  with check ((select public.ec_is_authorized_driver()));
+  with check ((select public.ec_is_authorized_driver()) and kind <> 'setting');
 
 create policy ec_records_authorized_delete
   on public.ec_records
@@ -129,10 +131,64 @@ create policy ec_records_authorized_delete
   to authenticated
   using ((select public.ec_is_authorized_driver()));
 
--- 3. 이미 DB에 평문으로 올라가 있던 외부 API 키(kakaoKey, geminiKey) 즉시 물리 삭제
+-- 서버 시계 기준 updated_at 강제 트리거 (5초 delta 동기화 누락 방지)
+create or replace function public.ec_touch()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+do $$ begin
+  if not exists (
+    select 1 from pg_trigger t
+     join pg_class c on c.oid = t.tgrelid
+     join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relname = 'ec_records' and t.tgname = 'ec_records_touch'
+  ) then
+    create trigger ec_records_touch before insert or update on public.ec_records for each row execute function public.ec_touch();
+  end if;
+end $$;
+
+-- realtime.messages Broadcast 채널 접근 제한 (권한 부족 환경에서는 건너뜀)
+do $$ begin
+  if to_regclass('realtime.messages') is not null then
+    execute 'drop policy if exists ec_realtime_live_select on realtime.messages';
+    execute $q$
+      create policy ec_realtime_live_select
+        on realtime.messages
+        for select
+        to authenticated
+        using (
+          (select realtime.topic()) = 'ec_records_live'
+          and realtime.messages.extension = 'broadcast'
+          and (select public.ec_is_authorized_driver())
+        )
+    $q$;
+    execute 'drop policy if exists ec_realtime_live_insert on realtime.messages';
+    execute $q$
+      create policy ec_realtime_live_insert
+        on realtime.messages
+        for insert
+        to authenticated
+        with check (
+          (select realtime.topic()) = 'ec_records_live'
+          and realtime.messages.extension = 'broadcast'
+          and (select public.ec_is_authorized_driver())
+        )
+    $q$;
+  end if;
+exception when insufficient_privilege or undefined_function or undefined_table then
+  raise notice 'skip realtime.messages policy: %', sqlerrm;
+end $$;
+
+-- 3. 이미 DB에 평문으로 올라가 있던 외부 API 키(setting 전체) 즉시 물리 삭제
 delete from public.ec_records
- where kind = 'setting'
-   and rid in ('kakaoKey', 'geminiKey');
+ where kind = 'setting';
 
 -- 4. 증분 동기화 및 활성 데이터 조회용 인덱스 보강
 create index if not exists ec_records_updated_at_idx

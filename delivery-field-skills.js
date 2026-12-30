@@ -29,6 +29,15 @@
       return new Set();
     }
   }
+  function getTodayPickupCourseSet() {
+    try {
+      const data = JSON.parse(localStorage.getItem(COURSE_KEY) || '{}');
+      const arr = Array.isArray(data && data[todayKey() + ':pickups']) ? data[todayKey() + ':pickups'] : [];
+      return new Set(arr.map(x => String(x)).filter(Boolean));
+    } catch (e) {
+      return new Set();
+    }
+  }
 
   function loadCheckMap() {
     try {
@@ -108,10 +117,15 @@
       color: #fde68a !important;
       border-color: #f59e0b !important;
     }
-    body.nk-theme-sunlight .fh-chip.fh-chip-restore {
+    body.nk-theme-sunlight #nkFocusHero .fh-chip.fh-chip-restore {
       background: #fef3c7 !important;
       color: #92400e !important;
       border-color: #d97706 !important;
+    }
+    body.nk-theme-sunlight #nkFocusHero .fh-chip.fh-chip-voice.on {
+      background: #dc2626 !important;
+      color: #ffffff !important;
+      border-color: #b91c1c !important;
     }
     .fh-chip.fh-chip-voice.on {
       background: #dc2626 !important;
@@ -466,13 +480,13 @@
       animation: nkSkillPulse 1.1s infinite;
     }
 
-    /* Hands-Free Voice Command Floating Bar */
+    /* Hands-Free Voice Command Floating Bar — positioned above mobile bottom bar & toasts */
     #nkVoiceCmdBar {
       position: fixed;
       left: 50%;
-      bottom: max(14px, env(safe-area-inset-bottom));
+      bottom: calc(74px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      z-index: 950;
+      z-index: 60;
       width: min(94vw, 460px);
       padding: 10px 12px;
       border-radius: 16px;
@@ -770,7 +784,7 @@
 
   function openRestoreHiddenDialog() {
     renderRestoreHiddenDialog();
-    if (typeof restoreDlg.showModal === 'function') restoreDlg.showModal();
+    if (typeof restoreDlg.showModal === 'function') { if (!restoreDlg.open) restoreDlg.showModal(); }
     else restoreDlg.setAttribute('open', '');
   }
 
@@ -969,8 +983,11 @@
   let memoRec = null;
   let memoRecBtn = null;
   let memoNativeState = null;
+  let memoNativeTimer = null;
 
   function stopMemoDictation() {
+    clearTimeout(memoNativeTimer);
+    memoNativeTimer = null;
     if (memoNativeState) {
       memoNativeState = null;
       if (hasNativeSpeechBridge()) {
@@ -1012,6 +1029,14 @@
       memoRecBtn = btnEl;
       btnEl.classList.add('recording');
       btnEl.textContent = '🔴 듣는 중...';
+      // 20초 안전 타임아웃: end 이벤트 누락 시 버튼 고착 방지
+      clearTimeout(memoNativeTimer);
+      memoNativeTimer = setTimeout(() => {
+        if (memoNativeState) {
+          toast('음성 입력 시간이 초과되어 자동 종료했습니다.');
+          stopMemoDictation();
+        }
+      }, 20000);
       try {
         window.DeliveryNative.startSpeechRecognition('memo');
       } catch (e) {
@@ -1117,8 +1142,9 @@
   let voiceCmdActive = false;
   let voiceCmdRec = null;
   let voiceCmdRestartTimer = null;
-  let voicePendingCompleteUntil = 0;
-  let voicePendingCompleteName = '';
+  let voiceCmdErrorStreak = 0;
+  let voiceTtsUntil = 0;
+  let voicePendingAction = null; // { kind: 'complete'|'hold'|'revisit'|'next'|'stop', label: string, until: number }
 
   const voiceBar = document.createElement('div');
   voiceBar.id = 'nkVoiceCmdBar';
@@ -1129,7 +1155,7 @@
       <button type="button" class="nk-vc-stop" id="nkVoiceCmdStopBtn">⏹ 끄기</button>
     </div>
     <div class="nk-vc-heard" id="nkVoiceCmdHeard">명령을 말씀해 주세요...</div>
-    <div class="nk-vc-hints">말하기: "읽어줘" · "다음" · "보류" · "재방문" · "길안내" · "복구" · "완료"→"확인" · "종료"</div>
+    <div class="nk-vc-hints">말하기: "읽어줘" · "엔터 다음/보류/재방문" · "완료"→"확인" · "음성종료"</div>
   `;
   document.body.appendChild(voiceBar);
 
@@ -1139,70 +1165,98 @@
   }
 
   function speakVoiceFeedback(text) {
+    const s = String(text || '');
+    // TTS 자가 수음 오완료 방지: 발화 예상 길이(최소 3.5초) 동안 마이크 재개 지연
+    voiceTtsUntil = Date.now() + Math.max(3500, Math.min(7000, s.length * 150));
     if (typeof speakDeliveryText === 'function') {
-      try { speakDeliveryText(text, { force: true }); } catch (e) {}
+      try { speakDeliveryText(s, { force: true }); } catch (e) {}
     }
+  }
+
+  function executePendingVoiceAction(act) {
+    if (!act) return;
+    if (act.kind === 'complete') {
+      if (typeof window.onNativeOverlayCompleteTarget === 'function') window.onNativeOverlayCompleteTarget();
+      toast(`✅ 음성 확인 완료: ${act.label || '현재 목적지'}`);
+    } else if (act.kind === 'hold') {
+      if (typeof window.onNativeOverlayQuickStatus === 'function') window.onNativeOverlayQuickStatus('보류');
+      speakVoiceFeedback('보류 처리하고 오늘 팝업에서 숨겼습니다.');
+      syncSkillChips();
+    } else if (act.kind === 'revisit') {
+      if (typeof window.onNativeOverlayQuickStatus === 'function') window.onNativeOverlayQuickStatus('재방문');
+      speakVoiceFeedback('재방문 처리하고 오늘 팝업에서 숨겼습니다.');
+      syncSkillChips();
+    } else if (act.kind === 'next') {
+      if (typeof window.onNativeOverlayNextTarget === 'function') window.onNativeOverlayNextTarget();
+      const next = bridge().getOverlayTarget ? bridge().getOverlayTarget() : null;
+      const nm = next ? (next.kind === 'delivery' ? next.school?.name : next.pickupGroup?.name) : '';
+      if (nm) speakVoiceFeedback(`다음 목적지 ${nm}입니다.`);
+    } else if (act.kind === 'stop') {
+      stopVoiceCommandMode(false);
+    }
+  }
+
+  function requestVoiceConfirm(kind, label, promptSpeech) {
+    voicePendingAction = { kind, label, until: Date.now() + 7000 };
+    setVoiceHeardText(`⚠️ "${label}" 실행할까요? 7초 안에 "확인"이라고 말하세요`);
+    speakVoiceFeedback(promptSpeech);
+    return true;
   }
 
   function handleVoiceCommandPhrase(rawText) {
     const clean = String(rawText || '').trim();
     if (!clean) return false;
+    // TTS 재생 중 잔향/자가 수음 무시
+    if (Date.now() < voiceTtsUntil - 200) return false;
     const norm = clean.replace(/\s+/g, '');
+    const hasWake = /^(엔터|앤터|엔터코딩|뉴키즈)/.test(norm);
+    const body = hasWake ? norm.replace(/^(엔터|앤터|엔터코딩|뉴키즈)/, '') : norm;
     setVoiceHeardText(`🗣️ "${clean}"`);
 
     const now = Date.now();
-    // 2단계 완료 확인 대기 중
-    if (voicePendingCompleteUntil > now) {
-      if (/^(확인|네|예|응|맞아|완료확인|처리해)/.test(norm) || norm.includes('완료확인')) {
-        voicePendingCompleteUntil = 0;
-        const doneName = voicePendingCompleteName;
-        voicePendingCompleteName = '';
-        if (typeof window.onNativeOverlayCompleteTarget === 'function') {
-          window.onNativeOverlayCompleteTarget();
-        }
-        toast(`✅ 음성 확인 완료: ${doneName || '현재 목적지'}`);
+    if (voicePendingAction && voicePendingAction.until > now) {
+      if (/^(확인|네|예|응|맞아|완료확인|처리해)/.test(body) || body.includes('완료확인')) {
+        const act = voicePendingAction;
+        voicePendingAction = null;
+        executePendingVoiceAction(act);
         return true;
       }
-      if (/(취소|아니|그만)/.test(norm)) {
-        voicePendingCompleteUntil = 0;
-        voicePendingCompleteName = '';
-        toast('음성 완료 요청을 취소했습니다.');
-        speakVoiceFeedback('완료 요청을 취소했습니다.');
+      if (/(취소|아니|그만)/.test(body)) {
+        voicePendingAction = null;
+        toast('음성 명령 요청을 취소했습니다.');
+        speakVoiceFeedback('요청을 취소했습니다.');
         return true;
       }
     }
 
-    if (/(음성종료|명령종료|음성꺼|꺼줘|종료|중지|그만)/.test(norm)) {
+    if (/(음성종료|명령종료|음성꺼|꺼줘)/.test(body)) {
       stopVoiceCommandMode(false);
       return true;
     }
-    if (/(수량|읽어|몇개|알려|안내|다시)/.test(norm)) {
+    if (/(종료|중지|그만)/.test(body)) {
+      if (hasWake) { stopVoiceCommandMode(false); return true; }
+      return requestVoiceConfirm('stop', '음성 명령 종료', '음성 명령을 끌까요? 확인이라고 말해주세요.');
+    }
+    if (/(수량|읽어|몇개|알려|안내|다시)/.test(body)) {
       if (typeof window.onNativeOverlaySpeakTarget === 'function') window.onNativeOverlaySpeakTarget();
       return true;
     }
-    if (/(다음|넘겨|스킵|패스)/.test(norm)) {
-      if (typeof window.onNativeOverlayNextTarget === 'function') window.onNativeOverlayNextTarget();
-      const next = bridge().getOverlayTarget ? bridge().getOverlayTarget() : null;
-      const nm = next ? (next.kind === 'delivery' ? next.school?.name : next.pickupGroup?.name) : '';
-      if (nm) speakVoiceFeedback(`다음 목적지 ${nm}입니다.`);
-      return true;
+    if (/(다음|넘겨|스킵|패스)/.test(body)) {
+      if (hasWake) { executePendingVoiceAction({ kind: 'next' }); return true; }
+      return requestVoiceConfirm('next', '다음 목적지', '다음 목적지로 넘길까요? 확인이라고 말해주세요.');
     }
-    if (norm.includes('보류')) {
-      if (typeof window.onNativeOverlayQuickStatus === 'function') window.onNativeOverlayQuickStatus('보류');
-      speakVoiceFeedback('보류 처리하고 오늘 팝업에서 숨겼습니다.');
-      syncSkillChips();
-      return true;
+    if (body.includes('보류')) {
+      if (hasWake) { executePendingVoiceAction({ kind: 'hold' }); return true; }
+      return requestVoiceConfirm('hold', '보류 처리', '보류 처리할까요? 확인이라고 말해주세요.');
     }
-    if (/(재방문|부재)/.test(norm)) {
-      if (typeof window.onNativeOverlayQuickStatus === 'function') window.onNativeOverlayQuickStatus('재방문');
-      speakVoiceFeedback('재방문 처리하고 오늘 팝업에서 숨겼습니다.');
-      syncSkillChips();
-      return true;
+    if (/(재방문|부재)/.test(body)) {
+      if (hasWake) { executePendingVoiceAction({ kind: 'revisit' }); return true; }
+      return requestVoiceConfirm('revisit', '재방문 처리', '재방문 처리할까요? 확인이라고 말해주세요.');
     }
-    if (/(길안내|내비|네비|출발)/.test(norm)) {
+    if (/(길안내|내비|네비|출발)/.test(body)) {
       const cur = bridge().getOverlayTarget ? bridge().getOverlayTarget() : null;
-      if (cur && cur.kind === 'delivery' && cur.school && bridge().openNaviToSchool) {
-        bridge().openNaviToSchool(cur.school);
+      if (cur && cur.kind === 'delivery' && cur.school && (bridge().launchNaviFlowForSchool || bridge().openNaviToSchool)) {
+        (bridge().launchNaviFlowForSchool || bridge().openNaviToSchool)(cur.school);
         speakVoiceFeedback(`${cur.school.name} 길안내를 시작합니다.`);
       } else if (cur && cur.kind === 'pickup' && cur.pickupGroup?.items?.[0] && bridge().openNaviToPickup) {
         bridge().openNaviToPickup(cur.pickupGroup.items[0]);
@@ -1212,23 +1266,19 @@
       }
       return true;
     }
-    if (/(복구|되돌려|숨김해제)/.test(norm)) {
+    if (/(복구|되돌려|숨김해제)/.test(body)) {
       const restored = restoreLastHiddenToday();
       if (restored) speakVoiceFeedback(`${restored} 팝업 표시를 복구했습니다.`);
       return true;
     }
-    if (norm.includes('완료')) {
+    if (body.includes('완료')) {
       const cur = bridge().getOverlayTarget ? bridge().getOverlayTarget() : null;
       const nm = cur ? (cur.kind === 'delivery' ? cur.school?.name : cur.pickupGroup?.name) : '';
       if (!nm) {
         toast('완료할 목적지가 없습니다.');
         return true;
       }
-      voicePendingCompleteUntil = Date.now() + 7000;
-      voicePendingCompleteName = nm;
-      setVoiceHeardText(`⚠️ "${nm}" 완료할까요? 7초 안에 "확인"이라고 말하세요`);
-      speakVoiceFeedback(`${nm} 납품 완료할까요? 7초 안에 확인이라고 말해주세요.`);
-      return true;
+      return requestVoiceConfirm('complete', nm, `${nm} 납품 완료할까요? 7초 안에 확인이라고 말해주세요.`);
     }
     return false;
   }
@@ -1285,6 +1335,7 @@
         return;
       }
       if (ev === 'result') {
+        voiceCmdErrorStreak = 0;
         if (text && !voiceCmdNativeMatched) {
           voiceCmdNativeMatched = handleVoiceCommandPhrase(text);
         }
@@ -1292,6 +1343,7 @@
       }
       if (ev === 'error') {
         voiceCmdNativeLastError = code;
+        if (code !== 'no-speech' && code !== 'aborted') voiceCmdErrorStreak++;
         if (code === 'not-allowed-permanent') {
           toast('마이크 권한이 차단되어 있어 앱 권한 설정을 엽니다. [권한 → 마이크 → 허용]으로 켜주세요.');
           stopVoiceCommandMode(true);
@@ -1308,27 +1360,43 @@
           stopVoiceCommandMode(true);
           return;
         }
+        if (voiceCmdErrorStreak >= 4) {
+          toast('음성 인식 오류가 반복되어(통화·네트워크 등) 핸즈프리 명령을 자동 중지했습니다.');
+          stopVoiceCommandMode(true);
+          return;
+        }
         return;
       }
       if (ev === 'end') {
         if (!voiceCmdActive) return;
-        const delay = voiceCmdNativeMatched
-          ? 2000
-          : (voiceCmdNativeLastError === 'no-speech' ? 500 : 1200);
+        const ttsWait = Math.max(0, voiceTtsUntil - Date.now());
+        const backoff = voiceCmdErrorStreak > 0 ? Math.min(8000, 1000 * Math.pow(2, voiceCmdErrorStreak - 1)) : 0;
+        const baseDelay = voiceCmdNativeMatched
+          ? Math.max(3500, ttsWait)
+          : (voiceCmdNativeLastError === 'no-speech' ? 650 : Math.max(1200, backoff));
         voiceCmdNativeMatched = false;
         voiceCmdNativeLastError = '';
-        scheduleVoiceCmdRestart(delay);
+        scheduleVoiceCmdRestart(baseDelay);
       }
     }
   };
 
   function scheduleVoiceCmdRestart(delayMs) {
     clearTimeout(voiceCmdRestartTimer);
-    if (!voiceCmdActive) return;
+    if (!voiceCmdActive || document.visibilityState === 'hidden') return;
+    const wait = Math.max(delayMs, Math.max(0, voiceTtsUntil - Date.now()));
     voiceCmdRestartTimer = setTimeout(() => {
-      if (voiceCmdActive) startVoiceCmdRecognizer();
-    }, delayMs);
+      if (voiceCmdActive && document.visibilityState !== 'hidden') startVoiceCmdRecognizer();
+    }, wait);
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && voiceCmdActive) {
+      clearTimeout(voiceCmdRestartTimer);
+      if (voiceCmdRec) { try { voiceCmdRec.abort(); } catch (e) {} voiceCmdRec = null; }
+    } else if (document.visibilityState === 'visible' && voiceCmdActive) {
+      scheduleVoiceCmdRestart(600);
+    }
+  });
 
   function startVoiceCmdRecognizer() {
     if (!voiceCmdActive) return;
@@ -1365,6 +1433,7 @@
       }
       if (interim && !finalStr) setVoiceHeardText(`🎧 ${interim}`);
       if (finalStr.trim() && !matched) {
+        voiceCmdErrorStreak = 0;
         matched = handleVoiceCommandPhrase(finalStr.trim());
       }
     };
@@ -1379,13 +1448,24 @@
         stopVoiceCommandMode(true);
         return;
       }
-      if (voiceCmdActive) scheduleVoiceCmdRestart(code === 'no-speech' ? 450 : 1200);
+      if (code !== 'no-speech' && code !== 'aborted') {
+        voiceCmdErrorStreak++;
+        if (voiceCmdErrorStreak >= 4) {
+          toast('음성 인식 오류가 반복되어 핸즈프리 명령을 자동 중지했습니다.');
+          stopVoiceCommandMode(true);
+          return;
+        }
+      }
+      if (voiceCmdActive) {
+        const backoff = voiceCmdErrorStreak > 0 ? Math.min(8000, 1000 * Math.pow(2, voiceCmdErrorStreak - 1)) : 600;
+        scheduleVoiceCmdRestart(code === 'no-speech' ? 600 : backoff);
+      }
     };
     rec.onend = () => {
       voiceCmdRec = null;
       if (voiceCmdActive) {
-        // Give TTS a short window if a command just spoke
-        scheduleVoiceCmdRestart(matched ? 1800 : 350);
+        const ttsWait = Math.max(0, voiceTtsUntil - Date.now());
+        scheduleVoiceCmdRestart(matched ? Math.max(3500, ttsWait) : 500);
       }
     };
     try {
@@ -1500,16 +1580,21 @@
   function collectLoadSummaryData() {
     const comp = getCompleted();
     const cSet = getTodayCourseSet();
-    const useCourse = (loadState.scope === 'course') || (loadState.scope === 'auto' && cSet.size > 0);
+    const pSet = getTodayPickupCourseSet();
+    const useCourse = (loadState.scope === 'course') || (loadState.scope === 'auto' && (cSet.size > 0 || pSet.size > 0));
     const isHidS = (s) => loadState.excludeHidden && typeof window.isSchoolHiddenInPopupToday === 'function' && window.isSchoolHiddenInPopupToday(s);
     const isHidP = (p) => loadState.excludeHidden && typeof window.isPickupHiddenInPopupToday === 'function' && window.isPickupHiddenInPopupToday(p);
 
     let schools = getSchools().filter(s => !comp[s.id] && !isHidS(s));
     if (useCourse && cSet.size > 0) {
       schools = schools.filter(s => cSet.has(Number(s.id)));
+    } else if (useCourse && cSet.size === 0 && pSet.size > 0) {
+      schools = [];
     }
 
-    const rankMap = typeof window.nkGetRouteRank === 'function' ? window.nkGetRouteRank(schools) : null;
+    const rankMap = typeof window.nkComputeRouteOrder === 'function'
+      ? window.nkComputeRouteOrder(schools).rankMap
+      : (typeof window.nkGetRouteRank === 'function' ? window.nkGetRouteRank(schools) : null);
     schools = [...schools].sort((a, b) => {
       if (rankMap && rankMap.has(a.id) && rankMap.has(b.id)) return rankMap.get(a.id) - rankMap.get(b.id);
       return (a.order || 0) - (b.order || 0);
@@ -1658,7 +1743,7 @@
     allPickups.forEach(p => {
       const gMode = typeof pkGroupOf === 'function' ? pkGroupOf(p) : 'return';
       if (gMode === 'extra') {
-        if (useCourse && cSet.size > 0 && p.schoolId && !cSet.has(Number(p.schoolId))) return;
+        if (useCourse && ((pSet.size > 0 && !pSet.has(String(p.id))) || (pSet.size === 0 && cSet.size > 0 && p.schoolId && !cSet.has(Number(p.schoolId))))) return;
         const fqs = typeof normalizeFieldQuantities === 'function' ? normalizeFieldQuantities(p.fieldQuantities, false) : [];
         const pItems = [];
         if (fqs.length) {
@@ -1942,7 +2027,7 @@
 
   function openLoadSummaryDialog() {
     renderLoadSummaryDialog();
-    if (typeof loadDlg.showModal === 'function') loadDlg.showModal();
+    if (typeof loadDlg.showModal === 'function') { if (!loadDlg.open) loadDlg.showModal(); }
     else loadDlg.setAttribute('open', '');
   }
 
@@ -2188,11 +2273,16 @@
     scanVoiceMemoFields();
   };
 
-  // Observe dynamic dialogs (e.g. opsPanel, returnWorkflowDialog) to attach voice memo buttons
-  const obs = new MutationObserver(() => {
-    scanVoiceMemoFields();
-  });
-  obs.observe(document.body, { childList: true, subtree: true });
+  // Replace heavy document.body subtree MutationObserver with event/focus delegation
+  document.addEventListener('focusin', (e) => {
+    const t = e.target;
+    if (t && t.id && ['nkMemoInput', 'nkMemoReasonInput', 'rwNote', 'opsMemo', 'opsReason'].includes(t.id)) {
+      attachVoiceButtonToField(t.id);
+    }
+  }, true);
+  if (window.nkHooks && typeof window.nkHooks.on === 'function') {
+    window.nkHooks.on('pickupsRendered', scanVoiceMemoFields);
+  }
 
   // Initial pass
   ensureToolbarSkillButtons();

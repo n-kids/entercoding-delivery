@@ -50,10 +50,18 @@
     #nkDoneCleanupDialog .nk-dc-confirm{background:#e11d48;color:#fff}
     #nkDoneCleanupDialog .nk-dc-confirm:disabled{opacity:.45}
     #nkDoneCleanupDialog .nk-dc-restore{width:100%;margin-top:10px;min-height:42px;border-radius:12px;background:#1e3a5f;color:#bae6fd;border:1px solid #38bdf8;font-size:13px;font-weight:800}
-    #nkDoneUndoToast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#111827;border:1px solid #475569;color:#f8fafc;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+    #nkDoneUndoToast{position:fixed;left:12px;right:12px;bottom:calc(138px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#111827;border:1px solid #475569;color:#f8fafc;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.45)}
     #nkDoneUndoToast[hidden]{display:none}
     #nkDoneUndoToast span{flex:1}
     #nkDoneUndoToast button{min-height:38px;padding:0 14px;border-radius:10px;background:#f59e0b;color:#111827;font-weight:900}
+    body.nk-theme-sunlight #nkDoneCleanupBar{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
+    body.nk-theme-sunlight #nkDoneCleanupBar .nk-dc-info small{color:#047857}
+    body.nk-theme-sunlight #nkDoneCleanupDialog{background:#ffffff;color:#0f172a;border-color:#cbd5e1}
+    body.nk-theme-sunlight #nkDoneCleanupDialog .nk-dc-sub,body.nk-theme-sunlight #nkDoneCleanupDialog li .nk-dc-meta{color:#475569}
+    body.nk-theme-sunlight #nkDoneCleanupDialog ul{border-color:#cbd5e1}
+    body.nk-theme-sunlight #nkDoneCleanupDialog li label{border-bottom-color:#e2e8f0}
+    body.nk-theme-sunlight #nkDoneCleanupDialog .nk-dc-tools button,body.nk-theme-sunlight #nkDoneCleanupDialog .nk-dc-cancel{background:#e2e8f0;color:#1e293b}
+    body.nk-theme-sunlight #nkDoneUndoToast{background:#0f172a;color:#f8fafc;border-color:#334155}
   `;
   document.head.appendChild(style);
 
@@ -112,17 +120,42 @@
     toast(hideDone ? `납품 완료된 ${n}곳을 목록에서 숨겼습니다. (삭제되지 않음)` : '완료된 원을 다시 목록에 표시합니다.');
   });
 
-  // ---- 삭제 백업 ----
-  function loadBackup() {
+  // ---- 삭제 백업 (최근 5회 보관) ----
+  const MAX_BACKUPS = 5;
+  function loadBackups() {
     try {
-      const b = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null');
-      if (!b || !Array.isArray(b.schools) || !b.schools.length) return null;
-      if (Date.now() - (b.at || 0) > BACKUP_KEEP_MS) { localStorage.removeItem(BACKUP_KEY); return null; }
-      return b;
-    } catch (e) { return null; }
+      const raw = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null');
+      if (!raw) return [];
+      const arr = Array.isArray(raw) ? raw : [raw];
+      const valid = arr.filter(b => b && Array.isArray(b.schools) && b.schools.length && Date.now() - (b.at || 0) <= BACKUP_KEEP_MS);
+      if (valid.length !== arr.length) {
+        if (valid.length) localStorage.setItem(BACKUP_KEY, JSON.stringify(valid));
+        else localStorage.removeItem(BACKUP_KEY);
+      }
+      return valid;
+    } catch (e) { return []; }
   }
-  function saveBackup(b) {
-    try { localStorage.setItem(BACKUP_KEY, JSON.stringify(b)); return true; } catch (e) { return false; }
+  function loadBackup() {
+    const arr = loadBackups();
+    return arr.length ? arr[arr.length - 1] : null;
+  }
+  function pushBackup(b) {
+    try {
+      const arr = loadBackups();
+      arr.push(b);
+      while (arr.length > MAX_BACKUPS) arr.shift();
+      localStorage.setItem(BACKUP_KEY, JSON.stringify(arr));
+      return true;
+    } catch (e) { return false; }
+  }
+  function popBackup() {
+    const arr = loadBackups();
+    const last = arr.pop() || null;
+    try {
+      if (arr.length) localStorage.setItem(BACKUP_KEY, JSON.stringify(arr));
+      else localStorage.removeItem(BACKUP_KEY);
+    } catch (e) {}
+    return last;
   }
 
   // ---- 일괄 삭제 대화상자 ----
@@ -171,7 +204,7 @@
       ? done.map(s => {
           const at = s.fieldOps && s.fieldOps.completedAt;
           const meta = [`${qtyOf(s)}개`, at ? fmtTime(at) : ''].filter(Boolean).join(' · ');
-          return `<li><label><input type="checkbox" data-dc-id="${Number(s.id)}" data-dc-day="${esc(dayKeyOf(at))}" checked><span class="nk-dc-name">${esc(s.name)}</span><span class="nk-dc-meta">${esc(meta)}</span></label></li>`;
+          return `<li><label><input type="checkbox" data-dc-id="${Number(s.id)}" data-dc-day="${esc(dayKeyOf(at))}"><span class="nk-dc-name">${esc(s.name)}</span><span class="nk-dc-meta">${esc(meta)}</span></label></li>`;
         }).join('')
       : '<li><label style="justify-content:center;color:#9fb0c8">납품 완료된 원이 없습니다.</label></li>';
     document.getElementById('nkDcConfirm').hidden = !done.length;
@@ -183,7 +216,7 @@
     refreshConfirm();
   }
 
-  document.getElementById('nkDoneDeleteOpen').addEventListener('click', () => { renderDialog(); dlg.showModal(); });
+  document.getElementById('nkDoneDeleteOpen').addEventListener('click', () => { renderDialog(); if (!dlg.open) dlg.showModal(); });
   document.getElementById('nkDcCancel').addEventListener('click', () => dlg.close());
   dlg.addEventListener('change', (e) => { if (e.target.matches('input[data-dc-id]')) refreshConfirm(); });
   document.getElementById('nkDcAll').addEventListener('click', () => { dlg.querySelectorAll('input[data-dc-id]').forEach(x => { x.checked = true; }); refreshConfirm(); });
@@ -216,7 +249,30 @@
       delete completedMap[s.id];
       if (typeof customCoords !== 'undefined') delete customCoords[s.id];
       if (typeof autoShownSet !== 'undefined') delete autoShownSet[s.id];
+      if (typeof itemChecks !== 'undefined') delete itemChecks[s.id];
+      if (typeof activeNaviSchoolId !== 'undefined' && Number(activeNaviSchoolId) === Number(s.id) && typeof setNaviLockedSchool === 'function') {
+        try { setNaviLockedSchool(null, { skipRender: true }); } catch (e) {}
+      }
     });
+    // 오늘 코스(nk_today_course_v1) 내 유령 ID 정리
+    try {
+      const ck = 'nk_today_course_v1';
+      const raw = localStorage.getItem(ck);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          let changed = false;
+          Object.keys(parsed).forEach(k => {
+            if (Array.isArray(parsed[k]) && !k.endsWith(':pickups')) {
+              const next = parsed[k].filter(id => !idSet.has(Number(id)));
+              if (next.length !== parsed[k].length) { parsed[k] = next; changed = true; }
+            }
+          });
+          if (changed) localStorage.setItem(ck, JSON.stringify(parsed));
+        }
+      }
+    } catch (e) {}
+    if (typeof itemChecks !== 'undefined' && typeof saveItemChecks === 'function') { try { saveItemChecks(); } catch (e) {} }
     if (typeof activeModalSchoolId !== 'undefined' && idSet.has(Number(activeModalSchoolId)) && typeof closeArrivalModal === 'function') {
       try { closeArrivalModal(); } catch (e) {}
     }
@@ -230,7 +286,7 @@
       rerender();
       return 0;
     }
-    saveBackup(backup);
+    pushBackup(backup);
     rerender();
     return targets.length;
   }
@@ -240,7 +296,7 @@
     if (!b) { toast('되돌릴 삭제 기록이 없습니다.'); return 0; }
     const existing = new Set(SCHOOLS.map(s => Number(s.id)));
     const back = b.schools.filter(s => !existing.has(Number(s.id)));
-    if (!back.length) { localStorage.removeItem(BACKUP_KEY); toast('이미 모두 목록에 있습니다.'); rerender(); return 0; }
+    if (!back.length) { popBackup(); toast('이미 모두 목록에 있습니다.'); rerender(); return 0; }
     const rank = new Map((b.order || []).map((id, i) => [Number(id), i]));
     const merged = SCHOOLS.concat(back);
     merged.sort((a, c) => (rank.has(Number(a.id)) ? rank.get(Number(a.id)) : 1e9) - (rank.has(Number(c.id)) ? rank.get(Number(c.id)) : 1e9));
@@ -250,7 +306,7 @@
       if (b.coords && b.coords[s.id] && typeof customCoords !== 'undefined') customCoords[s.id] = b.coords[s.id];
     });
     if (typeof saveState === 'function') saveState();
-    try { localStorage.removeItem(BACKUP_KEY); } catch (e) {}
+    popBackup();
     rerender();
     return back.length;
   }
@@ -288,12 +344,13 @@
     if (n) toast(`삭제한 ${n}곳을 되돌렸습니다.`);
   });
 
-  // 완료 체크·동기화 등으로 목록이 다시 그려질 때 막대 숫자를 맞춥니다.
-  const obs = new MutationObserver(() => updateBar());
-  obs.observe(list, { childList: true });
+  if (window.nkHooks && typeof window.nkHooks.on === 'function') {
+    window.nkHooks.on('stateChanged', () => updateBar());
+  } else {
+    new MutationObserver(() => updateBar()).observe(list, { childList: true });
+  }
   window.nkUpdateDoneCleanupBar = updateBar;
   window.nkDeleteCompletedSchools = deleteSchools;
   window.nkRestoreDeletedSchools = restoreBackup;
-  if (typeof renderList === 'function') renderList();
   updateBar();
 })();

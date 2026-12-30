@@ -16,9 +16,7 @@
   },
   "plugins": {
     "LocalNotifications": {
-      "smallIcon": "ic_stat_icon_config_sample",
-      "iconColor": "#f59e0b",
-      "sound": "beep.wav"
+      "iconColor": "#f59e0b"
     }
   }
 }

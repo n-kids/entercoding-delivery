@@ -32,7 +32,7 @@
     #nkRouteBanner{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:10px 12px;border-radius:12px;background:#172554;border:1px solid #3b82f6;color:#dbeafe;font-size:12px}
     #nkRouteBanner.open{display:flex}
     #nkRouteBanner button{min-height:36px;padding:6px 11px;border-radius:9px;font-size:12px;font-weight:800;background:#2563eb;color:#fff;border:1px solid #60a5fa}
-    #nkUndoToast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:95;display:none;align-items:center;gap:10px;max-width:min(94vw,420px);padding:10px 12px;border-radius:14px;background:#1e293b;border:1.5px solid #f59e0b;box-shadow:0 12px 32px rgba(2,6,23,.65);color:#fef3c7;font-size:12px;font-weight:700}
+    #nkUndoToast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;display:none;align-items:center;gap:10px;max-width:min(94vw,420px);padding:10px 12px;border-radius:14px;background:#1e293b;border:1.5px solid #f59e0b;box-shadow:0 12px 32px rgba(2,6,23,.65);color:#fef3c7;font-size:12px;font-weight:700}
     #nkUndoToast.open{display:flex}
     #nkUndoToast button{min-height:34px;padding:5px 11px;border-radius:9px;background:#f59e0b;color:#020617;font-weight:900;font-size:12px;white-space:nowrap}
     @media(min-width:640px){#nkUndoToast{bottom:20px}}
@@ -97,10 +97,12 @@
 
     const input = document.getElementById('nkDeliverySearchInput');
     const clearBtn = document.getElementById('nkDeliverySearchClear');
+    let dSearchDeb = null;
     input.addEventListener('input', () => {
       searchQuery = input.value.trim();
       clearBtn.classList.toggle('hidden', !searchQuery);
-      if (typeof renderList === 'function') renderList();
+      clearTimeout(dSearchDeb);
+      dSearchDeb = setTimeout(() => { if (typeof renderList === 'function') renderList(); }, 150);
     });
     clearBtn.addEventListener('click', () => {
       input.value = '';
@@ -147,10 +149,12 @@
     pkFilterBar.before(pWrap);
     const pInput = document.getElementById('nkPickupSearchInput');
     const pClear = document.getElementById('nkPickupSearchClear');
+    let pSearchDeb = null;
     pInput.addEventListener('input', () => {
       pkSearchQuery = pInput.value.trim().toLowerCase();
       pClear.classList.toggle('hidden', !pkSearchQuery);
-      decoratePickupCards();
+      clearTimeout(pSearchDeb);
+      pSearchDeb = setTimeout(decoratePickupCards, 150);
     });
     pClear.addEventListener('click', () => {
       pInput.value = '';
@@ -167,15 +171,23 @@
   function decoratePickupCards() {
     const box = document.getElementById('pkList');
     if (!box || typeof PICKUPS === 'undefined') return;
-    box.querySelectorAll('[data-pk-card]').forEach(card => {
+    const pInp = document.getElementById('nkPickupSearchInput');
+    if (pInp && typeof pkMode !== 'undefined') {
+      pInp.placeholder = pkMode === 'extra'
+        ? '🔍 추가 납품 원 이름 · 품목 · 담당자 · 메모 검색'
+        : '🔍 회수·반품 원 이름 · 품목 · 담당자 · 메모 검색';
+    }
+    const byId = new Map(PICKUPS.map(x => [String(x.id), x]));
+    let visibleCount = 0;
+    const cards = box.querySelectorAll('[data-pk-card]');
+    cards.forEach(card => {
       const id = card.getAttribute('data-pk-card');
-      const p = PICKUPS.find(x => String(x.id) === String(id));
+      const p = byId.get(String(id));
       if (!p) return;
       const linked = typeof pkLinkedSchool === 'function' ? pkLinkedSchool(p) : null;
       const phone = (linked && linked.phone) || p.phone || '';
       const cleaned = String(phone).replace(/[^0-9+*#,]/g, '');
 
-      // 전화 칩 추가 (없을 때만 — 통일된 .dc-phone-chip 스타일 사용)
       if (cleaned && !card.querySelector('.dc-phone-chip, .nk-pk-phone')) {
         const contactRow = card.querySelector('.dc-contact-row') || (() => {
           const identity = card.querySelector('.dc-identity');
@@ -197,27 +209,47 @@
         }
       }
 
-      // 검색 필터 적용
       if (!pkSearchQuery) {
         card.style.display = '';
+        visibleCount++;
       } else {
         const hay = [
           linked && linked.name, p.school, p.type, p.items, p.title,
           p.assignee, p.memo, p.fieldReason, p.worksSummary, p.worksContent, p.address
         ].filter(Boolean).join(' ').toLowerCase();
-        card.style.display = hay.includes(pkSearchQuery) ? '' : 'none';
+        const match = hay.includes(pkSearchQuery);
+        card.style.display = match ? '' : 'none';
+        if (match) visibleCount++;
       }
     });
+    let emptyEl = box.querySelector('#nkPkSearchEmpty');
+    if (pkSearchQuery && cards.length > 0 && visibleCount === 0) {
+      if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.id = 'nkPkSearchEmpty';
+        emptyEl.className = 'md:col-span-2 text-center text-sm text-slate-400 bg-[#132136] border border-dashed border-[#344760] rounded-2xl p-6';
+        box.appendChild(emptyEl);
+      }
+      emptyEl.textContent = `"${pkSearchQuery}" 검색 결과가 없습니다.`;
+      emptyEl.style.display = '';
+    } else if (emptyEl) {
+      emptyEl.style.display = 'none';
+    }
   }
 
-  const pkListEl = document.getElementById('pkList');
-  if (pkListEl) {
-    const pkObs = new MutationObserver(() => {
-      pkObs.disconnect();
-      try { decoratePickupCards(); } finally { pkObs.observe(pkListEl, { childList: true }); }
-    });
-    pkObs.observe(pkListEl, { childList: true });
+  if (window.nkHooks && typeof window.nkHooks.on === 'function') {
+    window.nkHooks.on('pickupsRendered', decoratePickupCards);
     decoratePickupCards();
+  } else {
+    const pkListEl = document.getElementById('pkList');
+    if (pkListEl) {
+      const pkObs = new MutationObserver(() => {
+        pkObs.disconnect();
+        try { decoratePickupCards(); } finally { pkObs.observe(pkListEl, { childList: true }); }
+      });
+      pkObs.observe(pkListEl, { childList: true });
+      decoratePickupCards();
+    }
   }
 
   // 회수 상세 모달에도 전화 버튼 보강
@@ -349,6 +381,14 @@
     };
   }
 
+  // 순수 동선 계산 함수 (전역 lastRouteOrder / 배너 DOM 부작용 없음)
+  window.nkComputeRouteOrder = function (filtered) {
+    const res = computeOptimizedRoute(filtered);
+    const rankMap = new Map();
+    res.ordered.forEach((s, idx) => rankMap.set(s.id, idx));
+    return { ordered: res.ordered, totalMeters: res.totalMeters, count: res.count, rankMap };
+  };
+
   window.nkGetRouteRank = function (filtered) {
     const res = computeOptimizedRoute(filtered);
     lastRouteOrder = res.ordered.map(s => s.id);
@@ -445,11 +485,11 @@
 
   window.nkRecordCompletionUndo = function (payload) {
     if (!payload) return;
-    undoState = { ...payload, expiresAt: Date.now() + 6500 };
+    undoState = { ...payload, expiresAt: Date.now() + 10000 };
     document.getElementById('nkUndoText').textContent = `✅ ${payload.label} 완료됨`;
     undoToast.classList.add('open');
     clearTimeout(undoTimer);
-    undoTimer = setTimeout(clearUndoState, 6500);
+    undoTimer = setTimeout(clearUndoState, 10000);
     if (typeof syncNativeAndDomOverlays === 'function') {
       try { syncNativeAndDomOverlays(); } catch (e) {}
     }
@@ -474,6 +514,13 @@
           s.fieldOps = { ...s.fieldOps, deliveryStatus: '대기', popupHiddenDate: '', completedAt: null, updatedAt: Date.now() };
         }
         if (typeof saveState === 'function') saveState();
+        // 주문앱 역방향 완료 취소 및 오늘 요약 로그 동기화
+        if (typeof window.nkNotifyOrderAppDelivered === 'function') {
+          try { window.nkNotifyOrderAppDelivered(s, false); } catch (e) {}
+        }
+        if (typeof window.nkSyncTodayLog === 'function') {
+          try { window.nkSyncTodayLog(); } catch (e) {}
+        }
         if (bridge().restoreNaviLock) bridge().restoreNaviLock(s.id, null);
         if (typeof renderList === 'function') renderList();
         if (typeof updateNaviLockBanner === 'function') updateNaviLockBanner();
@@ -645,7 +692,7 @@
     syncMemoDialogPills();
     syncMemoVisitPills();
     syncMemoCallLink();
-    memoDlg.showModal();
+    if (!memoDlg.open) memoDlg.showModal();
   };
 
   document.getElementById('nkMemoStatusPills').addEventListener('click', (e) => {
@@ -720,18 +767,22 @@
     if (typeof renderList === 'function') renderList();
     if (typeof syncNativeAndDomOverlays === 'function') syncNativeAndDomOverlays();
     const arrivalOpen = !document.getElementById('arrivalModal')?.classList.contains('hidden');
-    if (arrivalOpen && typeof openArrivalModal === 'function') {
-      const box = document.getElementById('modalFieldMemoBox');
-      if (box) {
-        const parts = [];
-        if (s.fieldOps.deliveryStatus && s.fieldOps.deliveryStatus !== '대기' && !completedMap[s.id]) parts.push(`[${s.fieldOps.deliveryStatus}]`);
-        if (s.fieldOps.visitWindow) parts.push(`⏰ ${s.fieldOps.visitWindow}`);
-        if (s.fieldOps.avoidWindow) parts.push(`⚠️ 피할 시간: ${s.fieldOps.avoidWindow}`);
-        if (s.fieldOps.memo) parts.push(`📝 ${s.fieldOps.memo}`);
-        if (s.fieldOps.reason) parts.push(`사유: ${s.fieldOps.reason}`);
-        if (s.fieldOps.revisitDate) parts.push(`지정일: ${s.fieldOps.revisitDate}`);
-        box.textContent = parts.join(' · ');
-        box.classList.toggle('hidden', !parts.length);
+    if (arrivalOpen) {
+      if (typeof window.nkOnArrivalModalOpen === 'function') {
+        try { window.nkOnArrivalModalOpen(s); } catch (err) {}
+      } else {
+        const box = document.getElementById('modalFieldMemoBox');
+        if (box) {
+          const parts = [];
+          if (s.fieldOps.deliveryStatus && s.fieldOps.deliveryStatus !== '대기' && !completedMap[s.id]) parts.push(`[${s.fieldOps.deliveryStatus}]`);
+          if (s.fieldOps.visitWindow) parts.push(`⏰ ${s.fieldOps.visitWindow}`);
+          if (s.fieldOps.avoidWindow) parts.push(`⚠️ 피할 시간: ${s.fieldOps.avoidWindow}`);
+          if (s.fieldOps.memo) parts.push(`📝 ${s.fieldOps.memo}`);
+          if (s.fieldOps.reason) parts.push(`사유: ${s.fieldOps.reason}`);
+          if (s.fieldOps.revisitDate) parts.push(`지정일: ${s.fieldOps.revisitDate}`);
+          box.textContent = parts.join(' · ');
+          box.classList.toggle('hidden', !parts.length);
+        }
       }
     }
     memoDlg.close();
@@ -1036,7 +1087,7 @@
     refreshReportAssigneeOptions();
     renderReportDay(todayStr());
     loadWorksReportChannels();
-    reportDlg.showModal();
+    if (!reportDlg.open) reportDlg.showModal();
   }
   window.nkOpenDailyReport = openDailyReportDialog;
 

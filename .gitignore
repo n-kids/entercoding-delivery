@@ -1,2 +1,5 @@
 # patch-overlay-native.mjs local backups
 .overlay-patch-backups/
+www/
+node_modules/
+

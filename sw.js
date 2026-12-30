@@ -2,7 +2,7 @@
 // 앱 파일 캐시와 시스템 알림을 담당합니다.
 // 원 정보·수량을 Service Worker가 직접 저장했다고 간주하지 않습니다.
 
-const BUILD = 'integrated-20261224-syncfilter1';
+const BUILD = 'integrated-20261231-fullfix1';
 
 const SCOPE = new URL(self.registration.scope);
 
@@ -15,21 +15,18 @@ const CACHE_NAME = CACHE_PREFIX + BUILD;
 
 const REQUIRED_FILES = [
   'index.html',
-  'manifest.webmanifest'
-];
-
-const OPTIONAL_FILES = [
   'overlay.html',
+  'manifest.webmanifest',
+  'save-sync-status.js',
+  'return-manual-status.js',
   'delivery-convenience.js',
   'delivery-pro-features.js',
   'delivery-ui-redesign.js',
   'delivery-field-skills.js',
-  'completed-cleanup.js',
-  'save-sync-status.js',
-  'pickup-extra-ui.js',
-  'return-card-status.js',
-  'return-manual-status.js',
-  'map-view-no-popup.js',
+  'completed-cleanup.js'
+];
+
+const OPTIONAL_FILES = [
   'icon.svg',
   'icon-192.png',
   'icon-512.png'
@@ -202,17 +199,27 @@ self.addEventListener('fetch', (event) => {
     }
 
     try {
-      const response = await fetch(request, {
-        cache: 'no-cache'
-      });
+      const ac = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ac ? setTimeout(() => { try { ac.abort(); } catch (_) {} }, 3500) : null;
+      let response;
+      try {
+        response = await fetch(request, {
+          cache: 'no-cache',
+          ...(ac ? { signal: ac.signal } : {})
+        });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
 
       if (response.ok) {
-        const puts = [cache.put(request, response.clone())];
+        const cleanReqUrl = new URL(url.href);
+        const hasUpdateParam = cleanReqUrl.searchParams.has('nk_upd');
+        if (hasUpdateParam) cleanReqUrl.searchParams.delete('nk_upd');
+        const storeKey = hasUpdateParam ? cleanReqUrl.href : request;
+        const puts = [cache.put(storeKey, response.clone())];
         if (navigation && !overlayPage) {
-          if (url.search || url.pathname === SCOPE.pathname) {
-            puts.push(cache.put(appUrl('index.html'), response.clone()));
-            puts.push(cache.put(SCOPE.href, response.clone()));
-          }
+          puts.push(cache.put(appUrl('index.html'), response.clone()));
+          puts.push(cache.put(SCOPE.href, response.clone()));
         } else if (overlayPage && url.search) {
           puts.push(cache.put(appUrl('overlay.html'), response.clone()));
         }

@@ -35,9 +35,9 @@
     --ov-menu-bg: rgba(15, 23, 42, 0.97);
     --ov-btn-bg: rgba(30, 41, 59, 0.92);
     --ov-btn-bd: rgba(71, 85, 105, 0.85);
-    --ov-qty-bg: rgba(245, 158, 11, 0.18);
-    --ov-qty-bd: rgba(245, 158, 11, 0.48);
-    --ov-qty-ink: #FDE047;
+    --ov-qty-bg: rgba(120, 53, 15, 0.72);
+    --ov-qty-bd: rgba(251, 191, 36, 0.72);
+    --ov-qty-ink: #FEF08A;
     --ov-warn-bg: rgba(244, 63, 94, 0.20);
     --ov-warn-bd: rgba(244, 63, 94, 0.58);
     --ov-warn-ink: #FDA4AF;
@@ -64,12 +64,6 @@
     box-shadow: 0 8px 24px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     transition: border-color .18s ease, box-shadow .18s ease;
   }
-  @supports (backdrop-filter: blur(10px)) {
-    #w, #w.collapsed {
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-  }
   #w.sz-sm { width: 240px; padding: 6px 7px 7px; }
   #w.sz-lg { width: 304px; padding: 8px 10px 9px; }
   #w.collapsed {
@@ -78,6 +72,11 @@
   }
   #w.sz-sm.collapsed { width: 210px !important; padding: 5px 7px; }
   #w.sz-lg.collapsed { width: 262px !important; padding: 7px 9px; }
+
+  #w.menu-open #heroCard,
+  #w.menu-open #body,
+  #w.cfg-open #heroCard,
+  #w.cfg-open #body { display: none !important; }
 
   #w.arrived {
     border-color: var(--ov-arr-border) !important;
@@ -183,11 +182,11 @@
   #w.sz-lg #colQty { font-size: 15px; padding: 4px 9px; }
   .pill-btns { display: flex; align-items: center; gap: 4px; flex: none; }
   #colSpeak {
-    min-width: 34px; min-height: 34px; padding: 0 8px; font-size: 12.5px; border-radius: 8px;
+    min-width: 44px; min-height: 44px; padding: 0 8px; font-size: 13px; border-radius: 8px;
     color: var(--ov-ink); background: var(--ov-btn-bg); border: 1px solid var(--ov-btn-bd);
   }
   #colExpand {
-    min-height: 34px; padding: 0 10px; font-size: 12px; font-weight: 900; border-radius: 8px;
+    min-height: 44px; padding: 0 11px; font-size: 12px; font-weight: 900; border-radius: 8px;
     color: #FFFFFF; background: #2563EB; border: 1px solid #60A5FA; white-space: nowrap;
   }
   #colUrgent {
@@ -206,7 +205,7 @@
      ========================================================= */
   #header { padding-bottom: 6px; touch-action: none; gap: 4px; }
   #badge {
-    flex: none; max-width: 102px; min-height: 34px; padding: 3px 8px; font-size: 11.5px;
+    flex: none; max-width: 102px; min-height: 44px; padding: 3px 8px; font-size: 11.5px;
     font-weight: 900; color: #fff; background: #059669; border-radius: 9px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
@@ -218,7 +217,7 @@
   #w.sz-sm #dist { font-size: 11.5px; }
   #w.sz-lg #dist { font-size: 13px; }
   #alphaBtn, #collapse {
-    flex: none; min-width: 36px; min-height: 36px; padding: 0 6px; font-size: 13px;
+    flex: none; min-width: 44px; min-height: 44px; padding: 0 6px; font-size: 13px;
     border-radius: 9px; color: var(--ov-ink); background: var(--ov-btn-bg); border: 1px solid var(--ov-btn-bd);
     display: inline-flex; align-items: center; justify-content: center;
   }
@@ -398,12 +397,12 @@
   .item.linked-extra { border-left: 3.5px solid #A855F7; }
   .step-wrap { flex: none; display: flex; gap: 3px; }
   .step-btn {
-    width: 32px; min-height: 38px; font-size: 15px; font-weight: 900; border-radius: 9px;
+    width: 44px; min-height: 44px; font-size: 16px; font-weight: 900; border-radius: 9px;
     color: var(--ov-ink); background: var(--ov-btn-bg); border: 1px solid var(--ov-btn-bd);
     display: inline-flex; align-items: center; justify-content: center;
   }
-  #w.sz-sm .step-btn { width: 28px; min-height: 34px; font-size: 13px; }
-  #w.sz-lg .step-btn { width: 34px; min-height: 42px; font-size: 16px; }
+  #w.sz-sm .step-btn { width: 44px; min-height: 44px; font-size: 14px; }
+  #w.sz-lg .step-btn { width: 44px; min-height: 44px; font-size: 17px; }
   .empty { font-size: 12px; color: #94A3B8; padding: 6px 2px; }
   .empty-guide {
     display: flex; flex-direction: column; gap: 8px;
@@ -436,21 +435,21 @@
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px;
   }
   .tools-grid-primary button {
-    min-height: 42px; font-size: 12.5px; font-weight: 900; border-radius: 10px;
+    min-height: 44px; font-size: 12.5px; font-weight: 900; border-radius: 10px;
     padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .tools-grid-secondary {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
   }
   .tools-grid-secondary button {
-    min-height: 36px; font-size: 11px; font-weight: 800; border-radius: 9px;
+    min-height: 44px; font-size: 11px; font-weight: 800; border-radius: 9px;
     padding: 3px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .tools-grid-secondary #app { grid-column: span 2; }
-  #w.sz-sm .tools-grid-primary button { min-height: 38px; font-size: 11.5px; }
+  #w.sz-sm .tools-grid-primary button { min-height: 44px; font-size: 11.5px; }
   #w.sz-lg .tools-grid-primary button { min-height: 46px; font-size: 13.5px; }
-  #w.sz-sm .tools-grid-secondary button { min-height: 34px; font-size: 11px; }
-  #w.sz-lg .tools-grid-secondary button { min-height: 42px; font-size: 12px; }
+  #w.sz-sm .tools-grid-secondary button { min-height: 44px; font-size: 11px; }
+  #w.sz-lg .tools-grid-secondary button { min-height: 44px; font-size: 12px; }
 
   #callBtn { color: #A7F3D0; background: rgba(6, 78, 59, 0.88); border: 1px solid #10B981; }
   #smsBtn { color: #BAE6FD; background: rgba(12, 74, 110, 0.88); border: 1px solid #38BDF8; }
@@ -510,7 +509,7 @@
     position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
     background: rgba(255, 255, 255, 0.34); pointer-events: none;
   }
-  .holding .hold-fill { width: 100%; transition: width 0.55s linear; }
+  .holding .hold-fill { width: 100%; transition: width 0.6s linear; }
 </style>
 </head>
 <body>
@@ -561,14 +560,14 @@
     <div class="menu-sec-label" style="margin-top:1px"><span>배경 투명도</span><strong id="bgAlphaVal">92%</strong></div>
     <div class="slider-row">
       <button type="button" class="adj-btn" data-bg-step="-6" aria-label="배경 투명하게">−</button>
-      <input id="bgAlphaRange" type="range" min="10" max="98" step="2" value="92" aria-label="배경 투명도 비율">
+      <input id="bgAlphaRange" type="range" min="55" max="98" step="1" value="92" aria-label="배경 투명도 비율">
       <button type="button" class="adj-btn" data-bg-step="6" aria-label="배경 진하게">+</button>
     </div>
 
     <div class="menu-sec-label"><span>전체 창 투명도</span><strong id="winAlphaVal">100%</strong></div>
     <div class="slider-row">
       <button type="button" class="adj-btn" data-win-step="-5" aria-label="창 전체 투명하게">−</button>
-      <input id="winAlphaRange" type="range" min="35" max="100" step="1" value="100" aria-label="전체 창 투명도 비율">
+      <input id="winAlphaRange" type="range" min="65" max="100" step="1" value="100" aria-label="전체 창 투명도 비율">
       <button type="button" class="adj-btn" data-win-step="5" aria-label="창 전체 진하게">+</button>
     </div>
 
@@ -699,7 +698,7 @@
 <script>
 (function () {
   'use strict';
-  var VERSION = '2026-12-24.1';
+  var VERSION = '2026-12-31.1';
   var H = window.OverlayHost || null;
   var $ = function (id) { return document.getElementById(id); };
   var w = $('w');
@@ -707,8 +706,8 @@
   var PRESETS = {
     solid: { bg: 0.96, win: 1.00 },
     mid:   { bg: 0.86, win: 1.00 },
-    light: { bg: 0.56, win: 0.96 },
-    ghost: { bg: 0.24, win: 0.92 }
+    light: { bg: 0.68, win: 0.96 },
+    ghost: { bg: 0.55, win: 0.85 }
   };
   var NAVI_META = {
     naver: { text: '🟢 내비', title: '네이버 내비 길안내 출발', cls: '' },
@@ -763,16 +762,16 @@
 
     var svBg = localStorage.getItem('nk_overlay_bg_alpha');
     if (svBg !== null) {
-      state.bgAlpha = clampNum(svBg, 0.10, 0.98, 0.92);
+      state.bgAlpha = clampNum(svBg, 0.55, 0.98, 0.92);
     } else {
       var legacyAl = localStorage.getItem('nk_overlay_alpha');
       if (legacyAl === 'solid') state.bgAlpha = 0.96;
       else if (legacyAl === 'mid') state.bgAlpha = 0.86;
-      else if (legacyAl === 'light') state.bgAlpha = 0.56;
+      else if (legacyAl === 'light') state.bgAlpha = 0.68;
     }
     var svWin = localStorage.getItem('nk_overlay_win_alpha');
     if (svWin !== null) {
-      state.winAlpha = clampNum(svWin, 0.35, 1.00, 1.00);
+      state.winAlpha = clampNum(svWin, 0.65, 1.00, 1.00);
     }
   } catch (e) {}
 
@@ -791,8 +790,8 @@
   }
 
   function applyVisualStyles() {
-    var bg = clampNum(state.bgAlpha, 0.10, 0.98, 0.92);
-    var win = clampNum(state.winAlpha, 0.35, 1.00, 1.00);
+    var bg = clampNum(state.bgAlpha, 0.55, 0.98, 0.92);
+    var win = clampNum(state.winAlpha, 0.65, 1.00, 1.00);
     var light = state.theme === 'light';
 
     var itemAlpha = Math.max(0.10, Math.min(0.96, bg * 0.95)).toFixed(3);
@@ -854,9 +853,9 @@
       rootStyle.setProperty('--ov-menu-bg', 'rgba(15, 23, 42, ' + menuAlpha + ')');
       rootStyle.setProperty('--ov-btn-bg', 'rgba(30, 41, 59, ' + btnAlpha + ')');
       rootStyle.setProperty('--ov-btn-bd', 'rgba(71, 85, 105, ' + bdAlpha + ')');
-      rootStyle.setProperty('--ov-qty-bg', 'rgba(245, 158, 11, 0.18)');
-      rootStyle.setProperty('--ov-qty-bd', 'rgba(245, 158, 11, 0.48)');
-      rootStyle.setProperty('--ov-qty-ink', '#FDE047');
+      rootStyle.setProperty('--ov-qty-bg', 'rgba(120, 53, 15, ' + Math.max(0.68, Math.min(0.92, bg * 0.82)).toFixed(3) + ')');
+      rootStyle.setProperty('--ov-qty-bd', 'rgba(251, 191, 36, 0.72)');
+      rootStyle.setProperty('--ov-qty-ink', '#FEF08A');
       rootStyle.setProperty('--ov-warn-bg', 'rgba(244, 63, 94, 0.22)');
       rootStyle.setProperty('--ov-warn-bd', 'rgba(244, 63, 94, 0.58)');
       rootStyle.setProperty('--ov-warn-ink', '#FDA4AF');
@@ -907,6 +906,7 @@
     if (state.collapsed) {
       closePopMenus();
       state.toolsOpen = false;
+      if (isManual) state.autoExpandSuppressUntil = Date.now() + 60000;
     } else if (isManual) {
       state.manualExpandUntil = Date.now() + 25000;
     }
@@ -958,6 +958,8 @@
     $('badge').setAttribute('aria-expanded', String(state.menuOpen));
     $('alphaBtn').setAttribute('aria-expanded', String(state.cfgOpen));
     $('alphaBtn').classList.toggle('is-open', state.cfgOpen);
+    w.classList.toggle('menu-open', state.menuOpen && !state.collapsed);
+    w.classList.toggle('cfg-open', state.cfgOpen && !state.collapsed);
     $('menu').classList.toggle('open', state.menuOpen && !state.collapsed);
     $('cfgMenu').classList.toggle('open', state.cfgOpen && !state.collapsed);
     $('toolsDrawer').classList.toggle('open', state.toolsOpen && !state.collapsed);
@@ -1185,7 +1187,14 @@
       txt.className = 'it-txt';
       txt.textContent = (it.checked ? '☑ ' : '☐ ') + (it.label || '');
       b.appendChild(txt);
-      b.addEventListener('click', function () { callMain('onNativeOverlayToggleItem', idx); });
+      b.addEventListener('click', function () {
+        callMain('onNativeOverlayToggleItem', {
+          idx: idx,
+          targetKey: (state.p && state.p.targetKey) || '',
+          itemKey: it.itemKey || '',
+          pickupId: it.pickupId || ''
+        });
+      });
       row.appendChild(b);
 
       if (it.adjustable && Number(it.qty || 0) > 1) {
@@ -1201,7 +1210,13 @@
         minus.setAttribute('aria-label', (it.label || '') + ' 수량 1 감소');
         minus.addEventListener('click', function (ev) {
           ev.stopPropagation();
-          callMain('onNativeOverlayStepItem', idx + ':-1');
+          callMain('onNativeOverlayStepItem', {
+            idx: idx,
+            delta: -1,
+            targetKey: (state.p && state.p.targetKey) || '',
+            itemKey: it.itemKey || '',
+            pickupId: it.pickupId || ''
+          });
         });
 
         var plus = document.createElement('button');
@@ -1212,7 +1227,13 @@
         plus.setAttribute('aria-label', (it.label || '') + ' 수량 1 증가');
         plus.addEventListener('click', function (ev) {
           ev.stopPropagation();
-          callMain('onNativeOverlayStepItem', idx + ':1');
+          callMain('onNativeOverlayStepItem', {
+            idx: idx,
+            delta: 1,
+            targetKey: (state.p && state.p.targetKey) || '',
+            itemKey: it.itemKey || '',
+            pickupId: it.pickupId || ''
+          });
         });
 
         sw.appendChild(minus);
@@ -1250,9 +1271,15 @@
   if (window.ResizeObserver) new ResizeObserver(reportSize).observe(w);
 
   // ---- 네이티브에서 호출 ----
+  var lastRenderedTargetKey = '';
   window.nkRender = function (payload) {
     try {
       var p = payload || {};
+      var nextTargetKey = String(p.targetKey || '');
+      if (nextTargetKey !== lastRenderedTargetKey) {
+        lastRenderedTargetKey = nextTargetKey;
+        if (typeof cancelAllHolds === 'function') cancelAllHolds();
+      }
       state.p = p;
       if (typeof p.kindChoice === 'string') state.kind = p.kindChoice;
 
@@ -1261,23 +1288,30 @@
         state.theme = p.appTheme;
       }
 
-      // Smart Driving Capsule ↔ Arrival Card auto-switch
+      // Smart Driving Capsule ↔ Arrival Card auto-switch (진입 <= R, 이탈 > R + 80m 히스테리시스)
       var now = Date.now();
-      var isNear = !!(p.nearby || p.arrived);
+      var rad = clampNum(p.radiusMeters, 50, 2000, 250);
+      var distM = (typeof p.distMeters === 'number' && Number.isFinite(p.distMeters)) ? p.distMeters : null;
+      var isEnterNear = distM !== null ? (distM <= rad) : !!(p.nearby || p.arrived);
+      var isExitFar = distM !== null ? (distM > rad + 80) : !(p.nearby || p.arrived);
       if (state.autoDrive) {
-        if (isNear && state.lastNearby !== true && state.collapsed && now >= state.autoExpandSuppressUntil) {
+        if (isEnterNear && state.lastNearby !== true && state.collapsed && now >= state.autoExpandSuppressUntil) {
           state.collapsed = false;
           savePref('nk_overlay_collapsed', '0');
-        } else if (!isNear && state.lastNearby === true && !state.collapsed && now >= state.manualExpandUntil
+        } else if (isExitFar && state.lastNearby === true && !state.collapsed && now >= state.manualExpandUntil
             && !state.menuOpen && !state.cfgOpen && !state.toolsOpen && !state.holdOpen && !state.smsOpen) {
           state.collapsed = true;
           closePopMenus();
           savePref('nk_overlay_collapsed', '1');
         }
       }
-      state.lastNearby = isNear;
+      if (isEnterNear) state.lastNearby = true;
+      else if (isExitFar) state.lastNearby = false;
 
       draw();
+      if ($('done').disabled || $('doneNext').disabled) {
+        if (typeof cancelAllHolds === 'function') cancelAllHolds();
+      }
       if (p.latestOverlayVersion && String(p.latestOverlayVersion) !== VERSION) {
         applyOverlaySelfUpdate('render:' + p.latestOverlayVersion, 'ver:' + p.latestOverlayVersion);
       } else if (p.overlayAssetSig && ovKnownHeaderSig && p.overlayAssetSig !== ovKnownHeaderSig) {
@@ -1341,12 +1375,12 @@
 
   // Transparency & visual settings listeners
   function setBgAlpha(v) {
-    state.bgAlpha = Math.round(clampNum(v, 0.10, 0.98, 0.92) * 100) / 100;
+    state.bgAlpha = Math.round(clampNum(v, 0.55, 0.98, 0.92) * 100) / 100;
     savePref('nk_overlay_bg_alpha', state.bgAlpha);
     applyVisualStyles();
   }
   function setWinAlpha(v) {
-    state.winAlpha = Math.round(clampNum(v, 0.35, 1.00, 1.00) * 100) / 100;
+    state.winAlpha = Math.round(clampNum(v, 0.65, 1.00, 1.00) * 100) / 100;
     savePref('nk_overlay_win_alpha', state.winAlpha);
     applyVisualStyles();
   }
@@ -1422,7 +1456,7 @@
   $('calibBtn').addEventListener('click', function () {
     state.cfgOpen = false;
     draw();
-    callMain('onNativeOverlayCalibrate');
+    callMain('onNativeOverlayCalibrate', { targetKey: (state.p && state.p.targetKey) || '' });
   });
   $('autoNearToggle').addEventListener('click', function () {
     callMain('onNativeOverlayToggleAutoNear');
@@ -1517,7 +1551,10 @@
     state.holdOpen = false;
     state.toolsOpen = false;
     draw();
-    callMain('onNativeOverlayQuickStatus', b.getAttribute('data-status'));
+    callMain('onNativeOverlayQuickStatus', {
+      status: b.getAttribute('data-status'),
+      targetKey: (state.p && state.p.targetKey) || ''
+    });
   });
 
   function startNavi() {
@@ -1551,6 +1588,12 @@
 
   // Hold-to-complete binding on #done and #doneNext
   var hintTimer = null;
+  var holdCancelFns = [];
+  function cancelAllHolds() {
+    for (var i = 0; i < holdCancelFns.length; i++) {
+      try { holdCancelFns[i](); } catch (e) {}
+    }
+  }
   function showHoldHint() {
     clearTimeout(hintTimer);
     $('holdHint').classList.add('open');
@@ -1563,6 +1606,15 @@
   function bindHoldAction(btn, actionFn) {
     var timer = null;
     var fired = false;
+    function clearHoldSilent() {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      fired = false;
+      btn.classList.remove('holding');
+    }
+    holdCancelFns.push(clearHoldSilent);
     btn.addEventListener('pointerdown', function (e) {
       if (btn.disabled || !state.holdDone || e.button > 0) return;
       fired = false;
@@ -1573,7 +1625,7 @@
         fired = true;
         btn.classList.remove('holding');
         actionFn();
-      }, 550);
+      }, 600);
     });
     function cancelHold() {
       if (timer) {
@@ -1602,11 +1654,19 @@
       actionFn();
     });
   }
-  bindHoldAction($('done'), function () { callMain('onNativeOverlayCompleteTarget'); });
+  bindHoldAction($('done'), function () {
+    callMain('onNativeOverlayCompleteTarget', { targetKey: (state.p && state.p.targetKey) || '' });
+  });
   bindHoldAction($('doneNext'), function () {
-    state.autoExpandSuppressUntil = Date.now() + 3000;
-    setCollapsed(true, false);
-    callMain('onNativeOverlayCompleteAndNext', state.naviApp);
+    var hasPending = !!(state.p && state.p.hasPendingPickups);
+    if (!hasPending) {
+      state.autoExpandSuppressUntil = Date.now() + 3000;
+      setCollapsed(true, false);
+    }
+    callMain('onNativeOverlayCompleteAndNext', {
+      naviApp: state.naviApp,
+      targetKey: (state.p && state.p.targetKey) || ''
+    });
   });
 
   $('next').addEventListener('click', function () { callMain('onNativeOverlayNextTarget'); });
@@ -1643,6 +1703,7 @@
     } catch (e) {}
     return true;
   }
+  window.__nkCanReloadOverlay = canReloadOverlayNow;
 
   function readOvGuard() {
     try {

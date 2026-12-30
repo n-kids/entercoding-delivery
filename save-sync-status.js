@@ -74,6 +74,10 @@
     if (n && n.textContent !== noteText) n.textContent = noteText;
   }
   function render() {
+    if (panel.offsetParent === null) {
+      const pkBar = document.getElementById('pkPersistenceStatus');
+      if (!pkBar || pkBar.offsetParent === null) return;
+    }
     let matches = localMatches();
     const localText = localResult === 'error' && !matches ? '저장 실패 · 다시 저장 필요'
       : matches ? (localAt ? '저장 완료 · ' + time(localAt) : '현재 원 정보 저장됨')
@@ -116,9 +120,16 @@
       : '기기 저장과 서버 동기화는 별개입니다. 완료는 현재 계정의 공유 데이터 기준이며 다른 기기의 수신 완료를 뜻하지 않습니다.';
     syncSecondaryBar(pkLocalText, pkLocalTone, text, tone, pkNote);
   }
-  window.addEventListener('online', render);
-  window.addEventListener('offline', render);
-  document.addEventListener('visibilitychange', render);
-  setInterval(() => { if (document.visibilityState !== 'hidden') render(); }, 4000);
+  let _deb = null;
+  function scheduleRender() {
+    clearTimeout(_deb);
+    _deb = setTimeout(() => { if (document.visibilityState !== 'hidden') render(); }, 250);
+  }
+  window.addEventListener('online', scheduleRender);
+  window.addEventListener('offline', scheduleRender);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') scheduleRender(); });
+  if (window.nkHooks && typeof window.nkHooks.on === 'function') {
+    window.nkHooks.on('stateChanged', scheduleRender);
+  }
   render();
 })();

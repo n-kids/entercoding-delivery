@@ -4,13 +4,19 @@ on:
   workflow_dispatch:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   build-apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
@@ -20,6 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: "npm"
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -27,8 +34,24 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'package-lock.json') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Check JS and MJS syntax
+        run: |
+          for f in *.js scripts/*.mjs; do
+            node --check "$f"
+          done
 
       - name: Initialize and sync Android project
         run: |
@@ -41,33 +64,48 @@ jobs:
 
           node scripts/configure-android.mjs
           node scripts/patch-overlay-native.mjs --no-backup
+          node scripts/patch-overlay-native.mjs --check --no-backup
           npx cap sync android
 
-      - name: Set increasing Android version code
+      - name: Sync Android versionName and versionCode
         env:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           python3 - <<'PY'
+          import json
           import os
           import re
           from pathlib import Path
 
-          path = Path("android/app/build.gradle")
-          source = path.read_text()
-          version = 100000 + int(os.environ["BUILD_NUMBER"])
+          meta = json.loads(Path("version.json").read_text(encoding="utf-8"))
+          app_version = str(meta.get("appVersion", "")).strip()
+          if not app_version:
+              raise SystemExit("appVersion not found in version.json")
 
-          source, count = re.subn(
+          path = Path("android/app/build.gradle")
+          source = path.read_text(encoding="utf-8")
+          version_code = 100000 + int(os.environ["BUILD_NUMBER"])
+
+          source, count_code = re.subn(
               r"\bversionCode\s+\d+",
-              f"versionCode {version}",
+              f"versionCode {version_code}",
               source,
               count=1
           )
-
-          if count != 1:
+          if count_code != 1:
               raise SystemExit("versionCode not found in android/app/build.gradle")
 
-          path.write_text(source)
-          print(f"Android versionCode: {version}")
+          source, count_name = re.subn(
+              r'\bversionName\s+"[^"]*"',
+              f'versionName "{app_version}"',
+              source,
+              count=1
+          )
+          if count_name != 1:
+              raise SystemExit("versionName not found in android/app/build.gradle")
+
+          path.write_text(source, encoding="utf-8")
+          print(f"Android versionName: {app_version}, versionCode: {version_code}")
           PY
 
       - name: Build release APK
@@ -77,6 +115,7 @@ jobs:
           ./gradlew assembleRelease
 
       - name: Restore signing key
+        if: github.event_name != 'pull_request'
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -100,6 +139,7 @@ jobs:
             -alias delivery
 
       - name: Align, sign and verify APK
+        if: github.event_name != 'pull_request'
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
@@ -149,6 +189,7 @@ jobs:
             "signed-apk/entercoding-delivery-signed.apk"
 
       - name: Upload signed APK
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: entercoding-delivery-signed-apk

@@ -125,6 +125,16 @@
     .nk-sms-tpl.on{border-color:#10b981;background:#0f2e28}
     @media(hover:hover) and (pointer:fine){.nk-sms-tpl:hover{border-color:#10b981;background:#0f2e28}}
     .nk-master-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:11px;background:#16243a;border:1px solid #2b3f5e;margin-bottom:6px;font-size:12px}
+    .nk-course-card{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#16243a;border:1px solid #2b3f5e;color:#f1f5f9;cursor:pointer}
+    .nk-course-card.is-del{background:#1e3a5f;border-color:#60a5fa}
+    .nk-course-card.is-ext{background:#2e1a4a;border-color:#a78bfa}
+    .nk-course-card.is-ret{background:#3f1727;border-color:#fb7185}
+    .nk-assignee-box{padding:10px 12px;border-radius:12px;background:#16243a;border:1px solid #2b4464;margin-bottom:10px}
+    body.nk-theme-sunlight .nk-course-card,body.nk-theme-sunlight .nk-assignee-box{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
+    body.nk-theme-sunlight .nk-course-card.is-del{background:#dbeafe;border-color:#2563eb;color:#1e3a8a}
+    body.nk-theme-sunlight .nk-course-card.is-ext{background:#ede9fe;border-color:#7c3aed;color:#4c1d95}
+    body.nk-theme-sunlight .nk-course-card.is-ret{background:#ffe4e6;border-color:#e11d48;color:#881337}
+    body.nk-theme-sunlight .nk-route-item,body.nk-theme-sunlight .nk-kpi,body.nk-theme-sunlight .nk-sms-tpl,body.nk-theme-sunlight .nk-master-row{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
   `;
   document.head.appendChild(style);
 
@@ -376,7 +386,8 @@
       }
     } catch (e) {}
 
-    // 2순위 폴백(버킷 생성 전 호환): 일반 syncFetchAll/syncSnap에서 제외된 지연 조회용 photo_blob 행에 개별 업로드
+    // 2순위 폴백(버킷 생성 전 호환): 일반 syncFetchAll/syncSnap에서 제외된 지연 조회용 photo_blob 행에 개별 업로드 (180KB 이하 제한)
+    if (String(dataUrl || '').length > 180000) return false;
     try {
       const actor = bridge().getSyncActorId ? bridge().getSyncActorId() : 'photo-up';
       const { error } = await sbClient.from('ec_records').upsert([
@@ -474,6 +485,7 @@
       const currentMeta = (() => {
         try { return JSON.parse(localStorage.getItem(PHOTO_META_KEY) || '{}') || {}; } catch (e) { return {}; }
       })();
+      const migrationTasks = [];
       Object.entries(legacyObj).forEach(([k, arr]) => {
         if (!Array.isArray(arr)) return;
         const existing = Array.isArray(currentMeta[k]) ? currentMeta[k] : [];
@@ -482,17 +494,23 @@
           const clean = sanitizePhotoMetaItem(raw);
           if (!clean) return;
           if (raw && isSafeDataImageUrl(raw.dataUrl)) {
-            putPhotoBinaryLocal(clean.id, raw.dataUrl);
+            migrationTasks.push(Promise.resolve(putPhotoBinaryLocal(clean.id, raw.dataUrl)).catch(() => false));
           }
           if (!byId.has(clean.id)) byId.set(clean.id, clean);
         });
         if (byId.size) currentMeta[k] = [...byId.values()].sort((a, b) => (a.at || 0) - (b.at || 0)).slice(-3);
       });
       localStorage.setItem(PHOTO_META_KEY, JSON.stringify(currentMeta));
-      localStorage.removeItem(LEGACY_PHOTO_KEY);
-    } catch (e) {
-      try { localStorage.removeItem(LEGACY_PHOTO_KEY); } catch (e2) {}
-    }
+      if (!migrationTasks.length) {
+        localStorage.removeItem(LEGACY_PHOTO_KEY);
+      } else {
+        Promise.all(migrationTasks).then(results => {
+          if (results.every(Boolean)) {
+            try { localStorage.removeItem(LEGACY_PHOTO_KEY); } catch (e) {}
+          }
+        });
+      }
+    } catch (e) {}
   }
   migrateLegacyLocalStoragePhotos();
 
@@ -785,7 +803,10 @@
       try {
         await worksApi('/app/orders/delivered', 'POST', item);
       } catch (e) {
-        remain.push(item);
+        const msg = String(e && e.message || '');
+        const isClient4xx = /\bHTTP 4\d\d\b|bad |mismatch/i.test(msg);
+        const tries = (Number(item._tries) || 0) + 1;
+        if (!isClient4xx && tries < 5) remain.push({ ...item, _tries: tries });
       }
     }
     saveOrderQueue(remain);
@@ -801,12 +822,14 @@
       note: (school.fieldOps && school.fieldOps.memo) ? String(school.fieldOps.memo).slice(0, 80) : '',
       undone: !isDone
     };
+    const enqueue = () => {
+      if (!orderIds.length && !payload.schoolName) return;
+      const q = loadOrderQueue().filter(x => x.schoolName !== payload.schoolName);
+      q.push({ ...payload, _tries: 0 });
+      saveOrderQueue(q);
+    };
     if (typeof worksApi !== 'function' || !bridge().getSyncUser?.() || navigator.onLine === false) {
-      if (orderIds.length) {
-        const q = loadOrderQueue().filter(x => x.schoolName !== payload.schoolName);
-        q.push(payload);
-        saveOrderQueue(q);
-      }
+      enqueue();
       return;
     }
     try {
@@ -815,11 +838,7 @@
         toast(`🔗 주문앱에 [${school.name}] ${isDone ? '직납 완료' : '완료 취소'}가 반영되었습니다.`);
       }
     } catch (e) {
-      if (orderIds.length) {
-        const q = loadOrderQueue().filter(x => x.schoolName !== payload.schoolName);
-        q.push(payload);
-        saveOrderQueue(q);
-      }
+      enqueue();
     }
   }
   window.nkNotifyOrderAppDelivered = notifyOrderAppDelivered;
@@ -1025,6 +1044,15 @@
     const comp = getCompleted();
     const byId = new Map(getSchools().map(s => [String(s.id), s]));
     const now = new Date();
+    // 렌더 1회당 localStorage 사진 메타 1회만 파싱해 Map으로 인덱싱 (O(N) 최적화)
+    const photoCountBySchool = new Map();
+    const storeAll = loadPhotoStore();
+    Object.entries(storeAll).forEach(([k, arr]) => {
+      if (!Array.isArray(arr) || !arr.length) return;
+      const sidKey = k.split(':')[1];
+      if (!sidKey) return;
+      photoCountBySchool.set(sidKey, (photoCountBySchool.get(sidKey) || 0) + arr.length);
+    });
 
     document.querySelectorAll('#schoolList [data-school-card]').forEach(card => {
       const sid = card.getAttribute('data-school-card');
@@ -1040,7 +1068,7 @@
       }
       const isDone = !!comp[s.id];
       const alerts = evaluateTimeAlerts(s, now);
-      const photos = photosForSchool(s.id);
+      const photoCnt = photoCountBySchool.get(String(s.id)) || 0;
       const inCourse = cSet.has(Number(s.id));
       const parts = [];
 
@@ -1059,8 +1087,8 @@
       } else if (alerts.aw) {
         parts.push(`<span class="nk-badge nk-badge-driver">🚫 ${esc(alerts.aw)}</span>`);
       }
-      if (photos.length) {
-        parts.push(`<button type="button" class="nk-badge nk-badge-photo" data-pro-photo="${s.id}">📷 사진 ${photos.length}</button>`);
+      if (photoCnt > 0) {
+        parts.push(`<button type="button" class="nk-badge nk-badge-photo" data-pro-photo="${s.id}">📷 사진 ${photoCnt}</button>`);
       }
       const cleanedPhone = String(s.phone || '').replace(/[^0-9+*#,]/g, '');
       if (cleanedPhone) {
@@ -1187,7 +1215,8 @@
         const c = typeof getSchoolCoords === 'function' ? getSchoolCoords(s) : null;
         const ok = c && typeof hasCoords === 'function' && hasCoords(c);
         const vw = String((s.fieldOps && s.fieldOps.visitWindow) || '');
-        const prio = vw.includes('오전') ? 0 : vw.includes('오후') ? 2 : 1;
+        const dm = parseDeadlineMinutes(vw);
+        const prio = (vw.includes('오전') || (dm !== null && dm <= 12 * 60)) ? 0 : vw.includes('오후') ? 2 : 1;
         const stop = {
           key: 's:' + s.id,
           kind: 'delivery',
@@ -1455,7 +1484,7 @@
 
   function openOverviewMapDialog(presetFilter) {
     if (typeof presetFilter === 'string' && presetFilter) ovMapFilter = presetFilter;
-    mapDlg.showModal();
+    if (!mapDlg.open) mapDlg.showModal();
     renderOverviewMap();
   }
   window.nkOpenOverviewMap = openOverviewMapDialog;
@@ -1483,7 +1512,8 @@
     if (navKey) {
       if (navKey.startsWith('s:')) {
         const s = getSchools().find(x => x.id === Number(navKey.slice(2)));
-        if (s && bridge().openNaviToSchool) { mapDlg.close(); bridge().openNaviToSchool(s); }
+        const launchFn = bridge().launchNaviFlowForSchool || bridge().openNaviToSchool;
+        if (s && launchFn) { mapDlg.close(); launchFn(s); }
       } else if (navKey.startsWith('p:')) {
         const p = getPickups().find(x => String(x.id) === navKey.slice(2));
         if (p && bridge().openNaviToPickup) { mapDlg.close(); bridge().openNaviToPickup(p); }
@@ -1497,11 +1527,17 @@
       else if (detKey.startsWith('p:') && typeof openPkDetail === 'function') openPkDetail(detKey.slice(2));
       return;
     }
-    const doneKey = e.target.closest('[data-map-done]')?.getAttribute('data-map-done');
+    const doneBtn = e.target.closest('[data-map-done]');
+    const doneKey = doneBtn?.getAttribute('data-map-done');
     if (doneKey) {
-      if (doneKey.startsWith('s:') && typeof markSchoolCompletion === 'function') {
-        markSchoolCompletion(Number(doneKey.slice(2)), true);
-        if (typeof renderList === 'function') renderList();
+      if (doneKey.startsWith('s:')) {
+        const s = getSchools().find(x => x.id === Number(doneKey.slice(2)));
+        if (s && bridge().completeSchoolWithGuard) {
+          if (!bridge().completeSchoolWithGuard(s, { btnEl: doneBtn, forceDone: true })) return;
+        } else if (typeof markSchoolCompletion === 'function') {
+          markSchoolCompletion(Number(doneKey.slice(2)), true);
+          if (typeof renderList === 'function') renderList();
+        }
       } else if (doneKey.startsWith('p:') && typeof pkToggleDone === 'function') {
         pkToggleDone(doneKey.slice(2));
       }
@@ -1632,7 +1668,7 @@
       filterCourseOnly = opts.courseOnly;
     }
     renderUnifiedRoute();
-    routeDlg.showModal();
+    if (!routeDlg.open) routeDlg.showModal();
   }
   window.nkOpenUnifiedRouteDialog = openUnifiedRouteDialog;
 
@@ -1693,7 +1729,7 @@
       const first = lastUnifiedStops[0];
       if (!first) { toast('출발할 좌표 등록 목적지가 없습니다.'); return; }
       routeDlg.close();
-      if (first.kind === 'delivery' && first.school) bridge().openNaviToSchool?.(first.school);
+      if (first.kind === 'delivery' && first.school) (bridge().launchNaviFlowForSchool || bridge().openNaviToSchool)?.(first.school);
       else if (first.pickups && first.pickups[0]) bridge().openNaviToPickup?.(first.pickups[0]);
       return;
     }
@@ -1714,15 +1750,21 @@
     const nk = e.target.closest('[data-ur-navi]')?.getAttribute('data-ur-navi');
     if (nk) {
       routeDlg.close();
-      if (nk.startsWith('s:')) bridge().openNaviToSchool?.(getSchools().find(x => x.id === Number(nk.slice(2))));
+      if (nk.startsWith('s:')) (bridge().launchNaviFlowForSchool || bridge().openNaviToSchool)?.(getSchools().find(x => x.id === Number(nk.slice(2))));
       else if (nk.startsWith('p:')) bridge().openNaviToPickup?.(getPickups().find(x => String(x.id) === nk.slice(2)));
       return;
     }
-    const dk = e.target.closest('[data-ur-done]')?.getAttribute('data-ur-done');
+    const dkBtn = e.target.closest('[data-ur-done]');
+    const dk = dkBtn?.getAttribute('data-ur-done');
     if (dk) {
-      if (dk.startsWith('s:') && typeof markSchoolCompletion === 'function') {
-        markSchoolCompletion(Number(dk.slice(2)), true);
-        if (typeof renderList === 'function') renderList();
+      if (dk.startsWith('s:')) {
+        const s = getSchools().find(x => x.id === Number(dk.slice(2)));
+        if (s && bridge().completeSchoolWithGuard) {
+          if (!bridge().completeSchoolWithGuard(s, { btnEl: dkBtn, forceDone: true })) return;
+        } else if (typeof markSchoolCompletion === 'function') {
+          markSchoolCompletion(Number(dk.slice(2)), true);
+          if (typeof renderList === 'function') renderList();
+        }
       } else if (dk.startsWith('p:') && typeof pkToggleDone === 'function') {
         pkToggleDone(dk.slice(2));
       }
@@ -1810,13 +1852,13 @@
         const done = !!comp[s.id];
         const fut = !done && typeof window.isSchoolScheduledFuture === 'function' && window.isSchoolScheduledFuture(s);
         const fdt = fut && typeof window.nkSchoolScheduledDate === 'function' ? window.nkSchoolScheduledDate(s).slice(5).replace('-', '.') : '';
-        cards.push(`<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:${checked ? '#1e3a5f' : '#16243a'};border:1px solid ${checked ? '#60a5fa' : '#2b3f5e'};cursor:pointer;opacity:${done ? '.5' : '1'}">
+        cards.push(`<label class="nk-course-card ${checked ? 'is-del' : ''}" style="opacity:${done ? '.5' : '1'}">
           <input type="checkbox" data-cid="${s.id}" ${checked ? 'checked' : ''} style="width:17px;height:17px;flex:none">
           <span style="font-size:12px;font-weight:700;line-height:1.3;min-width:0">📦 ${esc(s.name)}<br><small style="color:#94a3b8">${esc(s.regionGroup || '')} ${esc(s.subRegion || '')}${fdt ? ` · 지정일 ${fdt}` : ''}${done ? ' · 완료' : ''}</small></span>
         </label>`);
       });
     }
-    const pushPickupCards = (arr, icon, activeBg, activeBd) => {
+    const pushPickupCards = (arr, icon, clsOn) => {
       arr.forEach(p => {
         const pid = String(p.id);
         const checked = tempPickupCourseSet.has(pid);
@@ -1824,17 +1866,17 @@
         const fut = !done && typeof window.isPickupScheduledFuture === 'function' && window.isPickupScheduledFuture(p);
         const fdt = fut && typeof window.nkPickupScheduledDate === 'function' ? window.nkPickupScheduledDate(p).slice(5).replace('-', '.') : '';
         const meta = [p.type || '', p.items || p.title || '', fdt ? `지정일 ${fdt}` : (p.due ? `기한 ${p.due.slice(5).replace('-', '.')}` : ''), done ? '완료' : ''].filter(Boolean).join(' · ');
-        cards.push(`<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:${checked ? activeBg : '#16243a'};border:1px solid ${checked ? activeBd : '#2b3f5e'};cursor:pointer;opacity:${done ? '.5' : '1'}">
+        cards.push(`<label class="nk-course-card ${checked ? clsOn : ''}" style="opacity:${done ? '.5' : '1'}">
           <input type="checkbox" data-cpid="${esc(pid)}" ${checked ? 'checked' : ''} style="width:17px;height:17px;flex:none">
           <span style="font-size:12px;font-weight:700;line-height:1.3;min-width:0">${icon} ${esc(p.school || p.title || '업무')}<br><small style="color:#94a3b8">${esc(meta)}</small></span>
         </label>`);
       });
     };
     if (courseModalTab === 'all' || courseModalTab === 'extra') {
-      pushPickupCards(extras, '➕', '#2e1a4a', '#a78bfa');
+      pushPickupCards(extras, '➕', 'is-ext');
     }
     if (courseModalTab === 'all' || courseModalTab === 'return') {
-      pushPickupCards(returns, '↩️', '#3f1727', '#fb7185');
+      pushPickupCards(returns, '↩️', 'is-ret');
     }
     document.getElementById('nkCourseCheckList').innerHTML = cards.length
       ? cards.join('')
@@ -1846,7 +1888,7 @@
     tempPickupCourseSet = getTodayPickupCourseSet();
     courseModalTab = (typeof initialTab === 'string' && ['all', 'delivery', 'extra', 'return'].includes(initialTab)) ? initialTab : 'all';
     renderCourseModal();
-    courseDlg.showModal();
+    if (!courseDlg.open) courseDlg.showModal();
   }
   window.nkOpenCourseDialog = openCourseDialog;
 
@@ -2045,7 +2087,7 @@
     activePhotoSchoolId = Number(schoolId);
     document.getElementById('nkPhotoCaptionInput').value = '';
     renderPhotoModal();
-    photoDlg.showModal();
+    if (!photoDlg.open) photoDlg.showModal();
   }
   window.nkOpenPhotoModal = openPhotoModal;
 
@@ -2102,7 +2144,7 @@
       const vCap = document.getElementById('nkPhotoViewerCaption');
       if (vImg) vImg.src = dataUrl;
       if (vCap) vCap.textContent = item ? `${item.schoolName || ''} · ${item.caption || '납품 증빙'}` : '납품 증빙';
-      photoViewerDlg.showModal();
+      if (!photoViewerDlg.open) photoViewerDlg.showModal();
     }
   });
   document.getElementById('nkPhotoFileInput').addEventListener('change', async (e) => {
@@ -2122,7 +2164,11 @@
         caption: document.getElementById('nkPhotoCaptionInput').value.trim() || '납품 증빙',
         at: Date.now()
       };
-      await putPhotoBinaryLocal(newItem.id, dataUrl);
+      const savedBin = await putPhotoBinaryLocal(newItem.id, dataUrl);
+      if (!savedBin) {
+        toast('⚠️ 기기 안전 저장소(IndexedDB)에 사진을 저장하지 못했습니다. 저장 공간을 확인 후 다시 촬영해 주세요.');
+        return;
+      }
       const nextArr = [...arr, newItem];
       if (nextArr.length > 3) {
         nextArr.slice(0, nextArr.length - 3).forEach(old => deletePhotoBinary(old));
@@ -2214,7 +2260,7 @@
     box.innerHTML = tpls.map((t, i) => `<button type="button" class="nk-sms-tpl ${i === 0 ? 'on' : ''}" data-sms-idx="${i}"><strong>${esc(t.label)}</strong><div style="font-size:11px;color:#94a3b8;font-weight:500;margin-top:2px">${esc(t.body)}</div></button>`).join('');
     box._tpls = tpls;
     document.getElementById('nkSmsBodyInput').value = tpls[0].body;
-    smsDlg.showModal();
+    if (!smsDlg.open) smsDlg.showModal();
   }
   window.nkOpenSmsModal = openSmsModal;
 
@@ -2255,7 +2301,7 @@
       </div>
       <button type="button" class="nk-pro-close" data-close-dlg>✕</button>
     </div>
-    <div style="padding:10px 12px;border-radius:12px;background:#16243a;border:1px solid #2b4464;margin-bottom:10px">
+    <div class="nk-assignee-box">
       <div style="font-size:12px;font-weight:800;color:#93c5fd;margin-bottom:6px">🙋 이 기기의 '내 담당' 이름 설정</div>
       <div style="display:flex;gap:6px">
         <input id="nkMyDriverInput" type="text" list="nkProDriverDatalist" placeholder="내 이름 (예: 홍길동)" style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid #3f5573;background:#0c1728;color:#fff;font-size:13px">
@@ -2263,7 +2309,7 @@
       </div>
       <datalist id="nkProDriverDatalist"></datalist>
     </div>
-    <div style="padding:10px 12px;border-radius:12px;background:#16243a;border:1px solid #2b4464;margin-bottom:10px">
+    <div class="nk-assignee-box">
       <div style="font-size:12px;font-weight:800;color:#86efac;margin-bottom:6px">⚡ 지역별 일괄 배정</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px">
         <select id="nkBulkRegionSel" style="flex:1;min-width:110px;padding:8px;border-radius:9px;border:1px solid #3f5573;background:#0c1728;color:#fff;font-size:13px"></select>
@@ -2294,7 +2340,7 @@
       bridge().loadWorksMembers?.().then(() => { if (assignDlg.open) renderAssigneeDialog(); syncToolbarState(); }).catch(() => {});
     }
     renderAssigneeDialog();
-    assignDlg.showModal();
+    if (!assignDlg.open) assignDlg.showModal();
   }
   assignDlg.addEventListener('change', (e) => {
     const inp = e.target.closest('input[data-as-sid]');
@@ -2369,7 +2415,7 @@
       <div class="nk-master-row">
         <div style="min-width:0;flex:1">
           <strong>${esc(v.name)}</strong> ${v.assignee ? `<span class="nk-badge nk-badge-driver">👤 ${esc(v.assignee)}</span>` : ''}
-          <div style="font-size:11px;color:#94a3b8;margin-top:2px">${esc(v.address || '주소 없음')}${isFinite(v.lat) ? ' · 📍좌표 저장됨' : ''}${v.phone ? ' · 📞 ' + esc(v.phone) : ''}</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px">${esc(v.address || '주소 없음')}${validLatLng(v.lat, v.lng) ? ' · 📍좌표 저장됨' : ''}${v.phone ? ' · 📞 ' + esc(v.phone) : ''}</div>
           ${(v.visitWindow || v.memo) ? `<div style="font-size:11px;color:#7dd3fc;margin-top:2px">${v.visitWindow ? `⏰ ${esc(v.visitWindow)} · ` : ''}${esc(v.memo || '')}</div>` : ''}
         </div>
         <button type="button" data-mdel="${esc(k)}" style="padding:5px 9px;border-radius:8px;background:#3f1d2e;color:#fda4af;border:1px solid #881337;font-size:11px;font-weight:800">삭제</button>
@@ -2379,7 +2425,7 @@
   function openMasterDialog() {
     recordSchoolsToMaster(getSchools());
     renderMasterDialog();
-    masterDlg.showModal();
+    if (!masterDlg.open) masterDlg.showModal();
   }
   document.getElementById('nkMasterSearchInp').addEventListener('input', renderMasterDialog);
   masterDlg.addEventListener('click', (e) => {
@@ -2540,7 +2586,7 @@
   }
   function openStatsDialog() {
     renderStatsDialog();
-    statsDlg.showModal();
+    if (!statsDlg.open) statsDlg.showModal();
   }
   window.nkOpenStatsDialog = openStatsDialog;
 
@@ -2620,7 +2666,7 @@
     pkList.querySelectorAll('[data-pk-card]').forEach(card => {
       const pid = String(card.getAttribute('data-pk-card') || '');
       if (!pid) return;
-      const slot = card.querySelector('.nk-pk-meta-tags');
+      const slot = card.querySelector('.nk-pk-course-slot') || card.querySelector('.nk-pk-meta-tags');
       if (!slot) return;
       const on = pSet.has(pid);
       let btn = slot.querySelector('[data-pro-pk-course]');
@@ -2651,8 +2697,11 @@
       decoratePickupCourseBadges();
       if (routeDlg.open) renderUnifiedRoute();
     });
-    const pkObs = new MutationObserver(() => decoratePickupCourseBadges());
-    pkObs.observe(pkListEl, { childList: true });
+    if (window.nkHooks && typeof window.nkHooks.on === 'function') {
+      window.nkHooks.on('pickupsRendered', () => decoratePickupCourseBadges());
+    } else {
+      new MutationObserver(() => decoratePickupCourseBadges()).observe(pkListEl, { childList: true });
+    }
   }
 
   document.getElementById('nkOpenOverviewMapBtn')?.addEventListener('click', () => openOverviewMapDialog());

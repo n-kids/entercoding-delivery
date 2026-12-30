@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import './check-versions.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const WWW_DIR = path.join(ROOT, 'www');
 
 const required = [
   'index.html',
@@ -17,12 +21,12 @@ const optional = [
 ];
 
 for (const file of required) {
-  if (!fs.existsSync(file)) {
+  if (!fs.existsSync(path.join(ROOT, file))) {
     throw new Error(`필수 웹 파일 없음: ${file}`);
   }
 }
 
-const html = fs.readFileSync('index.html', 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
 const linkedScripts = [
   ...html.matchAll(
@@ -52,21 +56,22 @@ for (const source of linkedScripts) {
     throw new Error(`안전하지 않은 경로: ${source}`);
   }
 
-  if (!fs.existsSync(clean)) {
+  if (!fs.existsSync(path.join(ROOT, clean))) {
     throw new Error(`스크립트 파일 없음: ${clean}`);
   }
 
   files.add(clean);
 }
 
-fs.mkdirSync('www', {
-  recursive: true
-});
+// 이전 빌드의 삭제된 파일이 남지 않도록 www/ 폴더 정리 후 재생성
+fs.rmSync(WWW_DIR, { recursive: true, force: true });
+fs.mkdirSync(WWW_DIR, { recursive: true });
 
 let copied = 0;
 
 for (const file of files) {
-  if (!fs.existsSync(file)) {
+  const src = path.join(ROOT, file);
+  if (!fs.existsSync(src)) {
     console.warn(
       `선택 파일 없음 — 기존 아이콘을 유지하세요: ${file}`
     );
@@ -74,13 +79,13 @@ for (const file of files) {
     continue;
   }
 
-  const target = path.join('www', file);
+  const target = path.join(WWW_DIR, file);
 
   fs.mkdirSync(path.dirname(target), {
     recursive: true
   });
 
-  fs.copyFileSync(file, target);
+  fs.copyFileSync(src, target);
   copied += 1;
 }
 

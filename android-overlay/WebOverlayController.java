@@ -9,12 +9,17 @@ package __PACKAGE__;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentCallbacks;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.graphics.PixelFormat;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -25,10 +30,14 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.view.WindowMetrics;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -44,6 +53,7 @@ public class WebOverlayController {
     private static final String PREFS = "web_overlay_prefs";
     private static final long READY_TIMEOUT_MS = 8000L;
     private static final long LOCAL_READY_TIMEOUT_MS = 4000L;
+    private static final long FAIL_COOLDOWN_MS = 30000L;
 
     private final Activity activity;
     private final Context appContext;
@@ -54,14 +64,34 @@ public class WebOverlayController {
 
     private WebView view;
     private WindowManager.LayoutParams lp;
-    private boolean showing = false;
-    private boolean ready = false;
-    private boolean failed = false;
-    private boolean usingLocalFallback = false;
-    private String pendingPayload = "{}";
-    private String naviUrl = "";
-    private String webNaviUrl = "";
-    private String pageVersion = "";
+    private volatile boolean showing = false;
+    private volatile boolean ready = false;
+    private volatile boolean failed = false;
+    private volatile boolean usingLocalFallback = false;
+    private volatile String pendingPayload = "{}";
+    private volatile String naviUrl = "";
+    private volatile String webNaviUrl = "";
+    private volatile String pageVersion = "";
+    private volatile long lastFailAt = 0L;
+    private boolean callbacksRegistered = false;
+
+    private final ComponentCallbacks configCallbacks = new ComponentCallbacks() {
+        @Override
+        public void onConfigurationChanged(Configuration newConfig) {
+            handler.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (lp != null) {
+                        clamp();
+                        relayout();
+                    }
+                }
+            });
+        }
+
+        @Override
+        public void onLowMemory() {}
+    };
 
     // drag
     private volatile boolean dragArmed = false;
@@ -91,13 +121,18 @@ public class WebOverlayController {
     }
 
     // ------------------------------------------------------------ public API
-    public boolean isUsable() { return !failed; }
+    public boolean isUsable() {
+        return !failed || (System.currentTimeMillis() - lastFailAt >= FAIL_COOLDOWN_MS);
+    }
     public boolean isShowing() { return showing; }
     public String getPageVersion() { return pageVersion; }
 
     /** 메인 스레드에서 호출 */
     public void show(String payload) {
-        if (failed) return;
+        if (failed) {
+            if (System.currentTimeMillis() - lastFailAt < FAIL_COOLDOWN_MS) return;
+            failed = false;
+        }
         setPayload(payload);
         if (!showing) {
             ensureView();
@@ -143,17 +178,34 @@ public class WebOverlayController {
                     Log.d(TAG, "오프라인 상태라 미니창 새로고침 건너뜀");
                     return;
                 }
-                try {
-                    WebSettings s = view.getSettings();
-                    s.setCacheMode(WebSettings.LOAD_DEFAULT);
-                    view.clearCache(true);
-                } catch (Exception ignored) {}
-                ready = false;
-                usingLocalFallback = false;
-                handler.removeCallbacks(readyTimeout);
-                handler.postDelayed(readyTimeout, READY_TIMEOUT_MS);
-                view.loadUrl(OVERLAY_URL + "?shell=" + SHELL_VERSION + "&nk_upd=" + System.currentTimeMillis());
-                Log.d(TAG, "미니창 서버 새로고침 시작");
+                final Runnable doReload = new Runnable() {
+                    @Override
+                    public void run() {
+                        if (view == null) return;
+                        try {
+                            view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+                        } catch (Exception ignored) {}
+                        ready = false;
+                        usingLocalFallback = false;
+                        handler.removeCallbacks(readyTimeout);
+                        handler.postDelayed(readyTimeout, READY_TIMEOUT_MS);
+                        view.loadUrl(OVERLAY_URL + "?shell=" + SHELL_VERSION + "&nk_upd=" + System.currentTimeMillis());
+                        Log.d(TAG, "미니창 서버 새로고침 시작");
+                    }
+                };
+                if (ready && showing) {
+                    try {
+                        view.evaluateJavascript("(window.__nkCanReloadOverlay ? window.__nkCanReloadOverlay() : true)", value -> {
+                            if ("false".equals(value)) {
+                                Log.d(TAG, "미니창 메뉴/홀드 조작 중이라 새로고침 보류");
+                                return;
+                            }
+                            doReload.run();
+                        });
+                        return;
+                    } catch (Exception ignored) {}
+                }
+                doReload.run();
             }
         });
     }
@@ -185,8 +237,15 @@ public class WebOverlayController {
     }
 
     public void destroy() {
+        handler.removeCallbacksAndMessages(null);
         hide();
+        if (callbacksRegistered) {
+            try { appContext.unregisterComponentCallbacks(configCallbacks); } catch (Exception ignored) {}
+            callbacksRegistered = false;
+        }
         if (view != null) {
+            try { view.removeJavascriptInterface("OverlayHost"); } catch (Exception ignored) {}
+            try { view.loadUrl("about:blank"); } catch (Exception ignored) {}
             try { view.destroy(); } catch (Exception ignored) {}
             view = null;
         }
@@ -200,6 +259,16 @@ public class WebOverlayController {
     }
     private int screenW() { return appContext.getResources().getDisplayMetrics().widthPixels; }
     private int screenH() { return appContext.getResources().getDisplayMetrics().heightPixels; }
+    private int verticalInsets() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && windowManager != null) {
+                WindowMetrics metrics = windowManager.getCurrentWindowMetrics();
+                Insets insets = metrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                return Math.max(dp(48), insets.top + insets.bottom);
+            }
+        } catch (Exception ignored) {}
+        return dp(48);
+    }
     private SharedPreferences prefs() { return appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     private void setPayload(String payload) {
@@ -215,7 +284,7 @@ public class WebOverlayController {
     }
 
     private void render() {
-        eval("window.nkRender && window.nkRender(" + pendingPayload + ");");
+        eval("window.nkRender && window.nkRender(JSON.parse(" + JSONObject.quote(pendingPayload) + "));");
     }
 
     private void eval(final String js) {
@@ -239,17 +308,27 @@ public class WebOverlayController {
     private boolean isNetworkConnected() {
         try {
             ConnectivityManager cm = (ConnectivityManager) appContext.getSystemService(Context.CONNECTIVITY_SERVICE);
-            if (cm != null) {
-                NetworkInfo info = cm.getActiveNetworkInfo();
-                return info != null && info.isConnected();
+            if (cm == null) return false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Network network = cm.getActiveNetwork();
+                if (network == null) return false;
+                NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                return caps != null
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
             }
-        } catch (Exception ignored) {}
-        return true;
+            @SuppressWarnings("deprecation")
+            NetworkInfo info = cm.getActiveNetworkInfo();
+            return info != null && info.isConnected();
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     private void fail(String reason) {
         if (failed) return;
         failed = true;
+        lastFailAt = System.currentTimeMillis();
         handler.removeCallbacks(readyTimeout);
         Log.w(TAG, "웹 미니창 사용 불가 → 기존 네이티브 미니창으로 전환: " + reason);
         handler.post(new Runnable() {
@@ -293,11 +372,24 @@ public class WebOverlayController {
         WebSettings s = view.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
         s.setTextZoom(100);
         s.setCacheMode(isNetworkConnected() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
         view.addJavascriptInterface(new Bridge(), "OverlayHost");
         view.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                String url = req != null && req.getUrl() != null ? req.getUrl().toString() : "";
+                if (url.startsWith(OVERLAY_URL) || url.startsWith(LOCAL_OVERLAY_URL) || "about:blank".equals(url)) {
+                    return false;
+                }
+                Log.w(TAG, "허용되지 않은 오버레이 URL 차단: " + url);
+                return true;
+            }
+
             @Override
             public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
                 if (req != null && req.isForMainFrame() && !ready) {
@@ -312,6 +404,40 @@ public class WebOverlayController {
                     }
                 }
             }
+
+            @Override
+            public void onReceivedHttpError(WebView v, WebResourceRequest req, WebResourceResponse errRes) {
+                if (req != null && req.isForMainFrame() && !ready && errRes != null && errRes.getStatusCode() >= 400) {
+                    final String reason = "HTTP " + errRes.getStatusCode();
+                    if (!usingLocalFallback) {
+                        handler.post(new Runnable() {
+                            @Override
+                            public void run() { tryLocalFallback(reason); }
+                        });
+                    } else {
+                        fail("HTTP 오류 " + reason);
+                    }
+                }
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
+                Log.w(TAG, "오버레이 렌더러 종료 감지 → 안전 재생성");
+                final boolean wasShowing = showing;
+                final String savedPayload = pendingPayload;
+                handler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        destroy();
+                        if (wasShowing && isUsable()) {
+                            show(savedPayload);
+                        } else if (wasShowing && fallback != null) {
+                            fallback.run();
+                        }
+                    }
+                });
+                return true;
+            }
         });
         view.setOnTouchListener(new View.OnTouchListener() {
             @Override
@@ -319,6 +445,12 @@ public class WebOverlayController {
                 return handleTouch(v, e);
             }
         });
+        if (!callbacksRegistered) {
+            try {
+                appContext.registerComponentCallbacks(configCallbacks);
+                callbacksRegistered = true;
+            } catch (Exception ignored) {}
+        }
         ready = false;
         usingLocalFallback = false;
         handler.removeCallbacks(readyTimeout);
@@ -360,6 +492,7 @@ public class WebOverlayController {
                     lp.y = downY + (int) dy;
                     clamp();
                     relayout();
+                    return true;
                 }
                 return false;
             case MotionEvent.ACTION_UP:
@@ -392,16 +525,45 @@ public class WebOverlayController {
             String scheme = u.getScheme();
             if (scheme == null) return false;
             String s = scheme.toLowerCase();
-            return "nmap".equals(s) || "kakaomap".equals(s) || "tmap".equals(s) || "geo".equals(s) || "https".equals(s) || "http".equals(s);
+            if ("nmap".equals(s) || "kakaomap".equals(s) || "tmap".equals(s) || "geo".equals(s)) {
+                return true;
+            }
+            if ("https".equals(s) || "http".equals(s)) {
+                String host = u.getHost();
+                if (host == null) return false;
+                String h = host.toLowerCase();
+                return "map.naver.com".equals(h) || "m.map.naver.com".equals(h) || "naver.me".equals(h)
+                    || "map.kakao.com".equals(h) || "m.map.kakao.com".equals(h) || "kko.to".equals(h) || "kko.kakao.com".equals(h)
+                    || "apis.openapi.sk.com".equals(h) || "tmap.life".equals(h) || "www.tmap.co.kr".equals(h);
+            }
+            return false;
         } catch (Exception e) {
             return false;
         }
     }
 
+    private static String detectNaviApp(String url) {
+        if (url == null) return "naver";
+        String low = url.toLowerCase();
+        if (low.startsWith("kakaomap:") || low.contains("map.kakao.com") || low.contains("kko.to") || low.contains("kko.kakao.com")) return "kakao";
+        if (low.startsWith("tmap:") || low.contains("tmap.life") || low.contains("tmap.co.kr") || low.contains("apis.openapi.sk.com")) return "tmap";
+        return "naver";
+    }
+
+    private static String packageForNaviScheme(String scheme) {
+        if ("nmap".equals(scheme)) return "com.nhn.android.nmap";
+        if ("kakaomap".equals(scheme)) return "net.daum.android.map";
+        if ("tmap".equals(scheme)) return "com.skt.tmap.ku";
+        return null;
+    }
+
     private void launchUrlPair(String primaryUrl, String fallbackUrl) {
         try {
             if (isAllowedNaviUri(primaryUrl)) {
-                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(primaryUrl));
+                Uri uri = Uri.parse(primaryUrl);
+                Intent i = new Intent(Intent.ACTION_VIEW, uri);
+                String pkg = packageForNaviScheme(uri.getScheme() != null ? uri.getScheme().toLowerCase() : "");
+                if (pkg != null) i.setPackage(pkg);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 appContext.startActivity(i);
                 return;
@@ -459,8 +621,9 @@ public class WebOverlayController {
                 @Override
                 public void run() {
                     if (lp == null) return;
+                    int maxH = Math.max(dp(120), screenH() - verticalInsets());
                     int w = dp(Math.max(80, Math.min(wDp, 360)));
-                    int h = dp(Math.max(24, Math.min(hDp, 640)));
+                    int h = Math.min(maxH, dp(Math.max(24, Math.min(hDp, 640))));
                     if (w == lp.width && h == lp.height) return;
                     boolean rightEdge = lp.x + lp.width >= screenW() - dp(16);
                     if (rightEdge) lp.x = screenW() - w - dp(4);
@@ -481,15 +644,15 @@ public class WebOverlayController {
         @JavascriptInterface
         public void beginDrag() { dragArmed = true; }
 
-        /** 메인 앱 화면의 window.onNativeOverlay* 함수 호출 (허용된 이름만) */
+        /** 메인 앱 화면의 window.onNativeOverlay* 함수 호출 (허용된 이름만, 타입 안전 JSON 직렬화) */
         @JavascriptInterface
         public void callMain(String fn, String jsonArg) {
             if (!isAllowedMainFn(fn)) { Log.w(TAG, "허용되지 않은 호출: " + fn); return; }
             String arg = "";
             if (jsonArg != null && jsonArg.length() > 0) {
                 try {
-                    Object v = new JSONArray("[" + jsonArg + "]").get(0);
-                    arg = v instanceof String ? JSONObject.quote((String) v) : String.valueOf(v);
+                    new JSONArray("[" + jsonArg + "]").get(0);
+                    arg = "JSON.parse(" + JSONObject.quote(jsonArg) + ")";
                 } catch (Exception e) {
                     Log.w(TAG, "callMain 인자 오류: " + jsonArg);
                     return;
@@ -500,7 +663,7 @@ public class WebOverlayController {
 
         @JavascriptInterface
         public void startNavi() {
-            evalMain("window.onNativeOverlayStartNavi && window.onNativeOverlayStartNavi(false);");
+            evalMain("window.onNativeOverlayStartNavi && window.onNativeOverlayStartNavi(false, 'naver');");
             handler.post(new Runnable() {
                 @Override
                 public void run() { launchNavi(); }
@@ -509,7 +672,8 @@ public class WebOverlayController {
 
         @JavascriptInterface
         public void launchNaviUrl(final String appUrl, final String webUrl) {
-            evalMain("window.onNativeOverlayStartNavi && window.onNativeOverlayStartNavi(false);");
+            final String appHint = detectNaviApp(appUrl != null && !appUrl.isEmpty() ? appUrl : webUrl);
+            evalMain("window.onNativeOverlayStartNavi && window.onNativeOverlayStartNavi(false, " + JSONObject.quote(appHint) + ");");
             handler.post(new Runnable() {
                 @Override
                 public void run() { launchUrlPair(appUrl, webUrl); }
@@ -580,6 +744,7 @@ public class WebOverlayController {
                     Intent i = new Intent(appContext, activity.getClass());
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                     appContext.startActivity(i);
+                    evalMain("window.onNativeOverlayOpenApp && window.onNativeOverlayOpenApp({silent:false});");
                 }
             });
         }

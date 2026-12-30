@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="납품알리미">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com https://dapi.kakao.com https://*.daumcdn.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:*; media-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -16,7 +17,8 @@
   <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}.visible{visibility:visible}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.inset-x-0{left:0;right:0}.-bottom-4{bottom:-1rem}.bottom-0{bottom:0}.left-3{left:.75rem}.right-3{right:.75rem}.top-0{top:0}.top-2{top:.5rem}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[52\]{z-index:52}.z-\[55\]{z-index:55}.z-\[60\]{z-index:60}.z-\[70\]{z-index:70}.order-1{order:1}.order-2{order:2}.order-3{order:3}.order-4{order:4}.col-span-1{grid-column:span 1/span 1}.col-span-2{grid-column:span 2/span 2}.col-span-4{grid-column:span 4/span 4}.col-span-full{grid-column:1/-1}.-mx-1{margin-left:-.25rem;margin-right:-.25rem}.-mx-2\.5{margin-left:-.625rem;margin-right:-.625rem}.-mx-3{margin-left:-.75rem;margin-right:-.75rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.ml-1{margin-left:.25rem}.mr-1{margin-right:.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.h-2{height:.5rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-64{height:16rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[96dvh\]{height:96dvh}.h-auto{height:auto}.max-h-56{max-height:14rem}.max-h-\[55vh\]{max-height:55vh}.max-h-\[70vh\]{max-height:70vh}.max-h-\[75vh\]{max-height:75vh}.max-h-\[92vh\]{max-height:92vh}.max-h-\[94dvh\]{max-height:94dvh}.max-h-\[94vh\]{max-height:94vh}.max-h-\[96vh\]{max-height:96vh}.min-h-0{min-height:0}.min-h-\[1rem\]{min-height:1rem}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-14{width:3.5rem}.w-2{width:.5rem}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-32{width:8rem}.w-36{width:9rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[1\.4rem\]{min-width:1.4rem}.min-w-\[110px\]{min-width:110px}.min-w-\[120px\]{min-width:120px}.min-w-\[140px\]{min-width:140px}.min-w-\[180px\]{min-width:180px}.min-w-\[58px\]{min-width:58px}.min-w-\[720px\]{min-width:720px}.min-w-\[90px\]{min-width:90px}.min-w-\[96px\]{min-width:96px}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.flex-shrink{flex-shrink:1}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%,to{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0,0,.2,1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.resize-y{resize:vertical}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.list-disc{list-style-type:disc}.list-none{list-style-type:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-\[1fr_auto\]{grid-template-columns:1fr auto}.grid-cols-\[auto_repeat\(4\2c minmax\(0\2c 1fr\)\)\]{grid-template-columns:auto repeat(4,minmax(0,1fr))}.grid-rows-2{grid-template-rows:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.space-y-0\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.125rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.125rem*var(--tw-space-y-reverse))}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.overscroll-contain{overscroll-behavior:contain}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.break-keep{word-break:keep-all}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-\[\#03C75A\]{--tw-border-opacity:1;border-color:rgb(3 199 90/var(--tw-border-opacity,1))}.border-\[\#03C75A\]\/40{border-color:rgba(3,199,90,.4)}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-amber-500\/30{border-color:rgba(245,158,11,.3)}.border-amber-500\/40{border-color:rgba(245,158,11,.4)}.border-amber-500\/50{border-color:rgba(245,158,11,.5)}.border-amber-500\/60{border-color:rgba(245,158,11,.6)}.border-amber-800{--tw-border-opacity:1;border-color:rgb(146 64 14/var(--tw-border-opacity,1))}.border-amber-900\/60{border-color:rgba(120,53,15,.6)}.border-emerald-500\/30{border-color:rgba(16,185,129,.3)}.border-emerald-500\/40{border-color:rgba(16,185,129,.4)}.border-emerald-500\/50{border-color:rgba(16,185,129,.5)}.border-indigo-500\/30{border-color:rgba(99,102,241,.3)}.border-indigo-500\/40{border-color:rgba(99,102,241,.4)}.border-neutral-800{--tw-border-opacity:1;border-color:rgb(38 38 38/var(--tw-border-opacity,1))}.border-orange-500\/40{border-color:rgba(249,115,22,.4)}.border-purple-500\/30{border-color:rgba(168,85,247,.3)}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-rose-500\/30{border-color:rgba(244,63,94,.3)}.border-rose-500\/40{border-color:rgba(244,63,94,.4)}.border-rose-500\/50{border-color:rgba(244,63,94,.5)}.border-sky-500\/30{border-color:rgba(14,165,233,.3)}.border-sky-500\/40{border-color:rgba(14,165,233,.4)}.border-sky-800{--tw-border-opacity:1;border-color:rgb(7 89 133/var(--tw-border-opacity,1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105/var(--tw-border-opacity,1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.border-slate-700\/60{border-color:rgba(51,65,85,.6)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.border-slate-800\/80{border-color:rgba(30,41,59,.8)}.border-teal-500\/30{border-color:rgba(20,184,166,.3)}.border-violet-500\/40{border-color:rgba(139,92,246,.4)}.border-violet-500\/50{border-color:rgba(139,92,246,.5)}.border-violet-800{--tw-border-opacity:1;border-color:rgb(91 33 182/var(--tw-border-opacity,1))}.bg-\[\#03C75A\]{--tw-bg-opacity:1;background-color:rgb(3 199 90/var(--tw-bg-opacity,1))}.bg-\[\#03C75A\]\/15{background-color:rgba(3,199,90,.15)}.bg-\[\#03C75A\]\/20{background-color:rgba(3,199,90,.2)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-amber-500\/10{background-color:rgba(245,158,11,.1)}.bg-amber-500\/15{background-color:rgba(245,158,11,.15)}.bg-amber-500\/20{background-color:rgba(245,158,11,.2)}.bg-amber-500\/5{background-color:rgba(245,158,11,.05)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-500\/10{background-color:rgba(16,185,129,.1)}.bg-emerald-500\/15{background-color:rgba(16,185,129,.15)}.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241/var(--tw-bg-opacity,1))}.bg-indigo-500\/15{background-color:rgba(99,102,241,.15)}.bg-indigo-500\/20{background-color:rgba(99,102,241,.2)}.bg-orange-500\/20{background-color:rgba(249,115,22,.2)}.bg-purple-500\/15{background-color:rgba(168,85,247,.15)}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-rose-500\/10{background-color:rgba(244,63,94,.1)}.bg-rose-500\/15{background-color:rgba(244,63,94,.15)}.bg-rose-500\/20{background-color:rgba(244,63,94,.2)}.bg-rose-950\/30{background-color:rgba(76,5,25,.3)}.bg-rose-950\/40{background-color:rgba(76,5,25,.4)}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233/var(--tw-bg-opacity,1))}.bg-sky-500\/10{background-color:rgba(14,165,233,.1)}.bg-sky-500\/15{background-color:rgba(14,165,233,.15)}.bg-sky-500\/20{background-color:rgba(14,165,233,.2)}.bg-slate-500{--tw-bg-opacity:1;background-color:rgb(100 116 139/var(--tw-bg-opacity,1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.bg-slate-700\/60{background-color:rgba(51,65,85,.6)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-800\/50{background-color:rgba(30,41,59,.5)}.bg-slate-800\/60{background-color:rgba(30,41,59,.6)}.bg-slate-800\/70{background-color:rgba(30,41,59,.7)}.bg-slate-800\/80{background-color:rgba(30,41,59,.8)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/40{background-color:rgba(15,23,42,.4)}.bg-slate-900\/50{background-color:rgba(15,23,42,.5)}.bg-slate-900\/60{background-color:rgba(15,23,42,.6)}.bg-slate-900\/95{background-color:rgba(15,23,42,.95)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-slate-950\/80{background-color:rgba(2,6,23,.8)}.bg-slate-950\/90{background-color:rgba(2,6,23,.9)}.bg-teal-500\/15{background-color:rgba(20,184,166,.15)}.bg-transparent{background-color:transparent}.bg-violet-500{--tw-bg-opacity:1;background-color:rgb(139 92 246/var(--tw-bg-opacity,1))}.bg-violet-500\/10{background-color:rgba(139,92,246,.1)}.bg-violet-500\/15{background-color:rgba(139,92,246,.15)}.bg-violet-500\/20{background-color:rgba(139,92,246,.2)}.bg-violet-500\/5{background-color:rgba(139,92,246,.05)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-emerald-950{--tw-gradient-from:#022c22 var(--tw-gradient-from-position);--tw-gradient-to:rgba(2,44,34,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-indigo-950{--tw-gradient-from:#1e1b4b var(--tw-gradient-from-position);--tw-gradient-to:rgba(30,27,75,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-rose-950{--tw-gradient-from:#4c0519 var(--tw-gradient-from-position);--tw-gradient-to:rgba(76,5,25,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-slate-900{--tw-gradient-to:rgba(15,23,42,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#0f172a var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.object-contain{-o-object-fit:contain;object-fit:contain}.p-0{padding:0}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-0\.5{padding-left:.125rem;padding-right:.125rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-0\.5{padding-bottom:.125rem}.pb-1{padding-bottom:.25rem}.pb-2{padding-bottom:.5rem}.pb-28{padding-bottom:7rem}.pb-3\.5{padding-bottom:.875rem}.pb-6{padding-bottom:1.5rem}.pl-1{padding-left:.25rem}.pl-4{padding-left:1rem}.pl-7{padding-left:1.75rem}.pr-0\.5{padding-right:.125rem}.pr-1{padding-right:.25rem}.pr-2{padding-right:.5rem}.pt-1{padding-top:.25rem}.pt-1\.5{padding-top:.375rem}.pt-2{padding-top:.5rem}.pt-2\.5{padding-top:.625rem}.pt-3{padding-top:.75rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.align-top{vertical-align:top}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[13px\]{font-size:13px}.text-\[15px\]{font-size:15px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-\[\#03C75A\]{--tw-text-opacity:1;color:rgb(3 199 90/var(--tw-text-opacity,1))}.text-\[\#5ef59a\]{--tw-text-opacity:1;color:rgb(94 245 154/var(--tw-text-opacity,1))}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199/var(--tw-text-opacity,1))}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229/var(--tw-text-opacity,1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254/var(--tw-text-opacity,1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252/var(--tw-text-opacity,1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248/var(--tw-text-opacity,1))}.text-neutral-400{--tw-text-opacity:1;color:rgb(163 163 163/var(--tw-text-opacity,1))}.text-neutral-500{--tw-text-opacity:1;color:rgb(115 115 115/var(--tw-text-opacity,1))}.text-neutral-600{--tw-text-opacity:1;color:rgb(82 82 82/var(--tw-text-opacity,1))}.text-orange-200{--tw-text-opacity:1;color:rgb(254 215 170/var(--tw-text-opacity,1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254/var(--tw-text-opacity,1))}.text-rose-100{--tw-text-opacity:1;color:rgb(255 228 230/var(--tw-text-opacity,1))}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211/var(--tw-text-opacity,1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.text-sky-100{--tw-text-opacity:1;color:rgb(224 242 254/var(--tw-text-opacity,1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253/var(--tw-text-opacity,1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.text-teal-300{--tw-text-opacity:1;color:rgb(94 234 212/var(--tw-text-opacity,1))}.text-violet-100{--tw-text-opacity:1;color:rgb(237 233 254/var(--tw-text-opacity,1))}.text-violet-200{--tw-text-opacity:1;color:rgb(221 214 254/var(--tw-text-opacity,1))}.text-violet-300{--tw-text-opacity:1;color:rgb(196 181 253/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/85{color:hsla(0,0%,100%,.85)}.underline{text-decoration-line:underline}.line-through{text-decoration-line:line-through}.accent-emerald-500{accent-color:#10b981}.opacity-40{opacity:.4}.opacity-45{opacity:.45}.opacity-60{opacity:.6}.opacity-65{opacity:.65}.opacity-75{opacity:.75}.opacity-90{opacity:.9}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.shadow-amber-500\/20{--tw-shadow-color:rgba(245,158,11,.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-500\/20{--tw-shadow-color:rgba(16,185,129,.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-rose-500\/20{--tw-shadow-color:rgba(244,63,94,.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-sky-500\/20{--tw-shadow-color:rgba(14,165,233,.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-violet-500\/20{--tw-shadow-color:rgba(139,92,246,.2);--tw-shadow:var(--tw-shadow-colored)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-amber-400\/30{--tw-ring-color:rgba(251,191,36,.3)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px)}.backdrop-blur,.backdrop-blur-md{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.selection\:bg-amber-500 ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.selection\:bg-amber-500 ::selection{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.selection\:text-slate-950 ::-moz-selection{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.selection\:text-slate-950 ::selection{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.selection\:bg-amber-500::-moz-selection{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.selection\:bg-amber-500::selection{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.selection\:text-slate-950::-moz-selection{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.selection\:text-slate-950::selection{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.hover\:bg-\[\#03C75A\]\/30:hover{background-color:rgba(3,199,90,.3)}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.hover\:bg-amber-500\/25:hover{background-color:rgba(245,158,11,.25)}.hover\:bg-amber-500\/30:hover{background-color:rgba(245,158,11,.3)}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.hover\:bg-emerald-500\/20:hover{background-color:rgba(16,185,129,.2)}.hover\:bg-indigo-400:hover{--tw-bg-opacity:1;background-color:rgb(129 140 248/var(--tw-bg-opacity,1))}.hover\:bg-indigo-500\/30:hover{background-color:rgba(99,102,241,.3)}.hover\:bg-rose-400:hover{--tw-bg-opacity:1;background-color:rgb(251 113 133/var(--tw-bg-opacity,1))}.hover\:bg-rose-500\/25:hover{background-color:rgba(244,63,94,.25)}.hover\:bg-rose-500\/30:hover{background-color:rgba(244,63,94,.3)}.hover\:bg-sky-400:hover{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105/var(--tw-bg-opacity,1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:bg-violet-400:hover{--tw-bg-opacity:1;background-color:rgb(167 139 250/var(--tw-bg-opacity,1))}.hover\:text-slate-200:hover{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.hover\:text-slate-950:hover{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.hover\:underline:hover{text-decoration-line:underline}.focus\:border-amber-500:focus{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.focus\:border-rose-400:focus{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:bg-indigo-400:active{--tw-bg-opacity:1;background-color:rgb(129 140 248/var(--tw-bg-opacity,1))}.active\:bg-slate-800:active{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:.4}.disabled\:opacity-60:disabled{opacity:.6}@media (min-width:400px){.min-\[400px\]\:inline{display:inline}}@media (min-width:640px){.sm\:static{position:static}.sm\:bottom-5{bottom:1.25rem}.sm\:left-auto{left:auto}.sm\:right-5{right:1.25rem}.sm\:top-auto{top:auto}.sm\:col-span-2{grid-column:span 2/span 2}.sm\:mx-0{margin-left:0;margin-right:0}.sm\:mb-4{margin-bottom:1rem}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:hidden{display:none}.sm\:h-3\.5{height:.875rem}.sm\:h-\[92vh\]{height:92vh}.sm\:w-3\.5{width:.875rem}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:flex-wrap{flex-wrap:wrap}.sm\:items-center{align-items:center}.sm\:gap-1{gap:.25rem}.sm\:gap-2\.5{gap:.625rem}.sm\:gap-3{gap:.75rem}.sm\:space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.sm\:whitespace-normal{white-space:normal}.sm\:rounded-3xl{border-radius:1.5rem}.sm\:p-3{padding:.75rem}.sm\:p-3\.5{padding:.875rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-0{padding-left:0;padding-right:0}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.sm\:py-2{padding-top:.5rem;padding-bottom:.5rem}.sm\:py-3{padding-top:.75rem;padding-bottom:.75rem}.sm\:py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.sm\:pb-24{padding-bottom:6rem}.sm\:pr-1{padding-right:.25rem}.sm\:pt-4{padding-top:1rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}}@media (min-width:768px){.md\:col-span-2{grid-column:span 2/span 2}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:order-none{order:0}.lg\:col-span-1{grid-column:span 1/span 1}.lg\:mt-0\.5{margin-top:.125rem}.lg\:block{display:block}.lg\:inline{display:inline}.lg\:hidden{display:none}.lg\:grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}.lg\:text-left{text-align:left}}.\[\&\>\*\]\:rounded-lg>*{border-radius:.5rem}.\[\&\>\*\]\:border>*{border-width:1px}.\[\&\>\*\]\:border-slate-700>*{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.\[\&\>\*\]\:py-2>*{padding-top:.5rem;padding-bottom:.5rem}.\[\&\>\*\]\:text-center>*{text-align:center}@media (min-width:640px){.sm\:\[\&\>\*\]\:border-0>*{border-width:0}.sm\:\[\&\>\*\]\:py-1>*{padding-top:.25rem;padding-bottom:.25rem}}.\[\&\>button\]\:py-2\.5>button{padding-top:.625rem;padding-bottom:.625rem}.\[\&\>button\]\:text-left>button{text-align:left}@media (min-width:640px){.sm\:\[\&\>button\]\:py-2>button{padding-top:.5rem;padding-bottom:.5rem}.sm\:\[\&\>button\]\:text-center>button{text-align:center}}</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet"></noscript>
   <style>
     html {
       overscroll-behavior-y: none;
@@ -102,7 +104,6 @@
       50% { opacity: 0.55; transform: scale(1.06); }
     }
   </style>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style id="delivery-tools-direct-css">
 #schoolList{gap:16px;align-items:stretch;min-width:0}#schoolList .dc-card{display:flex;flex-direction:column;min-width:0;padding:20px;border:1px solid #2d3e56;border-radius:20px;background:#111e31;box-shadow:0 5px 18px #02061725;backdrop-filter:none;opacity:1}@media (hover:hover) and (pointer:fine){#schoolList .dc-card:hover{border-color:#526b91;box-shadow:0 5px 18px #02061725}}#schoolList .dc-card[data-delivery-state=done]{background:#122729;border-color:#315b50}#schoolList .dc-near{border-color:#b99a56}
 .dc-state-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:13px;border-bottom:1px solid #2c3b50}.dc-state{display:inline-flex;padding:6px 9px;border-radius:8px;background:#27364b;color:#cbd6e6;font-size:12px;font-weight:700}.dc-state-ready{background:#283958;color:#c0d1ff}.dc-state-checking{background:#3c3422;color:#f1d391}.dc-state-done{background:#1b4036;color:#9be1bd}.dc-state-empty{background:#3e2b36;color:#f0bacd}.dc-progress{font-size:11px;color:#9eafc7;white-space:nowrap}
@@ -571,7 +572,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     <div id="deliveryView" class="space-y-3 sm:space-y-4">
 
     <!-- Naver Map Integration Banner (Destination Name includes Delivery Quantities!) -->
-    <section class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-900 border-2 border-emerald-500/50 rounded-2xl p-3 sm:p-4 shadow-xl space-y-3">
+    <section class="nk-legacy-navi bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-900 border-2 border-emerald-500/50 rounded-2xl p-3 sm:p-4 shadow-xl space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black bg-[#03C75A] text-slate-950 shadow shrink-0">N 내비 연동</span>
@@ -629,7 +630,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     </section>
 
     <!-- Quick Area / Course Mode Bar (Works even when preview iframe blocks GPS!) -->
-    <section class="bg-slate-900/95 border border-amber-500/30 rounded-2xl p-3 sm:p-3.5 shadow-lg space-y-2.5">
+    <section class="nk-legacy-area bg-slate-900/95 border border-amber-500/30 rounded-2xl p-3 sm:p-3.5 shadow-lg space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-500 text-slate-950">GPS 없이 수동 선택</span>
@@ -649,8 +650,8 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     </section>
 
     <!-- Summary & Controls Bar -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl">
-      <div class="grid grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-2.5 mb-3 sm:mb-4">
+    <section class="nk-legacy-stats bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl">
+      <div class="nk-legacy-stats-grid grid grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-2.5 mb-3 sm:mb-4">
         <div class="col-span-2 lg:col-span-1 order-1 lg:order-none bg-slate-800/80 rounded-xl p-2.5 sm:p-3 border border-slate-700/60">
           <div class="text-xs text-slate-400">전체 납품 원</div>
           <div class="text-xl font-black text-white mt-0.5"><span id="statCompleted">0</span> <span class="text-xs font-normal text-slate-400 whitespace-nowrap" id="statTotalSchools">/ 12곳 완료</span></div>
@@ -682,12 +683,12 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
       </div>
 
       <!-- Filter, Radius, and Sort Controls -->
-      <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pt-2 border-t border-slate-800/80">
+      <div class="nk-legacy-controls-row flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pt-2 border-t border-slate-800/80">
         <div class="hscroll items-center gap-1.5 w-full sm:w-auto -mx-3 px-3 sm:mx-0 sm:px-0" id="regionTabs">
           
         </div>
 
-        <div class="hscroll items-center gap-2 w-full sm:w-auto -mx-3 px-3 sm:mx-0 sm:px-0">
+        <div class="nk-legacy-extra-controls hscroll items-center gap-2 w-full sm:w-auto -mx-3 px-3 sm:mx-0 sm:px-0">
           <label for="radiusSelect" class="text-xs text-slate-400 font-medium">반경</label>
           <select id="radiusSelect" class="bg-slate-800 text-slate-200 text-xs font-semibold rounded-lg px-2.5 py-1.5 border border-slate-700 focus:outline-none focus:border-amber-500">
             <option value="150">150m 이내</option>
@@ -1650,200 +1651,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
 
   <dialog id="dcSavedDialog" aria-labelledby="dcSavedTitle"><h2 id="dcSavedTitle">저장 완료</h2><p id="dcSavedText"></p><form method="dialog"><button type="submit" autofocus>확인</button></form></dialog>
 <script>
-    const DEFAULT_SCHOOLS = [
-      {
-        id: 1,
-        order: 1,
-        regionGroup: '김포',
-        subRegion: '고촌읍',
-        name: '달빛유치원',
-        address: '경기도 김포시 고촌읍 태리로 261-6',
-        phone: '031-987-2730',
-        url: 'https://dalbit-k.gpoe.kr/dalbit-k/main.do',
-        lat: 37.59493971,
-        lng: 126.76163309,
-        q1: 0,
-        q2: 0,
-        q3: 111,
-        cardYellow: true
-      },
-      {
-        id: 2,
-        order: 2,
-        regionGroup: '김포',
-        subRegion: '고촌읍',
-        name: '시립한강리버시티어린이집',
-        address: '경기도 김포시 고촌읍 상미1로 7 (힐스테이트리버시티2단지)',
-        phone: '031-982-6339',
-        url: 'https://www.daycarekorea.com/child/daycare_detail.php?name=%EC%8B%9C%EB%A6%BD%ED%95%9C%EA%B0%95%EB%A6%AC%EB%B2%84%EC%8B%9C%ED%8B%B0%EC%96%B4%EB%A6%B0%EC%9D%B4%EC%A7%91&addcode=41570253',
-        lat: 37.62029269,
-        lng: 126.74696622,
-        q1: 10,
-        q2: 0,
-        q3: 0,
-        cardYellow: true
-      },
-      {
-        id: 3,
-        order: 3,
-        regionGroup: '김포',
-        subRegion: '풍무동',
-        name: '이화유치원',
-        address: '경기도 김포시 양도로 30 (풍무동)',
-        phone: '031-988-1907',
-        url: 'https://www.daycarekorea.com/child/kinder_detail.php?name=%EC%9D%B4%ED%99%94%EC%9C%A0%EC%B9%98%EC%9B%90&addcode=41570107',
-        lat: 37.60637642,
-        lng: 126.72575292,
-        q1: 0,
-        q2: 0,
-        q3: 49,
-        cardYellow: true
-      },
-      {
-        id: 4,
-        order: 4,
-        regionGroup: '김포',
-        subRegion: '풍무동',
-        name: '시립풍무어린이집',
-        address: '경기도 김포시 유현로 215 (풍무센트럴푸르지오)',
-        phone: '031-996-5615',
-        url: 'https://www.daycarekorea.com/child/daycare_detail.php?name=%EC%8B%9C%EB%A6%BD%ED%92%8D%EB%AC%B4%EC%96%B4%EB%A6%B0%EC%9D%B4%EC%A7%91&addcode=41570107',
-        lat: 37.6100042,
-        lng: 126.7282652,
-        q1: 0,
-        q2: 60,
-        q3: 29,
-        cardYellow: true
-      },
-      {
-        id: 5,
-        order: 5,
-        regionGroup: '김포',
-        subRegion: '감정동',
-        name: '시립감정헤센어린이집',
-        address: '경기도 김포시 감정로 87 (감정센트럴헤센1단지)',
-        phone: '031-997-1012',
-        url: 'https://www.daycarekorea.com/child/daycare_detail.php?name=%EC%8B%9C%EB%A6%BD%EA%B0%90%EC%A0%95%ED%97%A4%EC%84%BC%EC%96%B4%EB%A6%B0%EC%9D%B4%EC%A7%91&addcode=41570105',
-        lat: 37.61446051,
-        lng: 126.70429399,
-        q1: 11,
-        q2: 0,
-        q3: 0,
-        cardYellow: true
-      },
-      {
-        id: 6,
-        order: 6,
-        regionGroup: '김포',
-        subRegion: '운양동',
-        name: '홀리키즈어린이집',
-        address: '경기도 김포시 김포한강11로 287 (운양동, 풍경마을대림e편한세상)',
-        phone: '031-998-1230',
-        url: 'https://www.daycarekorea.com/child/daycare_detail.php?name=%ED%99%80%EB%A6%AC%ED%82%A4%EC%A6%88%EC%96%B4%EB%A6%B0%EC%9D%B4%EC%A7%91&addcode=41570103',
-        lat: 37.65635293,
-        lng: 126.68158513,
-        q1: 0,
-        q2: 0,
-        q3: 13,
-        cardYellow: true
-      },
-      {
-        id: 7,
-        order: 7,
-        regionGroup: '김포',
-        subRegion: '대곶면',
-        name: '시립대곶어린이집',
-        address: '경기도 김포시 대곶면 율생중앙로 15 (율생리 422-3)',
-        phone: '031-987-2130',
-        url: 'https://www.daycarekorea.com/child/daycare_detail.php?name=%EC%8B%9C%EB%A6%BD%EB%8C%80%EA%B3%B6%EC%96%B4%EB%A6%B0%EC%9D%B4%EC%A7%91&addcode=41570340',
-        lat: 37.64962306,
-        lng: 126.58288433,
-        q1: 12,
-        q2: 14,
-        q3: 16,
-        cardYellow: true
-      },
-      {
-        id: 8,
-        order: 8,
-        regionGroup: '고양',
-        subRegion: '주엽동',
-        name: '문촌초병설유치원',
-        address: '경기도 고양시 일산서구 주엽로 168 (문촌초등학교)',
-        phone: '031-912-0148',
-        url: 'https://www.daycarekorea.com/child/kinder_detail.php?name=%EB%AC%B8%EC%B4%88%EB%93%B1%ED%95%99%EA%B5%90%EB%B3%91%EC%84%A4%EC%9C%A0%EC%B9%98%EC%9B%90&addcode=41287102',
-        lat: 37.67335534,
-        lng: 126.76045979,
-        q1: 0,
-        q2: 0,
-        q3: 15,
-        cardYellow: true
-      },
-      {
-        id: 9,
-        order: 9,
-        regionGroup: '고양',
-        subRegion: '마두동',
-        name: '고양시립마두어린이집',
-        address: '경기도 고양시 일산동구 일산로 271 (마두동)',
-        phone: '031-906-3566',
-        url: 'https://www.daycarekorea.com/child/daycare_detail.php?name=%EA%B3%A0%EC%96%91%EC%8B%9C%EB%A6%BD%EB%A7%88%EB%91%90%EC%96%B4%EB%A6%B0%EC%9D%B4%EC%A7%91&addcode=41285105',
-        lat: 37.66008878,
-        lng: 126.7864418,
-        q1: 0,
-        q2: 0,
-        q3: 17,
-        cardYellow: true
-      },
-      {
-        id: 10,
-        order: 10,
-        regionGroup: '고양',
-        subRegion: '백석동',
-        name: '평화몬테소리어린이집',
-        address: '경기도 고양시 일산동구 강촌로 114 (백석동, 백송마을5단지)',
-        phone: '031-905-2929',
-        url: 'https://www.daycarekorea.com/child/daycare_detail.php?name=%ED%8F%89%ED%99%94%EB%AA%AC%ED%85%8C%EC%86%8C%EB%A6%AC%EC%96%B4%EB%A6%B0%EC%9D%B4%EC%A7%91&addcode=41285106',
-        lat: 37.65039386,
-        lng: 126.78624293,
-        q1: 0,
-        q2: 8,
-        q3: 10,
-        cardYellow: true
-      },
-      {
-        id: 11,
-        order: 11,
-        regionGroup: '고양',
-        subRegion: '장항동',
-        name: '고양시립아름어린이집',
-        address: '경기도 고양시 일산동구 월드고양로 19 (장항동, 킨텍스원시티)',
-        phone: '031-815-7004',
-        url: 'https://www.daycarekorea.com/child/daycare_detail.php?name=%EA%B3%A0%EC%96%91%EC%8B%9C%EB%A6%BD%EC%95%84%EB%A6%84%EC%96%B4%EB%A6%B0%EC%9D%B4%EC%A7%91&addcode=41285104',
-        lat: 37.66280088,
-        lng: 126.74815597,
-        q1: 10,
-        q2: 9,
-        q3: 0,
-        cardYellow: true
-      },
-      {
-        id: 12,
-        order: 12,
-        regionGroup: '고양',
-        subRegion: '향동동',
-        name: '고양시립누리숲어린이집',
-        address: '경기도 고양시 덕양구 향기로 77 (향동동)',
-        phone: '02-3158-0584',
-        url: 'https://www.daycarekorea.com/child/daycare_detail.php?name=%EA%B3%A0%EC%96%91%EC%8B%9C%EB%A6%BD%EB%88%84%EB%A6%AC%EC%88%B2%EC%96%B4%EB%A6%B0%EC%9D%B4%EC%A7%91&addcode=41281132',
-        lat: 37.5966186,
-        lng: 126.89109107,
-        q1: 13,
-        q2: 0,
-        q3: 10,
-        cardYellow: true
-      }
-    ];
+    const DEFAULT_SCHOOLS = [];
 
     let SCHOOLS = JSON.parse(JSON.stringify(DEFAULT_SCHOOLS));
     let completedMap = {};
@@ -1866,20 +1674,85 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     let watchGen = 0;
     let gpsErrCount = 0;
     let gpsHadFix = false;
+    let gpsHadPreciseFix = false;
+    let gpsPreciseTimeoutCount = 0;
     let gpsUseLowAccuracy = false;
     let gpsLowAccSince = 0;
     let gpsLastFixAt = 0;
     let gpsStartedAt = 0;
     let gpsLastRecoverAt = 0;
+    let gpsStaleWatchdog = null;
+    let gpsLastListRenderAt = 0;
+    let gpsDeferredRenderTimer = null;
+    let gpsNearEnterStreak = new Map();
     let gpsBgActive = false;
     let capBgWatcherStarting = false;
     let gpsRetryTimer = null;
     let userAccuracy = null;   // meters, null = manual or unknown accuracy
     let wakeLockWanted = false;
     const SCHOOLS_KEY = 'entercoding_schools_v3';
+    const MAX_SCHOOL_ID_KEY = 'nk_max_school_id_v1';
+
+    // 경량 공용 이벤트 버스 (확장 모듈 간 MutationObserver/훅 충돌 제거)
+    window.nkHooks = window.nkHooks || {
+      _m: Object.create(null),
+      on(ev, fn) {
+        if (!ev || typeof fn !== 'function') return;
+        const arr = this._m[ev] || (this._m[ev] = []);
+        if (!arr.includes(fn)) arr.push(fn);
+      },
+      off(ev, fn) {
+        const arr = this._m[ev];
+        if (!arr) return;
+        const i = arr.indexOf(fn);
+        if (i >= 0) arr.splice(i, 1);
+      },
+      emit(ev, ...args) {
+        const arr = this._m[ev];
+        if (!arr || !arr.length) return;
+        for (const fn of arr.slice()) {
+          try { fn(...args); } catch (e) { console.warn('[nkHooks:' + ev + ']', e); }
+        }
+      }
+    };
 
     function escapeHtml(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function safeHttpUrl(raw, fallback = 'https://map.kakao.com') {
+      const s = String(raw || '').trim();
+      if (/^https?:\/\//i.test(s)) return s;
+      return fallback;
+    }
+    function isAllowedBackendUrl(raw, fallback = '') {
+      const s = String(raw || '').trim().replace(/\/+$/, '');
+      if (!s) return fallback;
+      try {
+        const u = new URL(s);
+        if (u.protocol !== 'https:') return fallback;
+        const allowedHosts = new Set(['newkids-bot.onrender.com', location.hostname]);
+        if (!allowedHosts.has(u.hostname)) return fallback;
+        return u.href.replace(/\/+$/, '');
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function recordMaxSchoolId(id) {
+      const n = Number(id) || 0;
+      if (n <= 0) return;
+      try {
+        const prev = Number(localStorage.getItem(MAX_SCHOOL_ID_KEY) || 0) || 0;
+        if (n > prev) localStorage.setItem(MAX_SCHOOL_ID_KEY, String(n));
+      } catch (e) {}
+    }
+    function pruneDailyLog(logObj) {
+      if (!logObj || typeof logObj !== 'object') return {};
+      const cutoff = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+      const out = {};
+      Object.keys(logObj).forEach(dk => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dk) && dk >= cutoff) out[dk] = logObj[dk];
+      });
+      return out;
     }
 
     // ---- quantities: 학생용 1~4단계 (q1..q4) + 단계별 교사용 (t1..t4) ----
@@ -2025,7 +1898,7 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
     }
     function saveState() {
       const saved=persistEntries([[SCHOOLS_KEY,SCHOOLS],['entercoding_completed_v1',completedMap],['entercoding_coords_v1',customCoords]],'원 정보');
-      if(saved){scheduleSync();if(typeof window.nkOnSaveState==='function'){try{window.nkOnSaveState();}catch(e){}}}return saved;
+      if(saved){scheduleSync();if(typeof window.nkOnSaveState==='function'){try{window.nkOnSaveState();}catch(e){}}if(window.nkHooks)window.nkHooks.emit('stateChanged','schools');}return saved;
     }
 
     function buildQuantityLabel(school) {
@@ -2217,11 +2090,27 @@ header div:has(> #openItemsModalBtn):has(> #openImportModalBtn):has(> #openEditM
 }
     
     document.addEventListener('click', (e) => {
-      const a = e.target.closest('a[data-nmap]'); if (!a) return;
-      const appUrl = a.getAttribute('data-nmap'); if (!appUrl) return;
-      if (!IS_ANDROID && !IS_IOS) return; // PC: 기본 동작(웹 새 창)
-      e.preventDefault();
-      openNaverMapApp(appUrl, a.getAttribute('href'));
+      const target = e.target instanceof Element ? e.target : e.target?.parentElement;
+      const a = target?.closest('a'); if (!a) return;
+      const isNavBtn = a.matches('[data-pk-navi],[data-pkd-navi],[data-dw-navi],[data-action="naver-speech"],#hudNaverAppLink,#hudNaverNaviLink,#modalNaverAppLink,#modalKakaoNavLink,[data-map-purpose="navigation"]');
+      if (isNavBtn) return;
+      const appUrl = a.getAttribute('data-nmap') || '';
+      const href = a.getAttribute('href') || '';
+      const isViewLink = a.matches('[data-map-purpose="view"],#hudNaverWebLink,#modalNaverWebLink,#geoNaverCheck') || !!appUrl;
+      let isExternalMapView = false;
+      if (!isViewLink && href && !/^(?:nmap:\/\/navigation|kakaomap:\/\/route)/i.test(href)) {
+        try {
+          const u = new URL(href, location.href);
+          if (['map.naver.com', 'map.kakao.com', 'maps.kakao.com'].includes(u.hostname) && !/\/(?:directions|navigation|link\/to)(?:\/|$)/i.test(u.pathname)) {
+            isExternalMapView = true;
+          }
+        } catch (_) {}
+      }
+      if (!isViewLink && !isExternalMapView) return;
+      if (appUrl && (IS_ANDROID || IS_IOS || window.AndroidOverlay || window.DeliveryNative) && e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        openNaverMapApp(appUrl, href);
+      }
     }, true);
 
     function updateHudPanel(school) {
@@ -2612,6 +2501,16 @@ function speakSchoolQuantity(school, opts = {}) {
     function openArrivalModal(schoolId, isAutoArrival) {
       const school = SCHOOLS.find(s => s.id === schoolId);
       if (!school) return;
+      if (isAutoArrival) {
+        const curModal = document.getElementById('arrivalModal');
+        if (curModal && !curModal.classList.contains('hidden') && activeModalSchoolId && activeModalSchoolId !== school.id) {
+          if (typeof sendSchoolArrivalNotification === 'function') {
+            sendSchoolArrivalNotification(school, distanceToSchool(school));
+          }
+          showToast(`📍 근처 도착: ${school.name} (알림으로도 안내했습니다)`);
+          return;
+        }
+      }
       activeModalSchoolId = school.id;
       const prodEl = document.getElementById('modalProductLabel'); if (prodEl) prodEl.textContent = productLabel(school);
 
@@ -2671,7 +2570,7 @@ function speakSchoolQuantity(school, opts = {}) {
           };
         }
       }
-      document.getElementById('modalDetailLink').href = school.url || 'https://map.kakao.com';
+      document.getElementById('modalDetailLink').href = safeHttpUrl(school.url, 'https://map.kakao.com');
       document.getElementById('modalNaverAppLink').href = buildNaverNaviSchemeUrl(school);
       { const el = document.getElementById('modalNaverWebLink'); el.href = buildNaverWebUrl(school); el.setAttribute('data-nmap', buildNaverMapAppUrl(school)); }
       document.getElementById('modalKakaoNavLink').href = `https://map.kakao.com/link/search/${encodeURIComponent(school.address || school.name)}`;
@@ -2727,7 +2626,8 @@ function speakSchoolQuantity(school, opts = {}) {
       }
 
       // Automatically wake up from Blackout standby when arrival modal opens
-      document.getElementById('blackoutOverlay').classList.add('hidden');
+      if (typeof stopBlackoutMode === 'function') stopBlackoutMode();
+      else document.getElementById('blackoutOverlay').classList.add('hidden');
       document.getElementById('arrivalModal').classList.remove('hidden');
       if (typeof window.nkOnArrivalModalOpen === 'function') {
         try { window.nkOnArrivalModalOpen(school); } catch (e) {}
@@ -2816,8 +2716,9 @@ function speakSchoolQuantity(school, opts = {}) {
       const container = document.getElementById('schoolList');
 
       const enriched = SCHOOLS.map(s => ({ ...s, dist: distanceToSchool(s), noCoords: !hasCoords(getSchoolCoords(s)) }));
-      // GPS accuracy check: do not auto-popup on a rough or unknown GPS fix (manual area mode stays allowed)
-      const accuracyOk = gpsUiState === 'manual' || (userAccuracy !== null && userAccuracy <= Math.max(150, radiusMeters));
+      // GPS accuracy check: tighten upper bound so wide radius (e.g. 500m) does not fire on cell-tower jumps
+      const maxAutoAcc = Math.min(150, Math.max(60, Math.round(radiusMeters * 0.6)));
+      const accuracyOk = gpsUiState === 'manual' || (userAccuracy !== null && userAccuracy <= maxAutoAcc);
 
       if (userLat !== null && userLng !== null) {
         const pendingWithDist = enriched.filter(s => !completedMap[s.id] && s.dist !== null && (typeof isSchoolHiddenInPopupToday !== 'function' || !isSchoolHiddenInPopupToday(s)));
@@ -2839,8 +2740,17 @@ function speakSchoolQuantity(school, opts = {}) {
           document.getElementById('nearestOpenModalBtn').onclick = () => openArrivalModal(nearest.id, false);
 
           if (nearest.dist <= radiusMeters && accuracyOk && !autoShownSet[nearest.id]) {
-            autoShownSet[nearest.id] = true;
-            openArrivalModal(nearest.id, true);
+            const needStreak = gpsUiState !== 'manual' && userAccuracy !== null && userAccuracy > 45;
+            const prevStreak = gpsNearEnterStreak.get(nearest.id) || 0;
+            const nextStreak = prevStreak + 1;
+            gpsNearEnterStreak.set(nearest.id, nextStreak);
+            if (!needStreak || nextStreak >= 2) {
+              autoShownSet[nearest.id] = true;
+              gpsNearEnterStreak.delete(nearest.id);
+              openArrivalModal(nearest.id, true);
+            }
+          } else {
+            gpsNearEnterStreak.delete(nearest.id);
           }
         } else {
           banner.classList.add('hidden');
@@ -2848,7 +2758,7 @@ function speakSchoolQuantity(school, opts = {}) {
         if (typeof checkPickupProximity === 'function' && PICKUPS) checkPickupProximity(radiusMeters, accuracyOk);
         // Re-arm the auto popup once the driver has clearly left a school (>1km), so a later return alerts again
         enriched.forEach(s => {
-          if (s.dist !== null && s.dist > Math.max(1000, radiusMeters * 3)) delete autoShownSet[s.id];
+          if (s.dist !== null && s.dist > Math.max(1000, radiusMeters * 3)) { delete autoShownSet[s.id]; gpsNearEnterStreak.delete(s.id); }
         });
       }
 
@@ -2910,11 +2820,11 @@ function speakSchoolQuantity(school, opts = {}) {
         if (!isDone && fOps.reason) memoDisplayParts.push(`사유: ${fOps.reason}`);
         if (!isDone && fOps.revisitDate) memoDisplayParts.push(`지정일: ${fOps.revisitDate}`);
         return `
-          <article class="delivery-card dc-card ${isNear&&!isDone?'dc-near':''}" data-school-card="${s.id}" data-delivery-state="${dcState}">
+          <article class="delivery-card dc-card ${isNear&&!isDone?'dc-near':''}" data-school-card="${escapeHtml(String(s.id))}" data-delivery-state="${dcState}">
             <div class="dc-state-row"><span class="dc-state dc-state-${dcState}">${escapeHtml(dcLabel)}</span><span class="dc-progress">품목 확인 <strong>${dcProgress.done}/${dcProgress.total}</strong></span></div>
-            <div class="dc-identity"><div class="dc-meta"><span class="dc-order">${s.order}</span><span>${escapeHtml(s.regionGroup||'')} · ${escapeHtml(s.subRegion||'')}</span>${isNear&&!isDone?'<span class="dc-tag">근처 도착</span>':''}${typeof activeNaviSchoolId!=='undefined'&&activeNaviSchoolId===s.id&&!isDone?'<span class="dc-tag">길안내 중</span>':''}</div><div class="dc-name-row"><button type="button" class="dc-name" data-action="popup" data-id="${s.id}"><h3>${escapeHtml(s.name)}</h3></button>${s.dist!==null?`<span class="dc-distance">${formatDistance(s.dist)}</span>`:''}</div><p class="dc-address">${escapeHtml(s.address||'주소 미등록')}${s.noCoords?' · 위치 미등록':''}</p><p class="dc-product">${escapeHtml(productLabel(s))}</p>${(phoneCleaned || pendingPk.length) ? `<div class="dc-contact-row">${phoneCleaned ? `<a href="tel:${escapeHtml(phoneCleaned)}" class="dc-phone-chip">📞 ${escapeHtml(s.phone)}</a>` : ''}${pendingPk.length ? `<span class="dc-pickup-pill">↩️ 회수·추가 ${pendingPk.length}건</span>` : ''}</div>` : ''}${memoDisplayParts.length ? `<div class="dc-memo-line">${escapeHtml(memoDisplayParts.join(' · '))}</div>` : ''}</div>
-            <div class="dc-quantities"><div class="dc-quantity-heading"><div><span>납품 수량</span><strong>합계 ${total}개</strong>${teacherTotal(s)?`<small>교사 ${teacherTotal(s)}개 포함</small>`:''}</div><button type="button" class="dc-button dc-edit" data-action="edit-quantity" data-id="${s.id}">수량 수정</button></div>${isMulti(s)?`<div class="dc-product-table">${productTableHtml(s,false)}</div>`:`<div class="dc-step-grid">${STEPS.map(renderStepPill).join('')}</div>`}<div class="dc-extras">${normalizeExtras(s.extras).map(x=>`<span>${escapeHtml(x.name)}${x.qty?' · '+x.qty:''}</span>`).join('')}</div>${isDone&&dcProgress.done<dcProgress.total?`<p class="dc-unchecked">미확인 품목 ${dcProgress.total-dcProgress.done}건</p>`:''}</div>
-            <div class="dc-actions"><div class="dc-primary-actions"><a href="${buildNaverNaviSchemeUrl(s)}" target="_top" class="dc-button dc-navigate" data-action="naver-speech" data-id="${s.id}">길안내 시작</a><button type="button" class="dc-button dc-complete" data-action="toggle-done" data-id="${s.id}">${isDone?'완료 취소':'납품 완료'}</button></div><div class="dc-secondary-actions"><button type="button" class="dc-button dc-secondary" data-action="popup" data-id="${s.id}">상세·품목 확인</button><button type="button" class="dc-button dc-secondary" data-action="memo-edit" data-id="${s.id}">📝 메모·상태</button><a ${naverMapAttrs(s)} class="dc-button dc-secondary">지도 보기</a><button type="button" class="dc-button dc-secondary" data-action="calibrate" data-id="${s.id}" title="현재 GPS 위치를 이 원의 도착 좌표로 저장">위치 저장</button></div></div>
+            <div class="dc-identity"><div class="dc-meta"><span class="dc-order">${escapeHtml(String(s.order ?? ''))}</span><span>${escapeHtml(s.regionGroup||'')} · ${escapeHtml(s.subRegion||'')}</span>${isNear&&!isDone?'<span class="dc-tag">근처 도착</span>':''}${typeof activeNaviSchoolId!=='undefined'&&activeNaviSchoolId===s.id&&!isDone?'<span class="dc-tag">길안내 중</span>':''}</div><div class="dc-name-row"><button type="button" class="dc-name" data-action="popup" data-id="${escapeHtml(String(s.id))}"><h3>${escapeHtml(s.name)}</h3></button>${s.dist!==null?`<span class="dc-distance">${formatDistance(s.dist)}</span>`:''}</div><p class="dc-address">${escapeHtml(s.address||'주소 미등록')}${s.noCoords?' · 위치 미등록':''}</p><p class="dc-product">${escapeHtml(productLabel(s))}</p>${(phoneCleaned || pendingPk.length) ? `<div class="dc-contact-row">${phoneCleaned ? `<a href="tel:${escapeHtml(phoneCleaned)}" class="dc-phone-chip">📞 ${escapeHtml(s.phone)}</a>` : ''}${pendingPk.length ? `<span class="dc-pickup-pill">↩️ 회수·추가 ${pendingPk.length}건</span>` : ''}</div>` : ''}${memoDisplayParts.length ? `<div class="dc-memo-line">${escapeHtml(memoDisplayParts.join(' · '))}</div>` : ''}</div>
+            <div class="dc-quantities"><div class="dc-quantity-heading"><div><span>납품 수량</span><strong>합계 ${total}개</strong>${teacherTotal(s)?`<small>교사 ${teacherTotal(s)}개 포함</small>`:''}</div><button type="button" class="dc-button dc-edit" data-action="edit-quantity" data-id="${escapeHtml(String(s.id))}">수량 수정</button></div>${isMulti(s)?`<div class="dc-product-table">${productTableHtml(s,false)}</div>`:`<div class="dc-step-grid">${STEPS.map(renderStepPill).join('')}</div>`}<div class="dc-extras">${normalizeExtras(s.extras).map(x=>`<span>${escapeHtml(x.name)}${x.qty?' · '+x.qty:''}</span>`).join('')}</div>${isDone&&dcProgress.done<dcProgress.total?`<p class="dc-unchecked">미확인 품목 ${dcProgress.total-dcProgress.done}건</p>`:''}</div>
+            <div class="dc-actions"><div class="dc-primary-actions"><a href="${buildNaverNaviSchemeUrl(s)}" target="_top" class="dc-button dc-navigate" data-action="naver-speech" data-id="${escapeHtml(String(s.id))}">길안내 시작</a><button type="button" class="dc-button dc-complete" data-action="toggle-done" data-id="${escapeHtml(String(s.id))}">${isDone?'완료 취소':'납품 완료'}</button></div><div class="dc-secondary-actions"><button type="button" class="dc-button dc-secondary" data-action="popup" data-id="${escapeHtml(String(s.id))}">상세·품목 확인</button><button type="button" class="dc-button dc-secondary" data-action="memo-edit" data-id="${escapeHtml(String(s.id))}">📝 메모·상태</button><a ${naverMapAttrs(s)} class="dc-button dc-secondary">지도 보기</a><button type="button" class="dc-button dc-secondary" data-action="calibrate" data-id="${escapeHtml(String(s.id))}" title="현재 GPS 위치를 이 원의 도착 좌표로 저장">위치 저장</button></div></div>
           </article>
         `;
       }).join('');
@@ -3005,6 +2915,10 @@ function speakSchoolQuantity(school, opts = {}) {
       }
       gpsErrCount = 0;
       gpsHadFix = true;
+      if (acc !== null && acc <= 150) {
+        gpsHadPreciseFix = true;
+        gpsPreciseTimeoutCount = 0;
+      }
       gpsLastFixAt = now;
       userLat = latNum;
       userLng = lngNum;
@@ -3016,7 +2930,8 @@ function speakSchoolQuantity(school, opts = {}) {
         }
       }
       const radius = parseInt(document.getElementById('radiusSelect')?.value, 10) || 300;
-      const rough = userAccuracy === null || userAccuracy > Math.max(150, radius);
+      const maxAutoAcc = Math.min(150, Math.max(60, Math.round(radius * 0.6)));
+      const rough = userAccuracy === null || userAccuracy > maxAutoAcc;
       const accLabel = userAccuracy !== null ? `±${userAccuracy}m` : '정확도 확인 중';
       const msg = sourceTag === 'bg'
         ? (rough
@@ -3029,13 +2944,40 @@ function speakSchoolQuantity(school, opts = {}) {
       if (typeof nkHandleOverlayProximityOnPositionChange === 'function') {
         try { nkHandleOverlayProximityOnPositionChange(radius, !rough); } catch (e) {}
       }
-      renderList();
+      // 2단계 완료 확인 중이거나 2.5초 이내 연속 GPS 틱일 때는 거리 텍스트만 패치해 버튼 파괴·발열 방지
+      const hasConfirmActive = !!document.querySelector('[data-confirm-unchecked="1"], [data-confirm-pickups="1"]');
+      const updateDistancesInPlace = () => {
+        SCHOOLS.forEach(s => {
+          const dEl = document.querySelector(`[data-school-card="${s.id}"] .dc-distance`);
+          const dist = distanceToSchool(s);
+          if (dEl && dist !== null) dEl.textContent = formatDistance(dist);
+        });
+        if (typeof updateBgMediaAndPip === 'function') {
+          try { updateBgMediaAndPip(SCHOOLS.map(s => ({ ...s, dist: distanceToSchool(s) })), radius); } catch (e) {}
+        }
+      };
+      if (hasConfirmActive || (now - gpsLastListRenderAt) < 2500) {
+        updateDistancesInPlace();
+        if (!gpsDeferredRenderTimer) {
+          gpsDeferredRenderTimer = setTimeout(() => {
+            gpsDeferredRenderTimer = null;
+            if (!document.querySelector('[data-confirm-unchecked="1"], [data-confirm-pickups="1"]')) {
+              gpsLastListRenderAt = Date.now();
+              renderList();
+              if (typeof currentView !== 'undefined' && currentView === 'pickup' && typeof renderPickups === 'function') renderPickups();
+            }
+          }, 2600);
+        }
+      } else {
+        gpsLastListRenderAt = now;
+        renderList();
+        if (typeof currentView !== 'undefined' && currentView === 'pickup' && typeof renderPickups === 'function') {
+          renderPickups();
+        }
+      }
       if (typeof updateNaviLockBanner === 'function') updateNaviLockBanner();
       if (typeof window.nkOnGpsPositionUpdated === 'function') {
         try { window.nkOnGpsPositionUpdated(userLat, userLng, userAccuracy, radius); } catch (e) {}
-      }
-      if (typeof currentView !== 'undefined' && currentView === 'pickup' && typeof renderPickups === 'function') {
-        renderPickups();
       }
       // 실내/지하주차장 타임아웃으로 저정확도 모드에 내려간 뒤 30초 이상 지나면 고정밀 위성 모드로 자동 복귀 시도
       if (sourceTag === 'web' && !gpsBgActive && gpsUseLowAccuracy && gpsLowAccSince && (now - gpsLowAccSince >= 30000)) {
@@ -3110,9 +3052,10 @@ function speakSchoolQuantity(school, opts = {}) {
       const now = Date.now();
       if (isCapacitorBgGeoAvailable()) {
         const missingWatcher = !gpsBgActive || !capBgWatcherId;
-        const fixStale = gpsLastFixAt > 0
-          ? (now - gpsLastFixAt) > 60000
-          : (gpsStartedAt > 0 && (now - gpsStartedAt) > 30000);
+        // 정상 정차(distanceFilter:15)에서는 콜백이 없어도 워처가 살아 있으므로 과도한 재시작 방지
+        const fixStale = missingWatcher || (gpsLastFixAt > 0
+          ? (now - gpsLastFixAt) > 180000
+          : (gpsStartedAt > 0 && (now - gpsStartedAt) > 45000));
         if (!missingWatcher && !fixStale) return false;
         if (capBgWatcherStarting || (gpsLastRecoverAt && (now - gpsLastRecoverAt) < 20000)) return false;
         gpsLastRecoverAt = now;
@@ -3214,11 +3157,21 @@ function speakSchoolQuantity(school, opts = {}) {
             showToast(reasonMsg);
             return;
           }
-          // TIMEOUT / POSITION_UNAVAILABLE: 첫 타임아웃 발생 시 저전력/네트워크 위치 모드로 전환해 초기 위치를 확보하되 30초 후 고정밀 복귀 허용
+          // TIMEOUT / POSITION_UNAVAILABLE: 위성 콜드스타트 중 과도한 watch 리셋 방지 (2회 연속 타임아웃 시 전환/재시작)
           gpsErrCount++;
-          if (!gpsHadFix && !gpsUseLowAccuracy && gpsErrCount >= 1) {
+          if (highAccuracy) {
+            gpsPreciseTimeoutCount++;
+            if (!gpsHadPreciseFix && gpsPreciseTimeoutCount < 2) {
+              setGpsUi('weak', gpsHadFix
+                ? '정밀 위성 신호 탐색 중... 현재 위치 기준으로 계속 안내합니다'
+                : '위성·네트워크 위치 신호 검색 중... 잠시만 기다려 주세요');
+              return;
+            }
+          }
+          if (!gpsHadPreciseFix && !gpsUseLowAccuracy && gpsPreciseTimeoutCount >= 2) {
             gpsUseLowAccuracy = true;
             gpsLowAccSince = Date.now();
+            gpsPreciseTimeoutCount = 0;
           } else if (gpsUseLowAccuracy && gpsErrCount >= 3) {
             gpsUseLowAccuracy = false;
             gpsLowAccSince = 0;
@@ -3231,12 +3184,12 @@ function speakSchoolQuantity(school, opts = {}) {
           const retryGen = watchGen;
           gpsRetryTimer = setTimeout(() => {
             if (gpsActive && !gpsBgActive && retryGen === watchGen) startWatchPosition();
-          }, 1200);
+          }, 1800);
         },
         {
           enableHighAccuracy: highAccuracy,
           maximumAge: highAccuracy ? 5000 : 30000,
-          timeout: highAccuracy ? 8000 : 10000
+          timeout: highAccuracy ? 18000 : 12000
         }
       );
     }
@@ -3244,12 +3197,16 @@ function speakSchoolQuantity(school, opts = {}) {
     function stopGpsTracking(silent) {
       gpsActive = false;
       clearCurrentWatch();
+      if (gpsStaleWatchdog) { clearInterval(gpsStaleWatchdog); gpsStaleWatchdog = null; }
+      if (gpsDeferredRenderTimer) { clearTimeout(gpsDeferredRenderTimer); gpsDeferredRenderTimer = null; }
       stopNativeBgGeolocation();
       userAccuracy = null;
       gpsLastFixAt = 0;
       gpsLowAccSince = 0;
       gpsStartedAt = 0;
       gpsLastRecoverAt = 0;
+      gpsHadPreciseFix = false;
+      gpsPreciseTimeoutCount = 0;
       setGpsUi('off', '실시간 GPS 추적이 일시 중지되었습니다.');
       if (!silent) showToast('실시간 GPS 위치 추적을 중지했습니다.');
     }
@@ -3269,11 +3226,22 @@ function speakSchoolQuantity(school, opts = {}) {
       gpsActive = true;
       gpsErrCount = 0;
       gpsHadFix = false;
+      gpsHadPreciseFix = false;
+      gpsPreciseTimeoutCount = 0;
       gpsUseLowAccuracy = false;
       gpsLowAccSince = 0;
       gpsLastFixAt = 0;
       gpsStartedAt = Date.now();
       gpsLastRecoverAt = 0;
+      if (gpsStaleWatchdog) clearInterval(gpsStaleWatchdog);
+      gpsStaleWatchdog = setInterval(() => {
+        if (!gpsActive || gpsUiState === 'manual') return;
+        const staleMs = gpsBgActive ? 180000 : 45000;
+        const refAt = gpsLastFixAt || gpsStartedAt;
+        if (refAt && (Date.now() - refAt) > staleMs) {
+          recoverGpsAfterResume('watchdog');
+        }
+      }, 35000);
       document.querySelectorAll('.quick-loc-btn').forEach(b => { b.className = QUICK_BTN_CLASS; });
       activeQuickLabel = null;
       setGpsUi('searching', 'GPS 위치 신호 검색 중... (위성 + Wi-Fi/기지국 동시 탐색)');
@@ -3331,9 +3299,14 @@ function speakSchoolQuantity(school, opts = {}) {
       }
     }
 
+    function stopBlackoutMode() {
+      if (keepAliveTimer) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
+      document.getElementById('blackoutOverlay')?.classList.add('hidden');
+    }
+
     document.getElementById('enterBlackoutBtn').addEventListener('click', enterBlackoutMode);
     document.getElementById('blackoutOverlay').addEventListener('click', () => {
-      document.getElementById('blackoutOverlay').classList.add('hidden');
+      stopBlackoutMode();
       showToast('절전 블랙화면 대기 모드를 종료했습니다.');
     });
 
@@ -3458,17 +3431,16 @@ function speakSchoolQuantity(school, opts = {}) {
       openGeoModal(school.id, { autoSearch: true });
     });
 
-    document.getElementById('restoreDefaultDataBtn')?.addEventListener('click', () => {
-      SCHOOLS = JSON.parse(JSON.stringify(DEFAULT_SCHOOLS));
-      const defaultIds = new Set(DEFAULT_SCHOOLS.map(s => String(s.id)));
-      Object.keys(completedMap).forEach(k => { if (!defaultIds.has(k)) delete completedMap[k]; });
-      Object.keys(customCoords).forEach(k => { if (!defaultIds.has(k)) delete customCoords[k]; });
-      Object.keys(autoShownSet).forEach(k => { if (!defaultIds.has(k)) delete autoShownSet[k]; });
-      currentCursorIndex = 0;
-      saveState();
-      renderEditModalList();
-      renderList();
-      showToast('업로드된 사진의 초기 12개 원 데이터로 복원했습니다.');
+    document.getElementById('restoreDefaultDataBtn')?.addEventListener('click', async () => {
+      if (typeof syncUser !== 'undefined' && syncUser && typeof syncPullAll === 'function') {
+        showToast('☁️ 서버에서 최신 납품 원 목록을 다시 불러오는 중...');
+        await syncPullAll();
+        renderEditModalList();
+        renderList();
+        showToast('서버의 최신 납품 원 목록으로 복원했습니다.');
+        return;
+      }
+      showToast('공유 로그인 후 서버에서 최신 원 목록을 불러올 수 있습니다. (보안상 기본 내장 개인정보는 제거되었습니다)');
     });
 
     document.getElementById('resetAllCompletedBtn').addEventListener('click', () => {
@@ -3519,6 +3491,9 @@ function speakSchoolQuantity(school, opts = {}) {
       markSchoolCompletion(targetId, true);
       renderList();
       closeArrivalModal();
+      if (typeof openPopupModeWithScreenOff === 'function') {
+        try { openPopupModeWithScreenOff(); } catch (_) {}
+      }
       if (typeof window.nkLaunchNextPendingAfterComplete === 'function') {
         window.nkLaunchNextPendingAfterComplete();
       }
@@ -3769,7 +3744,14 @@ function speakSchoolQuantity(school, opts = {}) {
       }
       return { group, sub };
     }
-    function nextSchoolId() { return SCHOOLS.reduce((m, s) => Math.max(m, Number(s.id) || 0), 0) + 1; }
+    function nextSchoolId() {
+      const curMax = SCHOOLS.reduce((m, s) => Math.max(m, Number(s.id) || 0), 0);
+      let stored = 0;
+      try { stored = Number(localStorage.getItem(MAX_SCHOOL_ID_KEY) || 0) || 0; } catch (e) {}
+      const next = Math.max(curMax, stored) + 1;
+      recordMaxSchoolId(next);
+      return next;
+    }
     function qtyFields(src) {
       const o = {};
       STEPS.forEach(n => { o['q' + n] = toQty(src && src['q' + n]); o['t' + n] = toQty(src && src['t' + n]); });
@@ -4018,6 +4000,14 @@ function speakSchoolQuantity(school, opts = {}) {
     // ---------- map pin confirm modal ----------
     let geoState = { schoolId: null, picked: null, lat: null, lng: null, map: null, marker: null, onDone: null };
     async function ensureLeaflet() {
+      if (!document.querySelector('link[data-nk-leaflet-css]')) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        link.crossOrigin = '';
+        link.setAttribute('data-nk-leaflet-css', '1');
+        document.head.appendChild(link);
+      }
       await loadScriptOnce('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', () => !!window.L);
     }
     async function showGeoMap(lat, lng) {
@@ -4173,36 +4163,63 @@ function speakSchoolQuantity(school, opts = {}) {
         }
         collectEditModalInputs();
         SCHOOLS = SCHOOLS.filter(x => x.id !== id);
-        delete completedMap[id]; delete customCoords[id]; delete autoShownSet[id];
-        saveState(); renderEditModalList(); renderList();
+        delete completedMap[id]; delete customCoords[id]; delete autoShownSet[id]; delete itemChecks[id];
+        recordMaxSchoolId(id);
+        saveItemChecks(); saveState(); renderEditModalList(); renderList();
         showToast(`${s.name}을(를) 목록에서 삭제했습니다.`);
       }
     });
 
     // ---------- photo storage (IndexedDB) ----------
     let _idbConnPromise = null;
+    try { if (navigator.storage && typeof navigator.storage.persist === 'function') navigator.storage.persist().catch(() => {}); } catch (e) {}
     function idb() {
       if (_idbConnPromise) return _idbConnPromise;
       _idbConnPromise = new Promise((resolve, reject) => {
+        let settled = false;
         const req = indexedDB.open('entercoding_files', 1);
         req.onupgradeneeded = () => {
           if (!req.result.objectStoreNames.contains('files')) req.result.createObjectStore('files');
+        };
+        req.onblocked = () => {
+          _idbConnPromise = null;
+          if (!settled) { settled = true; reject(new Error('IndexedDB blocked')); }
         };
         req.onsuccess = () => {
           const db = req.result;
           db.onversionchange = () => { try { db.close(); } catch (e) {} _idbConnPromise = null; };
           db.onclose = () => { _idbConnPromise = null; };
-          resolve(db);
+          if (!settled) { settled = true; resolve(db); }
         };
-        req.onerror = () => { _idbConnPromise = null; reject(req.error); };
+        req.onerror = () => { _idbConnPromise = null; if (!settled) { settled = true; reject(req.error); } };
       });
       return _idbConnPromise;
     }
-    async function idbPut(key, val) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put(val, key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
-    async function idbGet(key) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('files', 'readonly'); const r = tx.objectStore('files').get(key); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-    async function idbDel(key) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').delete(key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+    async function idbRun(mode, op, _retried = false) {
+      let db;
+      try { db = await idb(); } catch (err) { _idbConnPromise = null; throw err; }
+      try {
+        return await new Promise((res, rej) => {
+          const tx = db.transaction('files', mode);
+          let out;
+          const r = op(tx.objectStore('files'));
+          if (r && 'onsuccess' in r) r.onsuccess = () => { out = r.result; };
+          tx.oncomplete = () => res(out);
+          tx.onerror = () => rej(tx.error || new Error('IndexedDB tx error'));
+          tx.onabort = () => rej(tx.error || new Error('IndexedDB tx aborted'));
+        });
+      } catch (err) {
+        if (!_retried && err && /InvalidStateError|closed|VersionError/i.test(String(err.name || err.message || ''))) {
+          _idbConnPromise = null;
+          return idbRun(mode, op, true);
+        }
+        throw err;
+      }
+    }
+    async function idbPut(key, val) { return idbRun('readwrite', (st) => st.put(val, key)); }
+    async function idbGet(key) { return idbRun('readonly', (st) => st.get(key)); }
+    async function idbDel(key) { return idbRun('readwrite', (st) => st.delete(key)); }
     async function showStoredSheetPhoto() {}
-    showStoredSheetPhoto();
 
     async function resizeImage(file, maxSide = 1800, quality = 0.85) {
       const url = URL.createObjectURL(file);
@@ -4259,7 +4276,10 @@ function speakSchoolQuantity(school, opts = {}) {
       return geminiGenerate(body);
     }
     function getAiProxyUrl() {
-      try { return String(SETTINGS.aiProxyUrl || localStorage.getItem('entercoding_ai_proxy_url') || '').trim(); } catch (e) { return ''; }
+      try {
+        const raw = String(SETTINGS.aiProxyUrl || localStorage.getItem('entercoding_ai_proxy_url') || '').trim();
+        return isAllowedBackendUrl(raw, '');
+      } catch (e) { return ''; }
     }
     function hasGeminiCapability() {
       return !!(SETTINGS.geminiKey || getAiProxyUrl());
@@ -4921,7 +4941,8 @@ function speakSchoolQuantity(school, opts = {}) {
         }
       });
       if (mode === 'replace') {
-        oldList.filter(s => !used.has(s.id)).forEach(s => { delete completedMap[s.id]; delete customCoords[s.id]; });
+        oldList.filter(s => !used.has(s.id)).forEach(s => { recordMaxSchoolId(s.id); delete completedMap[s.id]; delete customCoords[s.id]; delete itemChecks[s.id]; });
+        saveItemChecks();
       }
       SCHOOLS = nextList;
       if (document.getElementById('importResetDone').checked) {
@@ -4929,9 +4950,6 @@ function speakSchoolQuantity(school, opts = {}) {
         SCHOOLS.forEach(s => { if (s && s.fieldOps) { s.fieldOps.completedAt = null; if (s.fieldOps.deliveryStatus === '완료') s.fieldOps.deliveryStatus = '대기'; } });
       }
       currentCursorIndex = 0;
-      if (importPhotoBlob) {
-        try { await idbPut('sheetPhoto', { blob: importPhotoBlob, at: Date.now() }); showStoredSheetPhoto(); } catch (e) {}
-      }
       saveState();
       renderList();
       // geocode new schools without coordinates
@@ -5257,7 +5275,7 @@ function speakSchoolQuantity(school, opts = {}) {
       const isSync = !!(p.worksTaskId || p.source === 'works-api' || p.source === 'works');
       if (!isSync) return false;
       if (p.excludedReason === 'workphone_order') return true;
-      if (![p.title, p.worksContent, p.worksSummary].some(pkIsWorkPhoneText)) return false;
+      if (![p.title, p.rawTitle, p.worksContent, p.worksSummary].some(pkIsWorkPhoneText)) return false;
       return !pkIsAllowedWorkPhoneContent([p.title, p.rawTitle, p.tag, p.prefix, p.category], p.title, p.worksContent, p.type);
     }
     function pkIsSyncDisallowedType(p) {
@@ -5265,8 +5283,11 @@ function speakSchoolQuantity(school, opts = {}) {
       const isSync = !!(p.worksTaskId || p.source === 'works-api' || p.source === 'works');
       if (!isSync) return false;
       if (p.excludedReason === 'disallowed_type') return true;
-      const t = String(p.type || '').trim();
-      return !!t && !PK_ALLOWED_SYNC_TYPES.includes(t);
+      let t = String(p.type || '').trim();
+      if (!t && typeof worksTypeFromTitle === 'function') {
+        t = String(worksTypeFromTitle(p.title, p.worksContent || '') || '').trim();
+      }
+      return !t || !PK_ALLOWED_SYNC_TYPES.includes(t);
     }
     function pkIsSampleTask(t) {
       if (!t || typeof t !== 'object') return false;
@@ -5316,7 +5337,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
     function savePickups() {
       const saved=persistEntries([[PICKUPS_KEY,PICKUPS]],'회수·추가 납품');
-      if(saved&&typeof scheduleSync==='function')scheduleSync();return saved;
+      if(saved){if(typeof scheduleSync==='function')scheduleSync();if(window.nkHooks)window.nkHooks.emit('stateChanged','pickups');}return saved;
     }
     function newPickupId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
@@ -6357,10 +6378,14 @@ function speakSchoolQuantity(school, opts = {}) {
       const box = document.getElementById('pkList');
       if (!list.length) {
         box.innerHTML = `<div class="md:col-span-2 text-center text-sm text-slate-400 bg-[#132136] border border-dashed border-[#344760] rounded-2xl p-6">${PICKUPS.some(pkInMode) ? '조건에 맞는 할 일이 없습니다.' : pkMode === 'extra' ? '아직 추가 납품 할 일이 없습니다.<br>웍스에 <strong class="text-amber-300">[추가]·[교구]·[A/S] 또는 직접 등록한 납품 할 일</strong>이 생기면 자동으로 들어옵니다.' : '아직 회수·반품 할 일이 없습니다.<br>웍스에 <strong class="text-amber-300">[회수]·[반품] 또는 직접 등록한 할 일</strong>이 생기면 자동으로 들어옵니다.'}</div>`;
+        if (window.nkHooks) window.nkHooks.emit('pickupsRendered', []);
         return;
       }
       const wfLabels = { scheduled: '방문 예정', moving: '이동 중', arrived: '현장 도착', hold: '보류', revisit: '재방문 필요', contact: '연락 필요' };
+      const nowD = new Date();
+      const todayIso = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
       box.innerHTML = list.map(({ p, dist }) => {
+        const pidEsc = escapeHtml(String(p.id ?? ''));
         const s = pkLinkedSchool(p); const c = pkCoords(p); const ok = hasCoords(c);
         const ds = pkDueState(p);
         const isExtra = pkGroupOf(p) === 'extra';
@@ -6413,8 +6438,14 @@ function speakSchoolQuantity(school, opts = {}) {
             memoParts.push(`원문: ${p.title}`);
           }
         }
+        const compactTags = [];
+        if (!p.done) {
+          if (p.due === todayIso) compactTags.push('<span class="dc-tag">오늘 예정</span>');
+          if (!ok) compactTags.push('<span class="dc-tag dc-tag-warn">위치 미등록</span>');
+          if (p.worksTaskId && p.worksAssigneePending) compactTags.push('<span class="dc-tag">담당자 반영 중</span>');
+        }
         return `
-        <article class="dc-card ${!p.done && ds === 'over' ? 'dc-near' : ''}" data-pk-card="${p.id}" data-delivery-state="${pkState}">
+        <article class="dc-card ${!p.done && ds === 'over' ? 'dc-near' : ''}" data-pk-card="${pidEsc}" data-delivery-state="${pkState}">
           <div class="dc-state-row">
             <span class="dc-state dc-state-${pkState}">${escapeHtml(stateLabel)}</span>
             <span class="dc-progress">${progressHtml}</span>
@@ -6427,10 +6458,11 @@ function speakSchoolQuantity(school, opts = {}) {
               ${ds === 'over' && !p.done ? '<span class="dc-tag dc-tag-warn">기한 경과</span>' : ds === 'soon' && !p.done ? '<span class="dc-tag">기한 임박</span>' : ''}
               ${p.worksTaskId ? (p.worksSyncPending ? '<span class="dc-tag dc-tag-warn">웍스 대기</span>' : `<span class="dc-tag">${p.worksClosedRemote ? '웍스 완료' : '🔗 웍스'}</span>`) : ''}
               ${dupCnt ? `<span class="dc-tag">중복 ${dupCnt}건 병합</span>` : ''}
-              <span class="nk-pk-meta-tags"></span>
+              <span class="nk-pk-meta-tags">${compactTags.join('')}</span>
+              <span class="nk-pk-course-slot"></span>
             </div>
             <div class="dc-name-row">
-              <button type="button" class="dc-name" data-pk-detail="${p.id}"><h3>${escapeHtml(s ? s.name : (p.school || '원 이름 없음'))}</h3></button>
+              <button type="button" class="dc-name" data-pk-detail="${pidEsc}"><h3>${escapeHtml(s ? s.name : (p.school || '원 이름 없음'))}</h3></button>
               ${dist !== null ? `<span class="dc-distance">${formatDistance(dist)}</span>` : ''}
             </div>
             <p class="dc-address">${escapeHtml(addrText)}${!ok ? ' · 위치 미등록' : ''}${s ? ` · 정규 납품 원${delivered ? '(완료)' : ''}` : ''}</p>
@@ -6445,7 +6477,7 @@ function speakSchoolQuantity(school, opts = {}) {
                 <strong>${totalDisplay > 0 ? `합계 ${totalDisplay}개` : '수량 미등록'}</strong>
                 ${fqs.length ? `<small>완료 ${handled}/${target}개</small>` : ''}
               </div>
-              <button type="button" class="dc-button dc-edit" data-pk-edit="${p.id}">내용 수정</button>
+              <button type="button" class="dc-button dc-edit" data-pk-edit="${pidEsc}">내용 수정</button>
             </div>
             ${fqs.length
               ? `<div class="pk-qty-grid">${fqs.map(q => `<div class="dc-step ${Number(q.done) >= Number(q.qty) && Number(q.qty) > 0 ? 'pk-step-done' : ''}"><span>${escapeHtml(q.label)}</span><strong>${q.qty}</strong><small>${Math.min(Math.max(0, Number(q.qty) || 0), Math.max(0, Number(q.done) || 0))}/${q.qty}</small></div>`).join('')}</div>`
@@ -6453,20 +6485,21 @@ function speakSchoolQuantity(school, opts = {}) {
           </div>
           <div class="dc-actions">
             <div class="dc-primary-actions">
-              ${ok ? `<a href="${pkNaviUrl(p)}" target="_top" data-pk-navi="${p.id}" class="dc-button dc-navigate">길안내 시작</a>`
-                   : `<button type="button" data-pk-geo="${p.id}" class="dc-button dc-navigate dc-geo-needed">위치 찾기</button>`}
-              <button type="button" data-pk-done="${p.id}" class="dc-button dc-complete">${p.done ? '완료 취소' : isExtra ? '납품 완료' : '처리 완료'}</button>
+              ${ok ? `<a href="${pkNaviUrl(p)}" target="_top" data-pk-navi="${pidEsc}" class="dc-button dc-navigate">길안내 시작</a>`
+                   : `<button type="button" data-pk-geo="${pidEsc}" class="dc-button dc-navigate dc-geo-needed">위치 찾기</button>`}
+              <button type="button" data-pk-done="${pidEsc}" class="dc-button dc-complete">${p.done ? '완료 취소' : isExtra ? '납품 완료' : '처리 완료'}</button>
             </div>
             <div class="dc-secondary-actions">
-              <button type="button" data-pk-detail="${p.id}" class="dc-button dc-secondary">상세 보기</button>
-              <button type="button" data-return-workflow="${p.id}" class="dc-button dc-secondary" ${p.done ? 'disabled' : ''}>${p.done ? '완료됨' : (wfText || '상태 · 메모') + ' · 변경'}</button>
+              <button type="button" data-pk-detail="${pidEsc}" class="dc-button dc-secondary">상세 보기</button>
+              <button type="button" data-return-workflow="${pidEsc}" class="dc-button dc-secondary" ${p.done ? 'disabled' : ''}>${p.done ? '완료됨' : (wfText || '상태 · 메모') + ' · 변경'}</button>
               ${ok ? `<a ${naverMapAttrs(pkPseudo(p))} class="dc-button dc-secondary">지도 보기</a>`
-                   : `<button type="button" data-pk-geo="${p.id}" class="dc-button dc-secondary">위치 등록</button>`}
-              <button type="button" data-partial-check="${p.id}" class="dc-button dc-secondary" ${p.done ? 'disabled' : ''}>일부 완료 체크</button>
+                   : `<button type="button" data-pk-geo="${pidEsc}" class="dc-button dc-secondary">위치 등록</button>`}
+              <button type="button" data-partial-check="${pidEsc}" class="dc-button dc-secondary" ${p.done ? 'disabled' : ''}>일부 완료 체크</button>
             </div>
           </div>
         </article>`;
       }).join('');
+      if (window.nkHooks) window.nkHooks.emit('pickupsRendered', list.map(x => x.p));
     }
     function pkToggleDone(id, opts = {}) {
       const p = PICKUPS.find(x => x.id === id); if (!p) return;
@@ -6627,14 +6660,14 @@ function speakSchoolQuantity(school, opts = {}) {
           ${row('완료 시각', p.done ? pkFmtTime(p.doneAt) : '')}
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-          ${ok ? `<a href="${pkNaviUrl(p)}" target="_top" data-pkd-navi="${p.id}" class="col-span-2 py-3 rounded-xl bg-[#5578df] hover:bg-indigo-400 text-white text-center font-extrabold text-xs sm:text-sm">길안내 시작 (자동 팝업)</a>`
-               : `<button type="button" data-pk-geo="${p.id}" class="col-span-2 py-3 rounded-xl bg-[#3a311d] border border-[#756134] text-[#f7d58b] font-extrabold text-xs sm:text-sm">📍 위치 찾기</button>`}
+          ${ok ? `<a href="${pkNaviUrl(p)}" target="_top" data-pkd-navi="${escapeHtml(String(p.id))}" class="col-span-2 py-3 rounded-xl bg-[#5578df] hover:bg-indigo-400 text-white text-center font-extrabold text-xs sm:text-sm">길안내 시작 (자동 팝업)</a>`
+               : `<button type="button" data-pk-geo="${escapeHtml(String(p.id))}" class="col-span-2 py-3 rounded-xl bg-[#3a311d] border border-[#756134] text-[#f7d58b] font-extrabold text-xs sm:text-sm">📍 위치 찾기</button>`}
           <a ${naverMapAttrs(pkPseudo(p))} class="py-2.5 rounded-xl bg-[#1b2b41] text-[#bfcee2] border border-[#354b68] text-center">지도 보기</a>
           <a href="https://map.kakao.com/link/search/${encodeURIComponent(addr || (s ? s.name : p.school) || '')}" target="_blank" rel="noopener" class="py-2.5 rounded-xl bg-[#1b2b41] text-[#bfcee2] border border-[#354b68] text-center">카카오맵</a>
           <button type="button" data-pkd-speak class="py-2.5 rounded-xl bg-[#1b2b41] text-[#bfcee2] border border-[#354b68]">🔊 읽어 주기</button>
-          <button type="button" data-pk-edit="${p.id}" class="py-2.5 rounded-xl bg-[#2a3d5b] text-[#dce7ff] border border-[#526c91]">내용 수정</button>
+          <button type="button" data-pk-edit="${escapeHtml(String(p.id))}" class="py-2.5 rounded-xl bg-[#2a3d5b] text-[#dce7ff] border border-[#526c91]">내용 수정</button>
         </div>
-        <button type="button" data-pk-done="${p.id}" class="w-full py-3.5 rounded-xl text-sm font-extrabold border ${p.done ? 'bg-slate-800 text-slate-300 border-slate-700' : 'bg-[#25463d] hover:bg-emerald-800/70 text-[#b7e8d3] border-[#456c5d]'}">${p.done ? '완료 취소' : `✓ ${pkDoneLabel(p.type)} 완료`}</button>`;
+        <button type="button" data-pk-done="${escapeHtml(String(p.id))}" class="w-full py-3.5 rounded-xl text-sm font-extrabold border ${p.done ? 'bg-slate-800 text-slate-300 border-slate-700' : 'bg-[#25463d] hover:bg-emerald-800/70 text-[#b7e8d3] border-[#456c5d]'}">${p.done ? '완료 취소' : `✓ ${pkDoneLabel(p.type)} 완료`}</button>`;
     }
     document.getElementById('pkDetailModal').addEventListener('click', (e) => {
       if (e.target.id === 'pkDetailModal' || e.target.closest('[data-pkd-close]')) { closePkDetail(); return; }
@@ -6679,7 +6712,7 @@ function speakSchoolQuantity(school, opts = {}) {
 
 
     // ---- 네이버웍스 할 일 연동 (뉴키즈봇 서버 경유 + 사용자 직접 등록 할 일 자동 인식) ----
-    var WORKS_BOT_URL = (function () { try { return (localStorage.getItem('entercoding_works_bot_url') || 'https://newkids-bot.onrender.com').replace(/\/+$/, ''); } catch (e) { return 'https://newkids-bot.onrender.com'; } })();
+    var WORKS_BOT_URL = (function () { try { return isAllowedBackendUrl(localStorage.getItem('entercoding_works_bot_url'), 'https://newkids-bot.onrender.com'); } catch (e) { return 'https://newkids-bot.onrender.com'; } })();
     var worksFetching = false, worksLastFetchAt = 0;
     function worksInfo(kind, text) {
       const el = document.getElementById('pkWorksInfo'); if (!el) return;
@@ -7468,7 +7501,7 @@ function speakSchoolQuantity(school, opts = {}) {
           <div class="flex items-center gap-2 rounded-xl px-2.5 py-2 border ${p.done ? 'bg-slate-900/60 border-slate-800 opacity-60' : 'bg-slate-950/80 border-rose-500/30'}">
             <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold border ${PK_TYPE_CLASS[p.type] || PK_TYPE_CLASS['기타']}">${escapeHtml(p.type)}</span>
             <span class="flex-1 min-w-0 text-sm font-bold ${p.done ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(p.items || p.title)}${p.memo ? `<span class="block text-[11px] font-medium text-sky-200">📝 ${escapeHtml(p.memo)}</span>` : ''}${p.worksSummary ? `<span class="block text-[11px] font-medium text-emerald-200">✨ ${escapeHtml(p.worksSummary)}</span>` : ''}</span>
-            <button type="button" data-pk-done="${p.id}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-extrabold ${p.done ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-rose-500 text-white'}">${p.done ? '취소' : '✓ 완료'}</button>
+            <button type="button" data-pk-done="${escapeHtml(String(p.id))}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-extrabold ${p.done ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-rose-500 text-white'}">${p.done ? '취소' : '✓ 완료'}</button>
           </div>`).join('')}</div>`;
     }
     document.getElementById('modalPickups').addEventListener('click', (e) => { const d = e.target.closest('[data-pk-done]'); if (d) pkToggleDone(d.getAttribute('data-pk-done')); });
@@ -7487,7 +7520,7 @@ function speakSchoolQuantity(school, opts = {}) {
           <div class="text-lg font-black text-amber-200 leading-snug ${p.done ? 'line-through' : ''}">${escapeHtml(p.items || p.title)}</div>
           ${p.memo ? `<div class="text-xs text-sky-200">📝 ${escapeHtml(p.memo)}</div>` : ''}
           ${p.worksSummary ? `<div class="text-xs text-emerald-200">✨ ${escapeHtml(p.worksSummary)}</div>` : ''}
-          <button type="button" data-pk-done="${p.id}" class="w-full py-3 rounded-xl text-sm font-extrabold ${p.done ? 'bg-slate-800 text-slate-300' : 'bg-rose-500 text-white'}">${p.done ? '↺ 완료 취소' : '✓ 완료'}</button>
+          <button type="button" data-pk-done="${escapeHtml(String(p.id))}" class="w-full py-3 rounded-xl text-sm font-extrabold ${p.done ? 'bg-slate-800 text-slate-300' : 'bg-rose-500 text-white'}">${p.done ? '↺ 완료 취소' : '✓ 완료'}</button>
         </div>`).join('');
     }
     function checkPickupProximity(radiusMeters, accuracyOk) {
@@ -7502,19 +7535,23 @@ function speakSchoolQuantity(school, opts = {}) {
         if (d > Math.max(1000, radiusMeters * 3)) { delete pkShownSet[p.id]; return; }
         if (d <= radiusMeters && !pkShownSet[p.id]) near.push(p);
       });
-      if (!near.length || !document.getElementById('arrivalModal').classList.contains('hidden') || !document.getElementById('pkAlertModal').classList.contains('hidden')) return;
-      // group by place (same school name)
+      if (!near.length) return;
       const key = normName(near[0].school);
       const group = PICKUPS.filter(p => !p.done && !pkIsHiddenDup(p) && (typeof isPickupHiddenInPopupToday !== 'function' || !isPickupHiddenInPopupToday(p)) && normName(p.school) === key);
       group.forEach(p => { pkShownSet[p.id] = true; });
-      pkAlertIds = group.map(p => p.id);
-      renderPkAlert();
-      document.getElementById('blackoutOverlay').classList.add('hidden');
-      document.getElementById('pkAlertModal').classList.remove('hidden');
-      playArrivalChime();
       if (typeof sendPickupArrivalNotification === 'function') {
         try { sendPickupArrivalNotification(group, pkDistance(near[0])); } catch (e) {}
       }
+      if (!document.getElementById('arrivalModal').classList.contains('hidden') || !document.getElementById('pkAlertModal').classList.contains('hidden')) {
+        showToast(`📍 근처 회수·추가 도착: ${pkGuessFullName(near[0].school)}`);
+        return;
+      }
+      pkAlertIds = group.map(p => p.id);
+      renderPkAlert();
+      if (typeof stopBlackoutMode === 'function') stopBlackoutMode();
+      else document.getElementById('blackoutOverlay').classList.add('hidden');
+      document.getElementById('pkAlertModal').classList.remove('hidden');
+      playArrivalChime();
       if (voiceEnabled) {
         try {
           const text =
@@ -7577,6 +7614,8 @@ function speakSchoolQuantity(school, opts = {}) {
     var syncLastAt = null, syncPullTimer = null, syncRenderTimer = null, syncPulling = null, syncConflictResolve = null;
     var syncRemoteQueue = [], syncWatchTimer = null, syncLastSubscribeAt = 0;
     var syncDeltaTimer = null, syncDeltaPulling = false, syncMaxUpdatedAt = '';
+    var syncPushGen = 0, syncLastFullPullAt = 0, syncBackoffMs = 8000;
+    var syncKeyEditGen = Object.create(null);
     var SYNC_CLIENT_ID = (function () {
       try {
         let v = localStorage.getItem('entercoding_client_id');
@@ -7639,6 +7678,14 @@ function speakSchoolQuantity(school, opts = {}) {
     // 두 기기가 같은 원 정보를 동시에 바꿨을 때 원 전체를 한쪽으로 덮어쓰지 않고
     // 마지막 동기화본(base)과 비교해 각자 바꾼 항목만 합칩니다. (fieldOps는 한 단계 더 깊게 합침)
     // 예) A폰 '납품 완료(완료 시각)' + B폰 '메모 수정' → 둘 다 유지
+    function syncMergeMap3(baseObj, lv, rv) {
+      const b = (baseObj && typeof baseObj === 'object' && !Array.isArray(baseObj)) ? baseObj : {};
+      const out = { ...rv };
+      Object.keys(lv).forEach(k => { if (stableStr(lv[k]) !== stableStr(b[k])) out[k] = lv[k]; });
+      Object.keys(b).forEach(k => { if (!(k in lv) && stableStr(rv[k]) === stableStr(b[k])) delete out[k]; });
+      return out;
+    }
+
     function syncMerge3(baseStr, local, remote) {
       if (!local || typeof local !== 'object' || !remote || typeof remote !== 'object' || Array.isArray(local) || Array.isArray(remote)) return local;
       let base = null;
@@ -7651,9 +7698,15 @@ function speakSchoolQuantity(school, opts = {}) {
         if (key === 'fieldOps' && lv && rv && typeof lv === 'object' && typeof rv === 'object') {
           const b2 = (bv && typeof bv === 'object') ? bv : {};
           const f = { ...rv };
-          Object.keys(lv).forEach(k2 => { if (stableStr(lv[k2]) !== stableStr(b2[k2])) f[k2] = lv[k2]; });
+          Object.keys(lv).forEach(k2 => {
+            if (stableStr(lv[k2]) === stableStr(b2[k2])) return;
+            if ((k2 === 'delivered' || k2 === 'fieldLoad') && lv[k2] && rv[k2] && typeof lv[k2] === 'object' && typeof rv[k2] === 'object' && !Array.isArray(lv[k2])) {
+              f[k2] = syncMergeMap3(b2[k2], lv[k2], rv[k2]);
+            } else {
+              f[k2] = lv[k2];
+            }
+          });
           Object.keys(b2).forEach(k2 => { if (!(k2 in lv) && stableStr(rv[k2]) === stableStr(b2[k2])) delete f[k2]; });
-          // 완료 정보는 한 묶음으로: 더 최근에 상태를 바꾼 쪽의 완료 상태/시각을 함께 씁니다.
           const lAt = Number(lv.updatedAt) || 0, rAt = Number(rv.updatedAt) || 0;
           const src = lAt >= rAt ? lv : rv;
           if (stableStr(lv.deliveryStatus) !== stableStr(rv.deliveryStatus) || stableStr(lv.completedAt) !== stableStr(rv.completedAt)) {
@@ -7661,6 +7714,10 @@ function speakSchoolQuantity(school, opts = {}) {
           }
           f.updatedAt = Math.max(lAt, rAt) || f.updatedAt;
           out.fieldOps = f;
+          return;
+        }
+        if (key === 'fieldLoad' && lv && rv && typeof lv === 'object' && typeof rv === 'object' && !Array.isArray(lv)) {
+          out.fieldLoad = syncMergeMap3(bv, lv, rv);
           return;
         }
         out[key] = lv;
@@ -7718,34 +7775,37 @@ function speakSchoolQuantity(school, opts = {}) {
         else if (kind === 'pickup') pickups.push(v);
       });
       PICKUPS = pickups.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-      try { localStorage.setItem(PICKUPS_KEY, JSON.stringify(PICKUPS)); } catch (e) {}
       const list = [];
       order.forEach(id => { const s = schools[String(id)]; if (s && !list.includes(s)) list.push(s); });
       Object.keys(schools).sort((a, b) => Number(a) - Number(b)).forEach(id => { if (!list.includes(schools[id])) list.push(schools[id]); });
       SCHOOLS = list;
+      SCHOOLS.forEach(s => recordMaxSchoolId(s && s.id));
       completedMap = done; customCoords = coords; itemChecks = checks;
-      try {
-        localStorage.setItem(SCHOOLS_KEY, JSON.stringify(SCHOOLS));
-        localStorage.setItem('entercoding_completed_v1', JSON.stringify(completedMap));
-        localStorage.setItem('entercoding_coords_v1', JSON.stringify(customCoords));
-        localStorage.setItem('entercoding_itemchecks_v1', JSON.stringify(itemChecks));
-        if (Object.keys(daylogs).length) {
-          let localLog = {};
-          try { localLog = JSON.parse(localStorage.getItem('nk_daily_result_log_v1') || '{}') || {}; } catch (e) {}
-          Object.keys(daylogs).forEach(dk => {
-            const rv = daylogs[dk] || {};
-            const lv = (localLog[dk] && typeof localLog[dk] === 'object') ? localLog[dk] : {};
-            localLog[dk] = {
-              deliveries: { ...(lv.deliveries || {}), ...(rv.deliveries || {}) },
-              pickups: { ...(lv.pickups || {}), ...(rv.pickups || {}) }
-            };
-          });
-          localStorage.setItem('nk_daily_result_log_v1', JSON.stringify(localLog));
-        }
-      } catch (e) {}
+      const entries = [
+        [PICKUPS_KEY, PICKUPS],
+        [SCHOOLS_KEY, SCHOOLS],
+        ['entercoding_completed_v1', completedMap],
+        ['entercoding_coords_v1', customCoords],
+        ['entercoding_itemchecks_v1', itemChecks]
+      ];
+      if (Object.keys(daylogs).length) {
+        let localLog = {};
+        try { localLog = JSON.parse(localStorage.getItem('nk_daily_result_log_v1') || '{}') || {}; } catch (e) {}
+        Object.keys(daylogs).forEach(dk => {
+          const rv = daylogs[dk] || {};
+          const lv = (localLog[dk] && typeof localLog[dk] === 'object') ? localLog[dk] : {};
+          localLog[dk] = {
+            deliveries: { ...(lv.deliveries || {}), ...(rv.deliveries || {}) },
+            pickups: { ...(lv.pickups || {}), ...(rv.pickups || {}) }
+          };
+        });
+        entries.push(['nk_daily_result_log_v1', pruneDailyLog(localLog)]);
+      }
+      persistEntries(entries, '동기화 데이터');
       if (typeof window.nkSyncApplyMeta === 'function') {
         try { window.nkSyncApplyMeta(m); } catch (e) {}
       }
+      if (window.nkHooks) window.nkHooks.emit('stateChanged', 'sync');
       if (currentCursorIndex >= SCHOOLS.length) currentCursorIndex = 0;
     }
 
@@ -7808,57 +7868,67 @@ function speakSchoolQuantity(school, opts = {}) {
 
     async function syncPush() {
       if (!sb || !syncUser) return;
+      if (navigator.onLine === false) { setSyncState('offline'); return; }
       if (syncPulling) { scheduleSync(400); return; }
       if (syncPushing) { syncAgain = true; return; }
       syncPushing = true;
+      const myGen = ++syncPushGen;
       try {
         const cur = syncLocalRecords(); const rows = [];
-        const pushIso = new Date().toISOString();
         const actor = syncActorId();
         Object.keys(cur).forEach(k => {
           const j = stableStr(cur[k]);
-          if (syncSnap[k] !== j) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: JSON.parse(JSON.stringify(cur[k])), deleted: false, updated_by: actor, updated_at: pushIso, _j: j }); }
+          if (syncSnap[k] !== j) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: JSON.parse(JSON.stringify(cur[k])), deleted: false, updated_by: actor, _j: j, _g: syncKeyEditGen[k] || 0 }); }
         });
         Object.keys(syncSnap).forEach(k => {
-          if (!(k in cur)) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: null, deleted: true, updated_by: actor, updated_at: pushIso }); }
+          if (!(k in cur)) { const [kind, rid] = syncSplit(k); rows.push({ kind, rid, value: null, deleted: true, updated_by: actor, _g: syncKeyEditGen[k] || 0 }); }
         });
+        let pushedAny = false;
         for (let i = 0; i < rows.length; i += 200) {
           const chunk = rows.slice(i, i + 200);
-          const payloadRows = chunk.map(({ _j, ...r }) => r);
+          // 서버 DB 트리거(ec_touch)가 now()로 updated_at을 강제 기록하도록 클라이언트 시계는 제외
+          const payloadRows = chunk.map(({ _j, _g, ...r }) => r);
           const { data: upserted, error } = await sb.from('ec_records')
             .upsert(payloadRows, { onConflict: 'kind,rid' })
             .select('kind,rid,updated_at');
           if (error) throw error;
+          pushedAny = true;
           if (Array.isArray(upserted) && upserted.length) {
             syncBumpMaxUpdatedAt(upserted);
-            const tsByKey = new Map(upserted.map(u => [u.kind + '|' + u.rid, u.updated_at]));
-            payloadRows.forEach(r => { const ts = tsByKey.get(r.kind + '|' + r.rid); if (ts) r.updated_at = ts; });
-          } else {
-            syncBumpMaxUpdatedAt(payloadRows);
           }
-          chunk.forEach(r => { const k = r.kind + '|' + r.rid; if (r.deleted) delete syncSnap[k]; else syncSnap[k] = r._j; });
+          chunk.forEach(r => {
+            const k = r.kind + '|' + r.rid;
+            // 전송 도중 원격 배치가 같은 키를 바꿨다면 syncSnap 덮어쓰기 차단
+            if ((syncKeyEditGen[k] || 0) !== r._g) return;
+            if (r.deleted) delete syncSnap[k]; else syncSnap[k] = r._j;
+          });
           saveSyncSnap();
-          // postgres_changes 설정/지연 여부와 무관하게 같은 채널의 다른 기기에 즉시 전파합니다.
-          if (syncChannelOk() && typeof syncChannel.send === 'function') {
-            try {
-              const approxSize = JSON.stringify(payloadRows).length;
-              if (approxSize <= 60000) {
-                syncChannel.send({ type: 'broadcast', event: 'ec_rows', payload: { from: SYNC_CLIENT_ID, rows: payloadRows } }).catch(() => {});
-              } else {
-                syncChannel.send({ type: 'broadcast', event: 'ec_pull', payload: { from: SYNC_CLIENT_ID } }).catch(() => {});
-              }
-            } catch (e) {}
-          }
         }
+        // 보안(P0): Broadcast에는 개인정보·행 본문을 싣지 않고 경량 갱신 신호(ec_pull)만 전송
+        if (pushedAny && syncChannelOk() && typeof syncChannel.send === 'function') {
+          try {
+            syncChannel.send({ type: 'broadcast', event: 'ec_pull', payload: { from: SYNC_CLIENT_ID } }).catch(() => {});
+          } catch (e) {}
+        }
+        syncBackoffMs = 8000;
         if (rows.length) syncLastAt = new Date();
         setSyncState(syncChannelOk() ? 'live' : (navigator.onLine === false ? 'offline' : syncState === 'error' ? 'error' : 'loading'));
       } catch (e) {
         console.warn('sync push', e);
         setSyncState(navigator.onLine === false ? 'offline' : 'error', e.message || String(e));
-        clearTimeout(syncTimer); syncTimer = setTimeout(syncPush, 8000);
+        if (navigator.onLine !== false) {
+          const wait = syncBackoffMs;
+          syncBackoffMs = Math.min(60000, syncBackoffMs * 2);
+          clearTimeout(syncTimer); syncTimer = setTimeout(syncPush, wait);
+        }
       } finally {
         syncPushing = false;
-        if (syncAgain) { syncAgain = false; scheduleSync(200); }
+        const queued = syncRemoteQueue.splice(0);
+        if (queued.length) {
+          try { syncOnRemoteBatch(queued); } catch (e) { console.warn('sync push replay', e); }
+        }
+        if (syncAgain && navigator.onLine !== false) { syncAgain = false; scheduleSync(250); }
+        else if (myGen === syncPushGen) syncAgain = false;
       }
     }
 
@@ -7884,11 +7954,15 @@ function speakSchoolQuantity(school, opts = {}) {
           const rows = await syncFetchAll();
           syncBumpMaxUpdatedAt(rows);
           const server = {};
-          rows.forEach(r => { if (!r.deleted && r.value !== null) server[r.kind + '|' + r.rid] = r.value; });
+          const tombstones = new Set();
+          rows.forEach(r => {
+            const k = r.kind + '|' + r.rid;
+            if (!r.deleted && r.value !== null) server[k] = r.value;
+            else if (r.deleted) tombstones.add(k);
+          });
           const cur = syncLocalRecords();
           const hasEverHadSchool = rows.some(r => r && (r.kind === 'school' || (r.kind === 'meta' && r.rid === 'order')));
           if (!Object.keys(server).some(k => k.indexOf('school|') === 0) && !hasEverHadSchool) {
-            // empty cloud: this device seeds it
             syncSnap = {}; saveSyncSnap();
             return;
           }
@@ -7897,28 +7971,27 @@ function speakSchoolQuantity(school, opts = {}) {
             Object.keys(cur).forEach(k => { if (syncSnap[k] !== stableStr(cur[k])) dirty.add(k); });
             Object.keys(syncSnap).forEach(k => { if (!(k in cur)) dirty.add(k); });
           } else {
-            const differs = Object.keys(cur).some(k => k.indexOf('setting|') !== 0 && stableStr(cur[k]) !== stableStr(server[k]));
+            const differs = Object.keys(cur).some(k => k.indexOf('setting|') !== 0 && !tombstones.has(k) && stableStr(cur[k]) !== stableStr(server[k]));
             let hasLocalData = false;
             try { hasLocalData = !!localStorage.getItem(SCHOOLS_KEY); } catch (e) {}
             if (differs && hasLocalData) {
               const choice = await askSyncConflict();
-              if (choice === 'merge') Object.keys(cur).forEach(k => { if (stableStr(cur[k]) !== stableStr(server[k])) dirty.add(k); });
+              // [합치기] 시 서버 tombstone(삭제 완료된 원/항목)은 제외하여 삭제된 원 부활 방지
+              if (choice === 'merge') Object.keys(cur).forEach(k => { if (!tombstones.has(k) && stableStr(cur[k]) !== stableStr(server[k])) dirty.add(k); });
             }
           }
           const merged = {};
           new Set([...Object.keys(server), ...Object.keys(cur)]).forEach(k => {
             if (dirty.has(k)) {
               if (k in cur) {
-                // 원 정보는 양쪽 변경을 합치고, 나머지는 기존처럼 이 기기 변경을 우선합니다.
-                merged[k] = (k.indexOf('school|') === 0 && k in server && syncHasSnap && syncSnap[k] && stableStr(server[k]) !== syncSnap[k])
+                const isMergeable = k.indexOf('school|') === 0 || k.indexOf('pickup|') === 0 || k.indexOf('check|') === 0;
+                merged[k] = (isMergeable && k in server && syncHasSnap && syncSnap[k] && stableStr(server[k]) !== syncSnap[k])
                   ? syncMerge3(syncSnap[k], cur[k], server[k])
                   : cur[k];
               }
             }
             else if (k in server) merged[k] = server[k];
           });
-          // a school that disappeared must also drop from order list handled by syncApplyState
-          // 레거시 meta|photo:* Base64 행은 nkSyncApplyMeta에서 IndexedDB로 마이그레이션 후 스냅샷에서 제외하여 localStorage 폭발 방지
           syncApplyState(merged);
           syncSnap = {};
           Object.keys(server).forEach(k => {
@@ -7928,6 +8001,7 @@ function speakSchoolQuantity(school, opts = {}) {
           saveSyncSnap();
           syncRerender();
           syncLastAt = new Date();
+          syncLastFullPullAt = Date.now();
         } finally {
           syncPulling = null;
           // 전체 받기 도중 도착한 실시간 변경은 받기가 끝난 뒤 다시 적용해야 사라지지 않습니다.
@@ -7946,18 +8020,26 @@ function speakSchoolQuantity(school, opts = {}) {
       syncDeltaPulling = true;
       try {
         const baseMs = Date.parse(syncMaxUpdatedAt);
-        const since = Number.isFinite(baseMs) ? new Date(baseMs - 15000).toISOString() : syncMaxUpdatedAt;
-        const { data, error } = await sb.from('ec_records')
-          .select('kind,rid,value,deleted,updated_at,updated_by')
-          .neq('kind', 'photo_blob')
-          .neq('kind', 'setting')
-          .gt('updated_at', since)
-          .order('updated_at', { ascending: true })
-          .limit(200);
-        if (error) return;
-        if (Array.isArray(data) && data.length) {
+        let cursor = Number.isFinite(baseMs) ? new Date(baseMs - 15000).toISOString() : syncMaxUpdatedAt;
+        const collected = [];
+        for (let page = 0; page < 20; page++) {
+          const { data, error } = await sb.from('ec_records')
+            .select('kind,rid,value,deleted,updated_at,updated_by')
+            .neq('kind', 'photo_blob')
+            .neq('kind', 'setting')
+            .gt('updated_at', cursor)
+            .order('updated_at', { ascending: true })
+            .limit(200);
+          if (error || !Array.isArray(data) || !data.length) break;
+          collected.push(...data);
           syncBumpMaxUpdatedAt(data);
-          const remoteRows = data.filter(r => r && r.kind && !isOwnSyncActor(r.updated_by));
+          if (data.length < 200) break;
+          const nextCursor = data[data.length - 1].updated_at;
+          if (!nextCursor || nextCursor === cursor) break;
+          cursor = nextCursor;
+        }
+        if (collected.length) {
+          const remoteRows = collected.filter(r => r && r.kind && !isOwnSyncActor(r.updated_by));
           if (remoteRows.length) syncOnRemoteBatch(remoteRows);
         }
       } catch (e) {
@@ -7970,7 +8052,7 @@ function speakSchoolQuantity(school, opts = {}) {
       if (!Array.isArray(rows) || !rows.length) return;
       const valid = rows.filter(r => r && r.kind && r.kind !== 'photo_blob' && r.kind !== 'setting' && !(r.kind === 'meta' && String(r.rid || '').indexOf('photo:') === 0) && !isOwnSyncActor(r.updated_by));
       if (!valid.length) return;
-      if (syncPulling) { syncRemoteQueue.push(...valid); return; }
+      if (syncPulling || syncPushing) { syncRemoteQueue.push(...valid); return; }
       syncBumpMaxUpdatedAt(valid);
       const cur = syncLocalRecords();
       let snapChanged = false;
@@ -7978,9 +8060,10 @@ function speakSchoolQuantity(school, opts = {}) {
       let needPush = false;
       for (const r of valid) {
         const k = r.kind + '|' + r.rid;
+        syncKeyEditGen[k] = (syncKeyEditGen[k] || 0) + 1;
         const remoteEmpty = !!(r.deleted || r.value === null);
         const remoteStr = remoteEmpty ? undefined : stableStr(r.value);
-        // 이미 현재 스냅샷에 반영된 동일 데이터(중복 broadcast/postgres_changes/delta 재수신)는 무시합니다.
+        // 이미 현재 스냅샷에 반영된 동일 데이터(중복 realtime/delta 재수신)는 무시합니다.
         if (syncHasSnap && remoteStr === syncSnap[k]) continue;
         const hasLocal = k in cur;
         const localVal = hasLocal ? cur[k] : undefined;
@@ -7993,7 +8076,7 @@ function speakSchoolQuantity(school, opts = {}) {
             const assigneeSatisfied = !localVal.worksAssigneePending || (!remoteEmpty && !r.value.worksAssigneePending && String(r.value.assignee || '') === String(localVal.assignee || ''));
             acceptRemote = doneSatisfied && assigneeSatisfied;
           }
-          if (!acceptRemote && r.kind === 'school' && !remoteEmpty && localVal && syncSnap[k]) {
+          if (!acceptRemote && ['school', 'pickup', 'check'].includes(r.kind) && !remoteEmpty && localVal && syncSnap[k]) {
             cur[k] = syncMerge3(syncSnap[k], localVal, r.value);
             syncSnap[k] = remoteStr;
             snapChanged = true; stateChanged = true; needPush = true;
@@ -8040,14 +8123,9 @@ function speakSchoolQuantity(school, opts = {}) {
       } catch (e) {}
       if (seq !== syncSubSeq || !syncUser || !sb) return;
       if (syncChannel) { try { sb.removeChannel(syncChannel); } catch (e) {} syncChannel = null; }
-      syncChannel = sb.channel('ec_records_live', { config: { broadcast: { self: false, ack: false } } })
-        .on('broadcast', { event: 'ec_rows' }, ({ payload }) => {
-          if (payload && payload.from !== SYNC_CLIENT_ID && Array.isArray(payload.rows)) {
-            syncOnRemoteBatch(payload.rows);
-          }
-        })
+      syncChannel = sb.channel('ec_records_live', { config: { private: true, broadcast: { self: false, ack: false } } })
         .on('broadcast', { event: 'ec_pull' }, ({ payload }) => {
-          if (payload && payload.from !== SYNC_CLIENT_ID) syncPullAll();
+          if (payload && payload.from !== SYNC_CLIENT_ID) syncPullDelta();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'ec_records' }, p => {
           if (!p) return;
@@ -8058,7 +8136,12 @@ function speakSchoolQuantity(school, opts = {}) {
           syncOnRemote(p.new && p.new.kind ? p.new : null);
         })
         .subscribe(status => {
-          if (status === 'SUBSCRIBED') { setSyncState('live'); syncPullAll(); }
+          if (status === 'SUBSCRIBED') {
+            setSyncState('live');
+            // 방금 부팅 풀스캔을 마친 직후(10초 이내) 중복 전체 조회 방지
+            if (Date.now() - syncLastFullPullAt < 10000) syncPullDelta();
+            else syncPullAll();
+          }
           else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setSyncState(navigator.onLine === false ? 'offline' : 'error', '실시간 연결이 끊겼습니다. 자동으로 다시 연결합니다.');
           else if (status === 'CLOSED' && syncUser) setSyncState('loading');
         });
@@ -8250,6 +8333,10 @@ function speakSchoolQuantity(school, opts = {}) {
       });
       $('syncChangePwBtn').addEventListener('click', async () => {
         const out = $('syncChangePwResult');
+        if (syncUser && String(syncUser.email || '').toLowerCase() === SYNC_EMAIL) {
+          out.textContent = '공용 팀 계정은 앱 안에서 비밀번호를 바꿀 수 없습니다. 관리자에게 요청해 주세요.';
+          return;
+        }
         const a = $('syncNewPw').value.trim(), b = $('syncNewPw2').value.trim();
         if (a.length < 8) { out.textContent = '8자 이상으로 입력해 주세요.'; return; }
         if (a !== b) { out.textContent = '두 칸이 서로 다릅니다.'; return; }
@@ -8395,12 +8482,12 @@ function speakSchoolQuantity(school, opts = {}) {
       }
     }
 
-    // 사용자 첫 터치 시 백그라운드 오디오 세션 자동 잠금 해제
+    // 사용자 첫 터치 시 백그라운드 오디오 세션 자동 잠금 해제 (1회 실행)
     document.addEventListener('pointerdown', function unlockBgAudioOnce() {
       if (bgKeepAliveEnabled && (gpsActive || userLat !== null)) {
         startBgKeepAlive(true);
       }
-    }, { passive: true });
+    }, { once: true, passive: true });
 
     // 2) 잠금화면 / 상단 미디어 컨트롤(MediaSession) 및 PiP 타겟 선정:
     //    - 사용자가 네이버 내비 출발 버튼을 누른 원(activeNaviSchoolId) 또는 회수처(activeNaviPickupId)가 있으면 거리 상관없이 최우선 고정 표시
@@ -8894,26 +8981,29 @@ function speakSchoolQuantity(school, opts = {}) {
         return false;
       }
 
-      const cand = searchPool[0] || null;
-      if (!cand || cand.dist === null || cand.dist === undefined || !Number.isFinite(cand.dist)) return false;
-      const candKey = typeof overlayTargetKey === 'function' ? overlayTargetKey(cand) : '';
-      if (!candKey || candKey === lockKey) return false;
-
+      let cand = null;
       const nearThreshold = Math.max(radiusMeters, 500);
       const approachedZone = Math.max(radiusMeters * 2.5, 800);
-      const baseD = overlayLockBaseline.baselineDists.get(candKey);
-      const wasAlreadyNear = baseD !== undefined && baseD <= nearThreshold;
-      const notMovingAwayFromCand = baseD === undefined || cand.dist <= (baseD + 30);
-
-      const enteredNear = cand.dist <= nearThreshold
-        && (lockDist === null || (cand.dist + 25) < lockDist)
-        && (!wasAlreadyNear || ((baseD - cand.dist) >= 50));
-
-      const approachedMuchCloser =
-        (baseD !== undefined && (baseD - cand.dist) >= 120 && cand.dist <= approachedZone && (lockDist === null || (cand.dist + 50) < lockDist))
-        || (lockDist !== null && cand.dist < (lockDist * 0.5) && (lockDist - cand.dist) >= 200 && notMovingAwayFromCand && (baseD === undefined || (baseD - cand.dist) >= 50));
-
-      if (!enteredNear && !approachedMuchCloser) return false;
+      for (const item of searchPool) {
+        if (!item || item.dist === null || item.dist === undefined || !Number.isFinite(item.dist)) continue;
+        const itemKey = typeof overlayTargetKey === 'function' ? overlayTargetKey(item) : '';
+        if (!itemKey || itemKey === lockKey) continue;
+        const baseD = overlayLockBaseline.baselineDists.get(itemKey);
+        const wasAlreadyNear = baseD !== undefined && baseD <= nearThreshold;
+        const notMovingAwayFromCand = baseD === undefined || item.dist <= (baseD + 30);
+        const enteredNear = item.dist <= nearThreshold
+          && (lockDist === null || (item.dist + 25) < lockDist)
+          && (!wasAlreadyNear || ((baseD - item.dist) >= 50));
+        const approachedMuchCloser =
+          (baseD !== undefined && (baseD - item.dist) >= 120 && item.dist <= approachedZone && (lockDist === null || (item.dist + 50) < lockDist))
+          || (lockDist !== null && item.dist < (lockDist * 0.5) && (lockDist - item.dist) >= 200 && notMovingAwayFromCand && (baseD === undefined || (baseD - item.dist) >= 50));
+        if (enteredNear || approachedMuchCloser) {
+          cand = item;
+          break;
+        }
+      }
+      if (!cand) return false;
+      const candKey = typeof overlayTargetKey === 'function' ? overlayTargetKey(cand) : '';
 
       activeNaviSchoolId = null;
       activeNaviPickupId = null;
@@ -9193,8 +9283,8 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-24.1';
-    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-24.1';
+    var NK_APP_VERSION = '2026-12-31.1';
+    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-31.1';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
       'index.html',
@@ -9204,10 +9294,7 @@ function speakSchoolQuantity(school, opts = {}) {
       'delivery-field-skills.js',
       'completed-cleanup.js',
       'save-sync-status.js',
-      'pickup-extra-ui.js',
-      'return-card-status.js',
-      'return-manual-status.js',
-      'map-view-no-popup.js'
+      'return-manual-status.js'
     ];
     var NK_CHECK_ASSETS = [...NK_MAIN_ASSETS, 'overlay.html'];
     var NK_ALL_REFRESH_ASSETS = [...NK_MAIN_ASSETS, 'overlay.html', 'manifest.webmanifest'];
@@ -9381,7 +9468,21 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     async function nkSwActivateWaiting(reg) {
-      if (!reg || !reg.waiting || !('serviceWorker' in navigator)) return false;
+      if (!reg || !('serviceWorker' in navigator)) return false;
+      // installing 상태인 새 SW가 installed 될 때까지 최대 5초 대기 후 SKIP_WAITING (2연속 리로드 방지)
+      if (!reg.waiting && reg.installing) {
+        await new Promise((resolve) => {
+          const worker = reg.installing;
+          if (!worker) { resolve(false); return; }
+          let settled = false;
+          const finish = () => { if (!settled) { settled = true; clearTimeout(t); resolve(true); } };
+          const t = setTimeout(finish, 5000);
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' || worker.state === 'redundant') finish();
+          });
+        });
+      }
+      if (!reg.waiting) return false;
       await new Promise((resolve) => {
         let done = false;
         const finish = () => {
@@ -9390,7 +9491,7 @@ function speakSchoolQuantity(school, opts = {}) {
           clearTimeout(timer);
           resolve(true);
         };
-        const timer = setTimeout(finish, 2200);
+        const timer = setTimeout(finish, 2500);
         navigator.serviceWorker.addEventListener('controllerchange', finish, { once: true });
         try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { finish(); }
       });
@@ -9814,6 +9915,7 @@ function speakSchoolQuantity(school, opts = {}) {
         const old=completedMap[school.id];const oldOps=school.fieldOps?JSON.parse(JSON.stringify(school.fieldOps)):school.fieldOps;completedMap[school.id]=true;
         if(!old)school.fieldOps={...(school.fieldOps||{}),deliveryStatus:'완료',completedAt:Date.now(),updatedAt:Date.now()};
         if(!saveState()){if(old===undefined)delete completedMap[school.id];else completedMap[school.id]=old;school.fieldOps=oldOps;return {ok:false,error:'원 정보 기기 저장 실패'};}
+        if(!old&&typeof window.nkOnSchoolCompleted==='function'){try{window.nkOnSchoolCompleted(school,true,false);}catch(e){}}
       }
       if(pickups.length){
         const before=JSON.parse(JSON.stringify(pickups));
@@ -9859,14 +9961,37 @@ function speakSchoolQuantity(school, opts = {}) {
       }
     }
 
+    async function ensureNativeNotifChannel() {
+      const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (!LN || typeof LN.createChannel !== 'function') return;
+      try {
+        await LN.createChannel({
+          id: 'entercoding-arrival',
+          name: '도착·납품 알림',
+          description: '원 근처 진입 및 회수·추가 납품 도착 알림',
+          importance: 5,
+          visibility: 1,
+          vibration: true
+        });
+      } catch (e) {}
+    }
+
     async function requestSystemNotificationPermission() {
       // Capacitor Native LocalNotifications support
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
         try {
-          await window.Capacitor.Plugins.LocalNotifications.requestPermissions();
-          showToast('네이티브 앱 도착 알림 권한이 활성화되었습니다.');
-          return true;
-        } catch (e) {}
+          await ensureNativeNotifChannel();
+          const res = await window.Capacitor.Plugins.LocalNotifications.requestPermissions();
+          const granted = res && (res.display === 'granted' || res.granted === true);
+          if (granted) {
+            showToast('✓ 네이티브 앱 도착 알림 권한이 활성화되었습니다.');
+            return true;
+          }
+          showToast('알림 권한이 거부되었습니다. 앱 설정 → 알림에서 [허용]으로 변경해 주세요.');
+          return false;
+        } catch (e) {
+          return false;
+        }
       }
       if (!('Notification' in window)) {
         showToast('이 브라우저는 시스템 상단 알림을 지원하지 않습니다. 홈 화면에 앱으로 추가해 주세요.');
@@ -9903,9 +10028,11 @@ ${school.address || ''}`;
       // 1. Capacitor 안드로이드 네이티브 로컬 알림 (앱이 꺼져 있어도 울림)
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
         try {
+          await ensureNativeNotifChannel();
           await window.Capacitor.Plugins.LocalNotifications.schedule({
             notifications: [{
               id: Number(school.id) || Math.floor(Math.random() * 100000),
+              channelId: 'entercoding-arrival',
               title,
               body,
               schedule: { at: new Date(Date.now() + 200) },
@@ -9957,6 +10084,24 @@ ${school.address || ''}`;
       const title = `📍 [회수·반품 도착] ${pkGuessFullName(p0.school)}${distText}`;
       const body = group.map(p => `[${p.type}] ${p.items || p.title}`).join(' / ');
       try { if ('vibrate' in navigator) navigator.vibrate([350, 120, 350, 120, 500]); } catch (e) {}
+      // 1. Capacitor 안드로이드 네이티브 로컬 알림 (단독 회수·추가납품 지원)
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+        try {
+          await ensureNativeNotifChannel();
+          const hashId = 50000 + (Math.abs(String(p0.id).split('').reduce((a, ch) => ((a * 31 + ch.charCodeAt(0)) | 0), 0)) % 40000);
+          await window.Capacitor.Plugins.LocalNotifications.schedule({
+            notifications: [{
+              id: hashId,
+              channelId: 'entercoding-arrival',
+              title,
+              body,
+              schedule: { at: new Date(Date.now() + 200) },
+              extra: { pickupIds: group.map(p => p.id), schoolName: p0.school }
+            }]
+          });
+          return;
+        } catch (e) {}
+      }
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
           const reg = swRegistration || (await registerServiceWorker());
@@ -10510,6 +10655,8 @@ ${school.address || ''}`;
               const checked = !!(firstP.done || (tQty > 0 && dQty >= tQty));
               return {
                 index: idx,
+                itemKey: 'pq:' + String(q.label || idx),
+                pickupId: String(firstP.id || ''),
                 checked,
                 label: (dQty > 0 && dQty < tQty) ? `${q.label} : ${dQty}/${tQty}개` : `${q.label} : ${tQty}개`,
                 qty: tQty,
@@ -10520,6 +10667,8 @@ ${school.address || ''}`;
             })
           : grp.items.map((p, idx) => ({
               index: idx,
+              itemKey: 'pk:' + String(p.id || idx),
+              pickupId: String(p.id || ''),
               checked: !!p.done,
               label: `[${p.type}] ${p.items || p.title}`,
               qty: Number(p.qty || 1),
@@ -10544,6 +10693,8 @@ ${school.address || ''}`;
         return {
           kindChoice: overlayKindChoice,
           targetKind: 'pickup',
+          targetKey: curKey,
+          hasPendingPickups: false,
           schoolId: linkedS ? linkedS.id : null,
           isLocked,
           autoNearest,
@@ -10554,6 +10705,7 @@ ${school.address || ''}`;
           name: `${isExtra ? '➕' : '↩️'} ${grp.name}`,
           distText: distLabel,
           distShort,
+          distMeters: (best.dist !== null && best.dist !== undefined && Number.isFinite(best.dist)) ? Math.round(best.dist) : null,
           totalQtyLabel,
           stepSummary,
           urgentBadge: tAlert.urgentBadge,
@@ -10614,6 +10766,7 @@ ${school.address || ''}`;
             : (checked ? totalQty : 0);
         return {
           index: idx,
+          itemKey: String(it.key || idx),
           checked,
           label: (delQty > 0 && delQty < totalQty) ? `${it.label} : ${delQty}/${totalQty}개` : `${it.label} : ${totalQty}개`,
           qty: totalQty,
@@ -10626,6 +10779,8 @@ ${school.address || ''}`;
         const isExtraPk = typeof pkGroupOf === 'function' ? pkGroupOf(p) === 'extra' : false;
         mappedItems.push({
           index: 1000 + pIdx,
+          itemKey: 'pk:' + String(p.id || pIdx),
+          pickupId: String(p.id || ''),
           checked: !!p.done,
           label: `${isExtraPk ? '➕' : '↩️'} [${p.type}] ${p.items || p.title}`,
           qty: Number(p.qty || 1),
@@ -10651,6 +10806,8 @@ ${school.address || ''}`;
       return {
         kindChoice: overlayKindChoice,
         targetKind: 'delivery',
+        targetKey: curKey,
+        hasPendingPickups: linkedPendingPickups.length > 0,
         schoolId: s.id,
         isLocked,
         autoNearest,
@@ -10661,6 +10818,7 @@ ${school.address || ''}`;
         name: `${s.order}. ${s.name}`,
         distText: distLabel,
         distShort,
+        distMeters: (best.dist !== null && best.dist !== undefined && Number.isFinite(best.dist)) ? Math.round(best.dist) : null,
         totalQtyLabel,
         stepSummary,
         urgentBadge: tAlert.urgentBadge,
@@ -11272,18 +11430,46 @@ ${school.address || ''}`;
       }
     }
 
+    function parseOverlayActionObj(raw, fallbackKey) {
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw;
+      if (typeof raw === 'string') {
+        const s = raw.trim();
+        if (s.startsWith('{')) {
+          try { const o = JSON.parse(s); if (o && typeof o === 'object') return o; } catch (_) {}
+        }
+        return { [fallbackKey]: s };
+      }
+      return { [fallbackKey]: raw };
+    }
+    function verifyOverlayExpectedTarget(best, expectedTargetKey) {
+      if (!expectedTargetKey) return true;
+      const curKey = typeof overlayTargetKey === 'function' ? overlayTargetKey(best) : '';
+      if (curKey && curKey === String(expectedTargetKey)) return true;
+      syncNativeAndDomOverlays();
+      showToast('대상이 바뀌어 안전을 위해 이전 동작을 취소했습니다. 다시 확인해 주세요.');
+      return false;
+    }
+
     // Callbacks invoked by Android Native Overlay (FloatingOverlayManager.java / WebOverlayController.java) or DOM Overlay
     window.onNativeOverlayToggleItem = function(idx) {
-      const i = parseInt(idx, 10);
+      const argObj = parseOverlayActionObj(idx, 'idx');
+      const i = parseInt(argObj.idx, 10);
       if (Number.isNaN(i)) return;
       const best = getOverlayDisplayTarget();
       if (!best) return;
+      if (!verifyOverlayExpectedTarget(best, argObj.targetKey)) return;
+      const expectedItemKey = argObj.itemKey ? String(argObj.itemKey) : '';
       if (best.kind === 'pickup' && best.pickupGroup) {
         const grp = best.pickupGroup;
         const firstP = grp.items && grp.items[0];
         if (grp.items.length === 1 && firstP && Array.isArray(firstP.fieldQuantities) && firstP.fieldQuantities.length) {
           firstP.fieldQuantities = normalizeFieldQuantities(firstP.fieldQuantities, !!firstP.done);
-          const row = firstP.fieldQuantities[i];
+          let row = firstP.fieldQuantities[i];
+          if (expectedItemKey.startsWith('pq:')) {
+            const lbl = expectedItemKey.slice(3);
+            const foundRow = firstP.fieldQuantities.find(r => String(r.label || '') === lbl);
+            if (foundRow) row = foundRow;
+          }
           if (row) {
             const tQty = Math.max(0, Number(row.qty) || 0);
             const curDone = firstP.done ? tQty : Math.min(tQty, Math.max(0, Number(row.done || 0)));
@@ -11310,7 +11496,9 @@ ${school.address || ''}`;
           }
           return;
         }
-        const p = grp.items[i];
+        const p = argObj.pickupId
+          ? grp.items.find(x => String(x.id) === String(argObj.pickupId))
+          : grp.items[i];
         if (p && typeof pkToggleDone === 'function') {
           pkToggleDone(p.id);
           updateBgMediaAndPip();
@@ -11320,7 +11508,10 @@ ${school.address || ''}`;
       if (best.kind === 'delivery' && best.school) {
         const s = SCHOOLS.find(x => x.id === best.school.id) || best.school;
         if (i >= 1000) {
-          const p = (best.pickups || [])[i - 1000];
+          const pList = best.pickups || [];
+          const p = argObj.pickupId
+            ? pList.find(x => String(x.id) === String(argObj.pickupId))
+            : pList[i - 1000];
           if (p && typeof pkToggleDone === 'function') {
             if (overlayRecentToggledSchoolId !== s.id) clearOverlayRecentToggledPickups();
             overlayRecentToggledSchoolId = s.id;
@@ -11332,7 +11523,9 @@ ${school.address || ''}`;
           return;
         }
         const dItems = deliveryItems(s);
-        const it = dItems[i];
+        const it = expectedItemKey
+          ? (dItems.find(x => String(x.key) === expectedItemKey) || dItems[i])
+          : dItems[i];
         if (it) {
           const nextState = !isItemChecked(s.id, it.key);
           setItemChecked(s.id, it.key, nextState);
@@ -11348,18 +11541,32 @@ ${school.address || ''}`;
     };
 
     window.onNativeOverlayStepItem = function(arg) {
-      const parts = String(arg || '').split(':');
-      const idx = parseInt(parts[0], 10);
-      const delta = parseInt(parts[1], 10);
+      const argObj = parseOverlayActionObj(arg, 'raw');
+      let idx = Number.NaN, delta = 0;
+      if (argObj.idx !== undefined && argObj.delta !== undefined) {
+        idx = parseInt(argObj.idx, 10);
+        delta = parseInt(argObj.delta, 10);
+      } else {
+        const parts = String(argObj.raw || arg || '').split(':');
+        idx = parseInt(parts[0], 10);
+        delta = parseInt(parts[1], 10);
+      }
       if (Number.isNaN(idx) || !delta) return;
       const best = getOverlayDisplayTarget();
       if (!best) return;
+      if (!verifyOverlayExpectedTarget(best, argObj.targetKey)) return;
+      const expectedItemKey = argObj.itemKey ? String(argObj.itemKey) : '';
       if (best.kind === 'pickup' && best.pickupGroup) {
         const grp = best.pickupGroup;
         const firstP = grp.items && grp.items[0];
         if (grp.items.length === 1 && firstP && Array.isArray(firstP.fieldQuantities) && firstP.fieldQuantities.length) {
           firstP.fieldQuantities = normalizeFieldQuantities(firstP.fieldQuantities, !!firstP.done);
-          const row = firstP.fieldQuantities[idx];
+          let row = firstP.fieldQuantities[idx];
+          if (expectedItemKey.startsWith('pq:')) {
+            const lbl = expectedItemKey.slice(3);
+            const foundRow = firstP.fieldQuantities.find(r => String(r.label || '') === lbl);
+            if (foundRow) row = foundRow;
+          }
           if (!row) return;
           const tQty = Math.max(0, Number(row.qty) || 0);
           const curDone = firstP.done ? tQty : Math.min(tQty, Math.max(0, Number(row.done || 0)));
@@ -11389,7 +11596,9 @@ ${school.address || ''}`;
       if (best.kind === 'delivery' && best.school && idx < 1000) {
         const s = SCHOOLS.find(x => x.id === best.school.id) || best.school;
         const dItems = deliveryItems(s);
-        const it = dItems[idx];
+        const it = expectedItemKey
+          ? (dItems.find(x => String(x.key) === expectedItemKey) || dItems[idx])
+          : dItems[idx];
         if (!it) return;
         const tQty = Math.max(0, Number(it.qty) || 0);
         const prevDel = (s.fieldOps && s.fieldOps.delivered) ? { ...s.fieldOps.delivered } : {};
@@ -11464,8 +11673,10 @@ ${school.address || ''}`;
     };
 
     window.onNativeOverlayCompleteTarget = function(opts = {}) {
+      const argObj = parseOverlayActionObj(opts, 'raw');
       const best = getOverlayDisplayTarget();
       if (!best) return false;
+      if (!verifyOverlayExpectedTarget(best, argObj.targetKey)) return false;
       clearOverlayRecentToggledPickups();
       overlayChoiceId = null;
       if (best.kind === 'pickup' && best.pickupGroup) {
@@ -11564,9 +11775,27 @@ ${school.address || ''}`;
     };
 
     window.onNativeOverlayCompleteAndNext = function(naviAppArg) {
-      const ok = window.onNativeOverlayCompleteTarget();
+      const argObj = parseOverlayActionObj(naviAppArg, 'naviApp');
+      const before = getOverlayDisplayTarget();
+      if (!before) return;
+      if (!verifyOverlayExpectedTarget(before, argObj.targetKey)) return;
+      const beforeSchool = before.kind === 'delivery' ? before.school : null;
+      const leftPickups = (beforeSchool && typeof pendingPickupsForSchool === 'function')
+        ? pendingPickupsForSchool(beforeSchool).filter(p => typeof isPickupHiddenInPopupToday !== 'function' || !isPickupHiddenInPopupToday(p))
+        : [];
+      const ok = window.onNativeOverlayCompleteTarget({ targetKey: argObj.targetKey });
       if (!ok) return;
-      window.nkLaunchNextPendingAfterComplete(naviAppArg);
+      // 미완료 회수·추가 업무가 남은 원에서는 같은 원 0m 내비 오출발 대신 회수 카드로 전환·펼침 유지
+      if (leftPickups.length > 0) {
+        const nextGrp = leftPickups[0];
+        if (nextGrp && typeof setNaviLockedPickup === 'function') {
+          setNaviLockedPickup(nextGrp.id);
+        }
+        syncNativeAndDomOverlays();
+        showToast(`↩️ 같은 원에 미완료 회수·추가 ${leftPickups.length}건이 남아 있습니다. 미니창에서 계속 확인하세요.`);
+        return;
+      }
+      window.nkLaunchNextPendingAfterComplete(argObj.naviApp);
     };
 
     window.onNativeOverlayCallPhone = function(phoneArg) {
@@ -11648,10 +11877,12 @@ ${school.address || ''}`;
     };
 
     window.onNativeOverlayQuickStatus = function(statusText) {
+      const argObj = parseOverlayActionObj(statusText, 'status');
       const best = getOverlayDisplayTarget();
       if (!best) return;
+      if (!verifyOverlayExpectedTarget(best, argObj.targetKey)) return;
       clearOverlayRecentToggledPickups();
-      const st = String(statusText || '보류').trim();
+      const st = String(argObj.status || '보류').trim();
       const isHoldHide = typeof nkIsHoldOrRevisitStatus === 'function' && nkIsHoldOrRevisitStatus(st);
       const todayKey = typeof nkLocalTodayKey === 'function' ? nkLocalTodayKey() : '';
       if (best.kind === 'delivery' && best.school) {
@@ -11906,7 +12137,8 @@ ${school.address || ''}`;
       openCustomNaviApp(app, appUrl, webUrl);
     };
 
-    window.onNativeOverlayCalibrate = function() {
+    window.onNativeOverlayCalibrate = function(arg) {
+      const argObj = parseOverlayActionObj(arg, 'raw');
       if (!gpsActive || userAccuracy === null || userLat === null || userLng === null) {
         showToast('먼저 GPS 수신이 켜져 있어야 현재 위치로 좌표를 보정할 수 있습니다.');
         return;
@@ -11920,6 +12152,7 @@ ${school.address || ''}`;
         showToast('보정할 목적지가 없습니다.');
         return;
       }
+      if (!verifyOverlayExpectedTarget(best, argObj.targetKey)) return;
       if (best.kind === 'delivery' && best.school) {
         customCoords[best.school.id] = { lat: userLat, lng: userLng };
         saveState();
@@ -11958,12 +12191,13 @@ ${school.address || ''}`;
       }
     };
 
-    window.onNativeOverlayStartNavi = function(shouldLaunchFromJs = true) {
+    window.onNativeOverlayStartNavi = function(shouldLaunchFromJs = true, appHint = 'naver') {
       const best = getOverlayDisplayTarget();
       if (!best) {
         showToast('현재 안내할 미완료 목적지가 없습니다.');
         return;
       }
+      const naviLabel = appHint === 'kakao' ? '카카오내비' : appHint === 'tmap' ? '티맵' : '네이버 내비';
       let naviUrl = '';
       let webUrl = '';
       if (best.kind === 'pickup' && best.pickupGroup) {
@@ -11976,7 +12210,7 @@ ${school.address || ''}`;
           }
           naviUrl = typeof pkNaviUrl === 'function' ? pkNaviUrl(firstP) : `nmap://search?query=${encodeURIComponent(grp.address || grp.name)}&appname=entercoding.delivery`;
           webUrl = `https://map.naver.com/p/search/${encodeURIComponent(grp.address || grp.name)}`;
-          showToast(`🧭 [${grp.name}] 네이버 내비 길안내를 시작하며 미니창에 고정합니다.`);
+          showToast(`🧭 [${grp.name}] ${naviLabel} 길안내를 시작하며 미니창에 고정합니다.`);
         }
       } else if (best.kind === 'delivery' && best.school) {
         const s = best.school;
@@ -11987,7 +12221,7 @@ ${school.address || ''}`;
         }
         naviUrl = buildNaverNaviSchemeUrl(s);
         webUrl = buildNaverWebUrl(s);
-        showToast(`🧭 [${s.name}] 네이버 내비 길안내 출발! 거리와 상관없이 미니창에 고정됩니다.`);
+        showToast(`🧭 [${s.name}] ${naviLabel} 길안내 출발! 거리와 상관없이 미니창에 고정됩니다.`);
       }
       syncNativeAndDomOverlays();
       if (shouldLaunchFromJs && (naviUrl || webUrl)) {
@@ -12041,6 +12275,7 @@ ${school.address || ''}`;
 
     // 팝업모드(오버레이/미니창)에서 [앱열기]를 눌렀을 때 팝업창을 끄고 본 앱 화면으로 이동
     window.onNativeOverlayOpenApp = function(opts = {}) {
+      nkOverlayExplicitReturnAt = Date.now();
       const best = getOverlayDisplayTarget() || getBestPipTarget();
       closeAllPopupWindows({ closeModals: false });
       try { window.focus(); } catch (e) {}
@@ -12260,30 +12495,52 @@ ${school.address || ''}`;
     });
 
     // 6) Capacitor 안드로이드 네이티브 앱(APK) 실행 시 백그라운드 GPS 포그라운드 서비스 자동 연결
+    var nkCapacitorAppListenerBound = false;
+    var nkOverlayExplicitReturnAt = 0;
     async function initCapacitorNativeBridge() {
       if (!window.Capacitor || !window.Capacitor.isNativePlatform || !window.Capacitor.isNativePlatform()) return;
       const Plugins = window.Capacitor.Plugins || {};
-      if (Plugins.App) {
+      if (Plugins.App && !nkCapacitorAppListenerBound) {
+        nkCapacitorAppListenerBound = true;
         try {
           Plugins.App.addListener('appStateChange', (state) => {
             if (state && state.isActive) {
               nkMarkAppVisibleAndCheck('capacitor-resume');
               if (gpsActive && typeof recoverGpsAfterResume === 'function') recoverGpsAfterResume('appStateChange');
-            } else if (state && !state.isActive) nkMarkAppHidden();
+              if ((Date.now() - nkOverlayExplicitReturnAt < 5000) || (appWentBackgroundSinceOverlay && Date.now() - lastOverlayOpenedAt >= 1800)) {
+                appWentBackgroundSinceOverlay = false;
+                closeAllPopupWindows({ silent: true });
+              }
+            } else if (state && !state.isActive) {
+              appWentBackgroundSinceOverlay = true;
+              nkMarkAppHidden();
+            }
           });
           Plugins.App.addListener('resume', () => {
             nkMarkAppVisibleAndCheck('capacitor-resume');
             if (gpsActive && typeof recoverGpsAfterResume === 'function') recoverGpsAfterResume('capacitor-resume');
+            if (Date.now() - nkOverlayExplicitReturnAt < 5000) {
+              closeAllPopupWindows({ silent: true });
+            }
             try { if (typeof syncUser !== 'undefined' && syncUser) { syncPullAll(); if (!syncChannelOk()) syncSubscribe(); } } catch (e) {}
           });
         } catch (e) {}
       }
+      // 알림 권한 요청 → 완료 후 위치 권한 요청(순차화로 다이얼로그 경합 방지)
       if (Plugins.LocalNotifications) {
         try {
+          await ensureNativeNotifChannel();
           await Plugins.LocalNotifications.requestPermissions();
           Plugins.LocalNotifications.addListener('localNotificationActionPerformed', (ev) => {
             const extra = (ev && ev.notification && ev.notification.extra) || {};
             if (extra.schoolId) openArrivalModal(Number(extra.schoolId), false);
+            else if (Array.isArray(extra.pickupIds) && extra.pickupIds.length && typeof openPkDetail === 'function') {
+              if (typeof setView === 'function') {
+                const p0 = PICKUPS.find(x => String(x.id) === String(extra.pickupIds[0]));
+                if (p0) setView(pkGroupOf(p0) === 'extra' ? 'extra' : 'pickup');
+              }
+              openPkDetail(extra.pickupIds[0]);
+            }
           });
         } catch (e) {}
       }
@@ -12740,27 +12997,11 @@ ${school.address || ''}`;
     document.addEventListener('pointerdown', (e) => {
       if (Date.now() - lastOverlayOpenedAt < 1200) return;
       if (mainAppScreenOff) return;
-      if (e.target.closest('dialog[open], #domFloatingOverlay, #popupScreenOffBackdrop, #nkUndoToast, #nkMemoDialog, #nkDailyReportDialog, #togglePipHudBtn, #bannerPipHudBtn, #pkPipHudBtn, #modalPipHudBtn, #modalTestTouchOverlayBtn, [data-action="naver-speech"], [data-action="lock-pip"], #hudNaverNaviLink, #modalNaverAppLink, [data-pk-navi], [data-pk-pip], [data-pkd-navi], [data-pkd-pip]')) return;
+      if (e.target.closest('dialog[open], #domFloatingOverlay, #popupScreenOffBackdrop, #nkUndoToast, #nkDoneUndoToast, #nkVoiceCmdBar, #nkHdrMiniBtn, #nkMemoDialog, #nkDailyReportDialog, #togglePipHudBtn, #bannerPipHudBtn, #pkPipHudBtn, #modalPipHudBtn, #modalTestTouchOverlayBtn, [data-action="naver-speech"], [data-action="lock-pip"], #hudNaverNaviLink, #modalNaverAppLink, [data-pk-navi], [data-pk-pip], [data-pkd-navi], [data-pkd-pip]')) return;
       if (hasAndroidNativeOverlay() && window.AndroidOverlay.isOverlayShowing()) {
         closeAllPopupWindows({ silent: true });
       }
     }, { passive: true });
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-      try {
-        window.Capacitor.Plugins.App.addListener('appStateChange', (state) => {
-          if (state && state.isActive && Date.now() - lastOverlayOpenedAt >= 1200) {
-            closeAllPopupWindows({ silent: true });
-          } else if (state && !state.isActive) {
-            appWentBackgroundSinceOverlay = true;
-          }
-        });
-        window.Capacitor.Plugins.App.addListener('resume', () => {
-          if (Date.now() - lastOverlayOpenedAt >= 1200) {
-            closeAllPopupWindows({ silent: true });
-          }
-        });
-      } catch (e) {}
-    }
     document.getElementById('domOverlayCollapseBtn')?.addEventListener('click', () => {
       setDomOverlayCollapsed(true, true);
     });
@@ -13000,10 +13241,11 @@ ${school.address || ''}`;
         if(a==='saveDelivery'&&g.s){const s=g.s,items=deliveryItems(s),done={};let valid=true;items.forEach((it,i)=>{const raw=panel.querySelector(`[data-delivery="${i}"]`).value,n=Number(raw);if(raw===''||!Number.isInteger(n)||n<0||n>Number(it.qty))valid=false;done[it.key]=n;});const state=panel.querySelector('#opsDeliveryState').value,reason=panel.querySelector('#opsReason').value.trim();
           if(!valid){showToast('주문 수량 이내의 정수를 입력하세요.');return;}if(state==='완료'&&items.some(it=>done[it.key]!==Number(it.qty))){showToast('전체 수량을 전달해야 완료할 수 있습니다.');return;}if(['부분 완료','재방문'].includes(state)&&!reason){showToast('미처리 사유를 입력하세요.');return;}
           const isHoldHide=state!=='완료'&&typeof nkIsHoldOrRevisitStatus==='function'&&nkIsHoldOrRevisitStatus(state);const todayKey=typeof nkLocalTodayKey==='function'?nkLocalTodayKey():'';
+          const prevDone=!!completedMap[s.id];
           s.fieldOps={...s.fieldOps,delivered:done,deliveryStatus:state,popupHiddenDate:isHoldHide?todayKey:'',reason,revisitDate:panel.querySelector('#opsDate').value,memo:panel.querySelector('#opsMemo').value,completedAt:state==='완료'?(s.fieldOps&&s.fieldOps.completedAt||Date.now()):null,updatedAt:Date.now()};completedMap[s.id]=state==='완료';
           const isFutureSched=!completedMap[s.id]&&typeof isSchoolScheduledFuture==='function'&&isSchoolScheduledFuture(s);
           if((isHoldHide||isFutureSched)&&typeof nkReleasePopupLockIfHidden==='function')nkReleasePopupLockIfHidden('school',s.id);
-          if(commit()){if(typeof syncNativeAndDomOverlays==='function')syncNativeAndDomOverlays();draw();showToast(isFutureSched?`[${s.name}] 지정일(${nkSchoolScheduledDate(s)}) 전까지 알림·팝업에서 제외됩니다.`:isHoldHide?`[${s.name}] '${state}' 저장 · 오늘 팝업창에서 숨깁니다.`:'기기 저장 완료. 서버 반영은 상태 표시를 확인하세요.');}return;
+          if(commit()){if(prevDone!==completedMap[s.id]&&typeof window.nkOnSchoolCompleted==='function'){try{window.nkOnSchoolCompleted(s,completedMap[s.id],prevDone);}catch(e){}}if(typeof syncNativeAndDomOverlays==='function')syncNativeAndDomOverlays();draw();showToast(isFutureSched?`[${s.name}] 지정일(${nkSchoolScheduledDate(s)}) 전까지 알림·팝업에서 제외됩니다.`:isHoldHide?`[${s.name}] '${state}' 저장 · 오늘 팝업창에서 숨깁니다.`:'기기 저장 완료. 서버 반영은 상태 표시를 확인하세요.');}return;
         }
         const p=PICKUPS.find(p=>String(p.id)===b.dataset.id),box=b.closest('[data-task]');if(!p||!box)return;
         if(a==='setRows'){
@@ -13107,9 +13349,51 @@ window.__nkBridge = {
     } catch (e) { window.location.href = href; }
     return true;
   },
+  completeSchoolWithGuard: (s, opts = {}) => {
+    if (!s) return false;
+    const targetId = s.id;
+    const btnEl = opts.btnEl || null;
+    if (!completedMap[targetId]) {
+      if (typeof confirmCompleteWithUnchecked === 'function' && !confirmCompleteWithUnchecked(targetId, btnEl)) return false;
+      if (typeof confirmCompleteWithPendingPickups === 'function' && !confirmCompleteWithPendingPickups(targetId, btnEl)) return false;
+    }
+    const nextDone = opts.forceDone !== undefined ? !!opts.forceDone : !completedMap[targetId];
+    markSchoolCompletion(targetId, nextDone, opts);
+    renderList();
+    if (!opts.silent) showToast(nextDone ? `${s.name} 납품 완료!` : `${s.name} 완료 해제`);
+    return true;
+  },
+  launchNaviFlowForSchool: (s) => {
+    if (!s) return;
+    if (typeof setNaviLockedSchool === 'function') setNaviLockedSchool(s.id);
+    updateHudPanel(s);
+    if (typeof speakSchoolQuantity === 'function') speakSchoolQuantity(s);
+    if (typeof ensureBgKeepAliveOnNavi === 'function') {
+      try { ensureBgKeepAliveOnNavi(s); } catch (err) {}
+    }
+    if (typeof openPopupModeWithScreenOff === 'function') {
+      try { openPopupModeWithScreenOff(); } catch (err) {}
+    }
+    openNaverMapApp(buildNaverNaviSchemeUrl(s), buildNaverWebUrl(s));
+  },
+  isIgnoringBatteryOptimizations: () => {
+    try { return !!(hasAndroidNativeOverlay() && typeof window.AndroidOverlay.isIgnoringBatteryOptimizations === 'function' && window.AndroidOverlay.isIgnoringBatteryOptimizations()); } catch (e) { return true; }
+  },
+  requestIgnoreBatteryOptimizations: () => {
+    try { if (hasAndroidNativeOverlay() && typeof window.AndroidOverlay.requestIgnoreBatteryOptimizations === 'function') { window.AndroidOverlay.requestIgnoreBatteryOptimizations(); return true; } } catch (e) {}
+    return false;
+  },
   openNaviToSchool: (s) => {
     if (!s) return;
-    setNaviLockedSchool(s.id);
+    if (typeof setNaviLockedSchool === 'function') setNaviLockedSchool(s.id);
+    updateHudPanel(s);
+    if (typeof speakSchoolQuantity === 'function') speakSchoolQuantity(s);
+    if (typeof ensureBgKeepAliveOnNavi === 'function') {
+      try { ensureBgKeepAliveOnNavi(s); } catch (err) {}
+    }
+    if (typeof openPopupModeWithScreenOff === 'function') {
+      try { openPopupModeWithScreenOff(); } catch (err) {}
+    }
     openNaverMapApp(buildNaverNaviSchemeUrl(s), buildNaverWebUrl(s));
   },
   openNaviToPickup: (p) => {
@@ -13145,10 +13429,7 @@ window.__nkBridge = {
 };
 </script>
   <script src="save-sync-status.js"></script>
-  <script src="pickup-extra-ui.js"></script>
-<script src="return-card-status.js"></script>
   <script src="return-manual-status.js"></script>
-  <script src="map-view-no-popup.js"></script>
   <script src="delivery-convenience.js"></script>
   <script src="delivery-pro-features.js"></script>
   <script src="delivery-ui-redesign.js"></script>

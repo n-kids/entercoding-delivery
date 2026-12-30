@@ -1,10 +1,15 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-function readText(filePath) {
-  if (!fs.existsSync(filePath)) {
-    throw new Error(`필수 파일 없음: ${filePath}`);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function readText(relPath) {
+  const fullPath = path.join(ROOT, relPath);
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(`필수 파일 없음: ${relPath}`);
   }
-  return fs.readFileSync(filePath, 'utf8');
+  return fs.readFileSync(fullPath, 'utf8');
 }
 
 function extract(label, text, regex) {

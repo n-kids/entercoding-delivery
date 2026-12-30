@@ -80,26 +80,26 @@
       color: #fff;
     }
 
-    /* ---- Top Clutter Diet (-78% scroll to first card) ---- */
-    body.nk-redesign #deliveryView > section:has(#naviLockStatusBox) { display: none; }
-    body.nk-redesign.nk-show-legacy-navi #deliveryView > section:has(#naviLockStatusBox) { display: block; }
-    body.nk-redesign #deliveryView > section:has(#quickAreaBar) { display: none; }
-    body.nk-redesign.nk-show-manual-area #deliveryView > section:has(#quickAreaBar) { display: block; }
-    body.nk-redesign #deliveryView > section:has(#statCompleted) > div.grid { display: none; }
-    body.nk-redesign.nk-show-step-totals #deliveryView > section:has(#statCompleted) > div.grid { display: grid; }
-    body.nk-redesign #deliveryView > section:has(#statCompleted) {
+    /* ---- Top Clutter Diet (-78% scroll to first card, no :has() dependency for older WebView) ---- */
+    body.nk-redesign #deliveryView > section.nk-legacy-navi { display: none; }
+    body.nk-redesign.nk-show-legacy-navi #deliveryView > section.nk-legacy-navi { display: block; }
+    body.nk-redesign #deliveryView > section.nk-legacy-area { display: none; }
+    body.nk-redesign.nk-show-manual-area #deliveryView > section.nk-legacy-area { display: block; }
+    body.nk-redesign #deliveryView > section.nk-legacy-stats > .nk-legacy-stats-grid { display: none; }
+    body.nk-redesign.nk-show-step-totals #deliveryView > section.nk-legacy-stats > .nk-legacy-stats-grid { display: grid; }
+    body.nk-redesign #deliveryView > section.nk-legacy-stats {
       padding: 10px 12px !important;
       border-radius: 16px !important;
     }
-    body.nk-redesign #deliveryView > section:has(#statCompleted) > div:has(#regionTabs) {
+    body.nk-redesign #deliveryView > section.nk-legacy-stats > .nk-legacy-controls-row {
       padding-top: 0 !important;
       border-top: 0 !important;
       gap: 8px !important;
     }
-    body.nk-redesign #deliveryView > section:has(#statCompleted) > div:has(#regionTabs) > div:has(#radiusSelect) {
+    body.nk-redesign #deliveryView > section.nk-legacy-stats > .nk-legacy-controls-row > .nk-legacy-extra-controls {
       display: none;
     }
-    body.nk-redesign.nk-show-extra-controls #deliveryView > section:has(#statCompleted) > div:has(#regionTabs) > div:has(#radiusSelect) {
+    body.nk-redesign.nk-show-extra-controls #deliveryView > section.nk-legacy-stats > .nk-legacy-controls-row > .nk-legacy-extra-controls {
       display: flex;
       padding-top: 6px;
       border-top: 1px solid rgba(51, 65, 85, 0.55);
@@ -603,7 +603,22 @@
       color: #fff !important;
       border-color: #1d4ed8 !important;
     }
-    body.nk-redesign.nk-theme-sunlight #deliveryView > section:has(#statCompleted),
+    body.nk-redesign.nk-theme-sunlight #nkFocusHero .fh-chip-unlock {
+      background: #fff1f2 !important;
+      border-color: #fb7185 !important;
+      color: #be123c !important;
+    }
+    body.nk-redesign.nk-theme-sunlight #nkFocusHero .fh-chip-restore {
+      background: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      color: #92400e !important;
+    }
+    body.nk-redesign.nk-theme-sunlight #nkFocusHero .fh-chip-voice.on {
+      background: #dc2626 !important;
+      border-color: #b91c1c !important;
+      color: #ffffff !important;
+    }
+    body.nk-redesign.nk-theme-sunlight #deliveryView > section.nk-legacy-stats,
     body.nk-redesign.nk-theme-sunlight #pkHeroSection,
     body.nk-redesign.nk-theme-sunlight #pkFilterPanel,
     body.nk-redesign.nk-theme-sunlight #pickupActionToolbar,
@@ -613,6 +628,25 @@
       border-color: #cbd5e1 !important;
       color: #0f172a !important;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+    }
+    body.nk-redesign.nk-theme-sunlight #nkCourseDialog,
+    body.nk-redesign.nk-theme-sunlight #nkAssigneeDialog,
+    body.nk-redesign.nk-theme-sunlight #nkDailyReportDialog {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.nk-redesign.nk-theme-sunlight .nk-photo-card,
+    body.nk-redesign.nk-theme-sunlight #nkRouteBanner,
+    body.nk-redesign.nk-theme-sunlight #nkDetourBanner {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.nk-redesign.nk-theme-sunlight #nkUndoToast {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
     }
     body.nk-redesign.nk-theme-sunlight #pkHeading,
     body.nk-redesign.nk-theme-sunlight #pkToolbarHeading { color: #0f172a !important; }
@@ -890,20 +924,20 @@
     body.nk-redesign .grid > * {
       min-width: 0;
     }
-    body.nk-redesign .grid > label:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+    body.nk-redesign .grid > label.nk-grid-field {
       display: flex !important;
       flex-direction: column;
       justify-content: flex-end;
       gap: 5px;
       min-width: 0;
     }
-    body.nk-redesign .grid > label:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) > span:first-child {
+    body.nk-redesign .grid > label.nk-grid-field > span:first-child {
       line-height: 1.3;
       margin: 0 !important;
     }
-    body.nk-redesign .grid > label:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) > input,
-    body.nk-redesign .grid > label:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) > select,
-    body.nk-redesign .grid > label:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) > textarea {
+    body.nk-redesign .grid > label.nk-grid-field > input,
+    body.nk-redesign .grid > label.nk-grid-field > select,
+    body.nk-redesign .grid > label.nk-grid-field > textarea {
       margin-top: 0 !important;
       width: 100% !important;
       min-width: 0 !important;
@@ -1021,12 +1055,12 @@
       font-size: 13px !important;
     }
     body.nk-redesign #nkPhotoCaptionInput,
-    body.nk-redesign #nkPhotoDialog label:has(#nkPhotoFileInput) {
+    body.nk-redesign label.nk-photo-upload-label {
       box-sizing: border-box !important;
       height: 44px !important;
       min-height: 44px !important;
     }
-    body.nk-redesign #nkPhotoDialog label:has(#nkPhotoFileInput) {
+    body.nk-redesign label.nk-photo-upload-label {
       padding: 0 14px !important;
       border-radius: 12px !important;
       white-space: nowrap;
@@ -1532,7 +1566,7 @@
         <button type="button" class="fh-chip ${showStepTotals ? 'on' : ''}" data-fh-toggle="steps">📊 단계별 합계</button>
         <button type="button" class="fh-chip ${showManualArea ? 'on' : ''}" data-fh-toggle="area">📍 수동 동네 선택</button>
         <button type="button" class="fh-chip ${showLegacyNavi ? 'on' : ''}" data-fh-toggle="navi">🚗 대형 HUD</button>
-        ${lockedSchool ? '<button type="button" class="fh-chip" data-fh-unlock="1" style="border-color:#fb7185;color:#fda4af">🔓 고정 해제</button>' : ''}
+        ${lockedSchool ? '<button type="button" class="fh-chip fh-chip-unlock" data-fh-unlock="1">🔓 고정 해제</button>' : ''}
       </div>
     `;
   }
@@ -1555,12 +1589,19 @@
     const navBtn = e.target.closest('[data-fh-navi]');
     if (navBtn) {
       const s = getSchools().find(x => x.id === Number(navBtn.getAttribute('data-fh-navi')));
-      if (s && bridge().openNaviToSchool) bridge().openNaviToSchool(s);
+      if (s && bridge().launchNaviFlowForSchool) bridge().launchNaviFlowForSchool(s);
+      else if (s && bridge().openNaviToSchool) bridge().openNaviToSchool(s);
       return;
     }
     const doneBtn = e.target.closest('[data-fh-done]');
     if (doneBtn) {
       const id = Number(doneBtn.getAttribute('data-fh-done'));
+      const s = getSchools().find(x => x.id === id);
+      if (s && bridge().completeSchoolWithGuard) {
+        bridge().completeSchoolWithGuard(s, { btnEl: doneBtn, forceDone: true });
+        return;
+      }
+      if (typeof confirmCompleteWithUnchecked === 'function' && !confirmCompleteWithUnchecked(id, doneBtn)) return;
       if (typeof confirmCompleteWithPendingPickups === 'function' && !confirmCompleteWithPendingPickups(id, doneBtn)) return;
       if (typeof markSchoolCompletion === 'function') {
         markSchoolCompletion(id, true);
@@ -1644,18 +1685,24 @@
     if (!school) return;
     const memoBtn = document.getElementById('modalMemoEditBtn');
     const bar = memoBtn && memoBtn.parentElement;
-    if (bar && !document.getElementById('nkModalCalibBtn')) {
-      const calBtn = document.createElement('button');
-      calBtn.id = 'nkModalCalibBtn';
-      calBtn.type = 'button';
-      calBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-amber-200 border border-slate-700';
-      calBtn.textContent = '📍 위치 저장';
-      calBtn.addEventListener('click', () => {
-        const cardBtn = document.querySelector(`#schoolList [data-action="calibrate"][data-id="${school.id}"]`);
-        if (cardBtn) cardBtn.click();
-        else if (typeof openGeoModal === 'function') openGeoModal(school.id, { autoSearch: true });
-      });
-      bar.appendChild(calBtn);
+    if (bar) {
+      let calBtn = document.getElementById('nkModalCalibBtn');
+      if (!calBtn) {
+        calBtn = document.createElement('button');
+        calBtn.id = 'nkModalCalibBtn';
+        calBtn.type = 'button';
+        calBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-amber-200 border border-slate-700';
+        calBtn.textContent = '📍 위치 저장';
+        calBtn.addEventListener('click', () => {
+          const targetId = calBtn.dataset.schoolId;
+          if (!targetId) return;
+          const cardBtn = document.querySelector(`#schoolList [data-action="calibrate"][data-id="${targetId}"]`);
+          if (cardBtn) cardBtn.click();
+          else if (typeof openGeoModal === 'function') openGeoModal(Number(targetId), { autoSearch: true });
+        });
+        bar.appendChild(calBtn);
+      }
+      calBtn.dataset.schoolId = String(school.id);
     }
   };
 
@@ -1757,7 +1804,7 @@
     const cld = document.getElementById('psCloud')?.textContent || '';
     const mir = document.getElementById('nkTsSaveMirror');
     if (mir) mir.textContent = `기기 저장: ${loc || '확인됨'}  |  서버 동기화: ${cld || '대기 중'}`;
-    toolsSheet.showModal();
+    if (!toolsSheet.open) toolsSheet.showModal();
   }
   window.nkOpenToolsSheet = openToolsSheet;
 
@@ -1803,11 +1850,21 @@
     if (t && t.tagName === 'TEXTAREA') nkAutoGrowTextarea(t);
   }, true);
 
+  function tagGridFormLabels() {
+    document.querySelectorAll('.grid > label').forEach(lbl => {
+      if (lbl.querySelector('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea')) {
+        lbl.classList.add('nk-grid-field');
+      }
+    });
+    const fileInp = document.getElementById('nkPhotoFileInput');
+    if (fileInp && fileInp.closest('label')) fileInp.closest('label').classList.add('nk-photo-upload-label');
+  }
+
   document.addEventListener('focusin', (e) => {
     const t = e.target;
     if (!t || !t.tagName) return;
     if (t.tagName === 'TEXTAREA') {
-      nkAutoGrowTextarea(t);
+      if (!t.matches('textarea[data-field="extras"], #newExtras')) nkAutoGrowTextarea(t);
     } else if (t.tagName === 'INPUT' && t.type === 'number') {
       setTimeout(() => {
         try { if (document.activeElement === t && typeof t.select === 'function') t.select(); } catch (err) {}
@@ -1832,13 +1889,18 @@
     }
   }, { passive: true });
 
-  // Refresh pickup badges whenever #pkList changes
-  const pkBox = document.getElementById('pkList');
-  if (pkBox && typeof MutationObserver !== 'undefined') {
-    new MutationObserver(() => syncBottomNavState()).observe(pkBox, { childList: true });
+  // Refresh pickup badges via event bus (no duplicate MutationObserver)
+  if (window.nkHooks && typeof window.nkHooks.on === 'function') {
+    window.nkHooks.on('pickupsRendered', () => syncBottomNavState());
+  } else {
+    const pkBox = document.getElementById('pkList');
+    if (pkBox && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => syncBottomNavState()).observe(pkBox, { childList: true });
+    }
   }
 
   // Initial render
   applyUiModes();
+  tagGridFormLabels();
   try { enhanceSchoolCards(getSchools()); } catch (e) {}
 })();
