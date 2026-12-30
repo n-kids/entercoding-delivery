@@ -5353,14 +5353,70 @@ function speakSchoolQuantity(school, opts = {}) {
       const s = stripWorksUserId(str).trim();
       if (!s) return true;
       if (/^(미완료된\s*할\s*일|완료된\s*할\s*일|할\s*일\s*상세|기한|없음|기한\s*없음|메시지방|발주\/추가\/취소\s*방|카테고리|미분류\s*할\s*일|요청자|담당자|완료하기|미완료로\s*변경)$/i.test(s)) return true;
-      if (/^(요청자|담당자|보낸\s*사람|기한|메시지방|카테고리|생성일|등록자|원\s*이름)\s*[:：]/i.test(s)) return true;
+      if (/^(요청|요청자|담당자|보낸\s*사람|발신|발신자|문자|카톡|카카오톡|전화|통화|연락처|기한|메시지방|카테고리|생성일|등록자|원\s*이름)\s*[:：]/i.test(s)) return true;
+      if (/^\[?\s*업무폰\s*\d*/i.test(s)) return true;
+      if (/^\(?\s*업무폰\s*\d*\b/i.test(s)) return true;
       if (/^DATA\s*:/i.test(s)) return true;
       return false;
     }
 
+    const PK_NON_ITEM_LABEL_RE = /(?:주문\s*번호|송장\s*번호|운송장|접수\s*번호|승인\s*번호|업무폰|시트\s*[A-Z]{0,3}\d*|실제\s*수량|주문\s*수량|기존\s*수량|원래\s*수량|총\s*수량|방학\s*중|학기\s*중|인원|원아|퇴원|퇴소|월요일|화요일|수요일|목요일|금요일|토요일|일요일|오전|오후|월분|배송\s*준비|주문\s*수정|승인돼|영수증|명세서|오배송|보낸\s*사람|문자|카톡|카카오톡|업체\s*반품|다시\s*빼지)/i;
+    const PK_ORDER_CODE_RE = /\b(?:PSO|PO|SO|ORD|INV)[A-Z0-9\-]*\d{3,}\b/i;
+    const PK_NON_ITEM_CONTENT_LINE_RE = /(?:주문\s*번호|송장\s*번호|운송장|업무폰|(?:\d{2}\.\d{2}\s*)?시트\s*[A-Z]{1,3}\d{1,5}|다시\s*빼지\s*마|업체\s*반품\s*신청|실제\s*수량|주문\s*수정|배송\s*준비|방학\s*중|학기\s*중|인원\s*(?:기준|변경|감소|초과|은|는)|영수증|명세서|오배송|와\s*다름|과\s*다름|반품\s*가능\s*여부|어떻게\s*하면|도착하였어요|왔네요|왔어요)/i;
+
+    function pkHasUnbalancedParens(str) {
+      let depth = 0;
+      let sq = 0;
+      for (const ch of String(str || '')) {
+        if (ch === '(') depth++;
+        else if (ch === ')') { depth--; if (depth < 0) return true; }
+        else if (ch === '[') sq++;
+        else if (ch === ']') { sq--; if (sq < 0) return true; }
+      }
+      return depth !== 0 || sq !== 0;
+    }
+
+    function pkIsInvalidItemQty(label, qty) {
+      const s = String(label || '').trim();
+      if (!s || !Number.isFinite(qty) || qty <= 0 || qty > 999) return true;
+      if (s.length < 2 || s.length > 25) return true;
+      if (/^\d+$/.test(s) || /^\d+\s*[월일시분층호]$/.test(s)) return true;
+      if (/^(?:기한|메시지방|카테고리|요청|요청자|담당자|사유|비고|참고|메모|월|일|시|분|층|호|세|반|원문)$/.test(s)) return true;
+      if (isWorksMetaSegment(s) || PK_PROSE_NOISE_RE.test(s)) return true;
+      if (PK_NON_ITEM_LABEL_RE.test(s) || PK_ORDER_CODE_RE.test(s)) return true;
+      if (/\b(?:PSO|PO|SO|ORD|INV)\b/i.test(s)) return true;
+      if (/[:：]/.test(s)) return true;
+      if (pkHasUnbalancedParens(s)) return true;
+      if (/(?:은|는|이|가|을|를|의|에서|에게|으로|이라|라서)$/.test(s)) return true;
+      return false;
+    }
+
+    function pkSplitOutsideParens(str, sepChars) {
+      const out = [];
+      let cur = '';
+      let depth = 0;
+      let sq = 0;
+      const seps = sepChars || ',，/·';
+      for (const ch of String(str || '')) {
+        if (ch === '(') { depth++; cur += ch; continue; }
+        if (ch === ')') { depth = Math.max(0, depth - 1); cur += ch; continue; }
+        if (ch === '[') { sq++; cur += ch; continue; }
+        if (ch === ']') { sq = Math.max(0, sq - 1); cur += ch; continue; }
+        if (depth === 0 && sq === 0 && seps.includes(ch)) {
+          if (cur.trim()) out.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur.trim()) out.push(cur.trim());
+      return out;
+    }
+
     function cleanWorksItemsSummary(str) {
       let s = stripWorksUserId(str);
-      s = s.replace(/(?:^|[\s,·|]+)(?:요청자|담당자|보낸\s*사람|기한|메시지방|카테고리)\s*[:：]\s*[^,·|\n]+/gi, '');
+      s = s.replace(/(?:^|[\s,·|]+)(?:요청|요청자|담당자|보낸\s*사람|문자|카톡|카카오톡|사유|기한|메시지방|카테고리)\s*[:：]\s*[^·|\n]+/gi, '');
+      s = s.replace(/(?:^|[\s,·|]+)(?:[가-힣A-Za-z0-9\s]*?)?(?:주문\s*번호|송장\s*번호|운송장)\s*[A-Za-z0-9\- ]{3,}/gi, '');
       s = s.replace(/(?:^|[\s,·|]+)원문\s*[:：]\s*/gi, ' · ');
       s = s.replace(/^[\s,·|:\-]+|[\s,·|:\-]+$/g, '').replace(/(?:\s*[·,]\s*){2,}/g, ', ').trim();
       return s;
@@ -5398,8 +5454,7 @@ function speakSchoolQuantity(school, opts = {}) {
           .replace(/^[\s,.:·\-|]+|[\s,.:·\-|]+$/g, '')
           .trim();
         const qty = Math.max(0, parseInt(q.qty ?? q.plannedQty ?? q.actualQty ?? 0, 10) || 0);
-        if (!label || !qty || isWorksMetaSegment(label)) return;
-        if (/^(기한|메시지방|카테고리|요청자|담당자|월|일|시|분|층|호)$/.test(label)) return;
+        if (pkIsInvalidItemQty(label, qty)) return;
         const rawDone = q.done !== undefined ? Number(q.done) : (q.checked ? qty : (q.actualQty !== undefined && q.checked ? Number(q.actualQty) : 0));
         const done = isDone ? qty : Math.min(qty, Math.max(0, Number.isFinite(rawDone) ? rawDone : 0));
         const unit = String(q.unit || '개').trim() || '개';
@@ -5696,7 +5751,7 @@ function speakSchoolQuantity(school, opts = {}) {
       const rows = [];
       const seen = new Map();
       const hints = (Array.isArray(schoolHints) ? schoolHints : [schoolHints]).filter(Boolean);
-      const addRow = (rawLabel, rawQty) => {
+      const addRow = (rawLabel, rawQty, rawUnit) => {
         let label = pkStripSchoolPrefix(stripWorksUserId(rawLabel || '')
           .replace(/^[\s\-•·*▶▷►✔✓□■◆◇○●\d]+[.)]\s*/, '')
           .replace(/^(?:추가\s*납품|추가|납품|교구|선물용품|선물|품목|원문)\s*[:：\-]\s*/, ''), hints)
@@ -5704,9 +5759,8 @@ function speakSchoolQuantity(school, opts = {}) {
           .replace(/^[\s,.:·\-|]+|[\s,.:·\-|]+$/g, '')
           .trim();
         const qty = parseInt(rawQty, 10);
-        if (!label || !Number.isFinite(qty) || qty <= 0) return false;
-        if (label.length > 25 || PK_PROSE_NOISE_RE.test(label)) return false;
-        if (isWorksMetaSegment(label) || /^(기한|메시지방|카테고리|요청자|담당자|월|일|시|분|층|호)$/.test(label)) return false;
+        if (pkIsInvalidItemQty(label, qty)) return false;
+        const unit = String(rawUnit || '개').trim() || '개';
         const key = normName(label);
         if (!key) return false;
         if (seen.has(key)) {
@@ -5716,20 +5770,39 @@ function speakSchoolQuantity(school, opts = {}) {
           return true;
         }
         seen.set(key, rows.length);
-        rows.push({ label, qty, done: 0, item: label, plannedQty: qty, actualQty: qty, unit: '개', checked: false });
+        rows.push({ label, qty, done: 0, item: label, plannedQty: qty, actualQty: qty, unit, checked: false });
         return true;
       };
 
-      const itemLineRe = /^(.+?)\s*[:：=|×xX\-]?\s*(\d+)\s*(?:개|권|부|세트|박스|통|장|매|조|점|대|팩|종|명|달|set|ea)?(?:\s*(?:추가\s*납품|납품\s*요청|회수\s*요청|반품\s*요청|수거\s*요청|추가\s*요청|추가|납품|배송|발송|출고|발주|회수|반품|반송|수거|요청|전달|교체|수리|더|부탁(?:드립니다|드려요|해요|합니다)?))*[\s.!]*$/i;
+      const tailWords = '(?:\\s*(?:추가\\s*납품|납품\\s*요청|회수\\s*요청|반품\\s*요청|수거\\s*요청|추가\\s*요청|추가|납품|배송|발송|출고|발주|회수|반품|반송|수거|요청|전달|교체|수리|더|부탁(?:드립니다|드려요|해요|합니다)?))*[\\s.!]*$';
+      // 명확한 물품·교재 수량 단위 필수 ('명'·'달'·단위 없는 숫자 제외)
+      const itemLineWithUnitRe = new RegExp('^(.+?)\\s*[:：=|×xX\\-]?\\s*(\\d{1,3})\\s*(개|권|부|세트|박스|통|장|매|조|점|대|팩|종|벌|set|ea)' + tailWords, 'i');
+      // 제목에서 명시적 구분자(: / = / × / x) 뒤에 1~3자리 숫자가 올 때만 단위 생략 허용
+      const itemLineTitleSepRe = new RegExp('^(.+?)\\s*[:：=|×xX]\\s*(\\d{1,3})' + tailWords, 'i');
+
+      const matchItemSegment = (seg, allowBareSep) => {
+        const s = String(seg || '').trim();
+        if (!s || isWorksMetaSegment(s) || PK_ORDER_CODE_RE.test(s)) return null;
+        if (/^\d+\s*[월일시분층호]$/.test(s) || /^\d{1,2}\s*[.\/-]\s*\d{1,2}/.test(s) || /번\s*배송/.test(s)) return null;
+        const candidates = [s];
+        const strippedParen = s.replace(/\s*\([^)]*\)\s*$/, '').trim();
+        if (strippedParen && strippedParen !== s) candidates.push(strippedParen);
+        for (const cand of candidates) {
+          let m = cand.match(itemLineWithUnitRe);
+          if (m) return { label: m[1], qty: m[2], unit: m[3] };
+          if (allowBareSep) {
+            m = cand.match(itemLineTitleSepRe);
+            if (m) return { label: m[1], qty: m[2], unit: '개' };
+          }
+        }
+        return null;
+      };
 
       const cleanTitleRest = cleanWorksItemsSummary(titleRest || '');
       if (cleanTitleRest) {
-        String(cleanTitleRest).split(/\s*[,，/·]\s*/).map(s => s.trim()).filter(Boolean).forEach(seg => {
-          if (isWorksMetaSegment(seg)) return;
-          const m = seg.match(itemLineRe);
-          if (m && !/^\d+\s*[월일층호]$/.test(seg) && !/번\s*배송/.test(seg)) {
-            addRow(m[1], m[2]);
-          }
+        pkSplitOutsideParens(cleanTitleRest, ',，/·').forEach(seg => {
+          const hit = matchItemSegment(seg, true);
+          if (hit) addRow(hit.label, hit.qty, hit.unit);
         });
       }
 
@@ -5746,34 +5819,34 @@ function speakSchoolQuantity(school, opts = {}) {
         contentSummaryParts.push(part);
       };
       const cleanedContent = cleanWorksContentDisplay(worksContent || '');
-      if (cleanedContent) {
+      // 제목에서 이미 교재 품목·수량이 명확히 추출됐으면 본문의 설명·주문비교 수치를 중복 합산하지 않음
+      if (cleanedContent && titleRowCount === 0) {
         const originalLines = [];
         const handleSeg = (seg, fromOriginal) => {
           let s = seg.trim();
-          if (!s || isWorksMetaSegment(s)) return;
+          if (!s || isWorksMetaSegment(s) || PK_NON_ITEM_CONTENT_LINE_RE.test(s)) return;
           if (!fromOriginal && /^원문\s*[:：]/i.test(s)) { originalLines.push(s.replace(/^원문\s*[:：]\s*/i, '').trim()); return; }
           if (/^원\s*[:：]/.test(s)) return;                       // "원: 시립풍무푸르지오" → 원 이름 (품목 아님)
           s = s.replace(/^품목\s*[:：]\s*/, '').trim();           // "품목: 만3세 영어 1개" → "만3세 영어 1개"
-          if (!s || isWorksMetaSegment(s) || PK_PROSE_NOISE_RE.test(s)) return;
-          const m = s.match(itemLineRe);
-          if (m && !/^\d+\s*[월일층호]$/.test(s) && !/번\s*배송/.test(s)) {
-            if (addRow(m[1], m[2]) && (!fromOriginal || !titleRowCount)) {
-              const strippedLbl = pkStripSchoolPrefix(m[1].trim(), hints);
-              pushSummary(`${strippedLbl} ${parseInt(m[2], 10)}`, strippedLbl);
-            }
+          if (!s || isWorksMetaSegment(s) || PK_PROSE_NOISE_RE.test(s) || PK_NON_ITEM_CONTENT_LINE_RE.test(s)) return;
+          const hit = matchItemSegment(s, false);
+          if (hit && addRow(hit.label, hit.qty, hit.unit)) {
+            const strippedLbl = pkStripSchoolPrefix(hit.label.trim(), hints);
+            pushSummary(`${strippedLbl} ${parseInt(hit.qty, 10)}${hit.unit}`, strippedLbl);
           }
         };
         cleanedContent.split(/\r?\n/).map(s => stripWorksUserId(s).trim()).filter(Boolean).forEach(line => {
-          if (isWorksMetaSegment(line)) return;
+          if (isWorksMetaSegment(line) || PK_NON_ITEM_CONTENT_LINE_RE.test(line)) return;
           // "원문: …" 은 제목·품목과 같은 내용을 한 번 더 적은 것 → 다른 곳에서 품목을 못 찾았을 때만 사용
           if (/^원문\s*[:：]/i.test(line)) { originalLines.push(line.replace(/^원문\s*[:：]\s*/i, '').trim()); return; }
-          const subSegs = line.includes(',') ? line.split(/\s*[,，]\s*/) : [line];
+          const subSegs = pkSplitOutsideParens(line, ',，');
           subSegs.forEach(seg => handleSeg(seg, false));
         });
         if (!rows.length) {
           originalLines.forEach(line => {
+            if (isWorksMetaSegment(line) || PK_NON_ITEM_CONTENT_LINE_RE.test(line)) return;
             const t = line.replace(/\s*(?:회수|반품|수거|반송)\s*(?:요청)?\s*[.]?$/, '');
-            (t.includes(',') ? t.split(/\s*[,，]\s*/) : [t]).forEach(seg => handleSeg(seg, true));
+            pkSplitOutsideParens(t, ',，').forEach(seg => handleSeg(seg, true));
           });
         }
       }
@@ -5898,8 +5971,9 @@ function speakSchoolQuantity(school, opts = {}) {
       if (first && t.indexOf(first) === 0) rest = t.slice(first.length);
       rest = rest.replace(/^[\s,.:·-]+/, '').trim();
       const parsed = parseWorksTaskItems(rest, worksContent, [first, school]);
-      const qtyM = t.match(/(\d+)\s*(개|권|부|세트|박스|set)/i);
-      const qty = parsed.totalQty || (qtyM ? parseInt(qtyM[1], 10) : 0);
+      const qtyM = rest.match(/(\d{1,3})\s*(개|권|부|세트|박스|벌|set|ea)/i);
+      const fallbackQty = qtyM ? parseInt(qtyM[1], 10) : 0;
+      const qty = parsed.totalQty || (fallbackQty > 0 && fallbackQty <= 999 ? fallbackQty : 0);
       const items = parsed.combinedItems || rest;
       const worksSummary = parsed.worksSummary || summarizeWorksContent(rawTitle, worksContent, [first, school], items, parsed.fieldQuantities);
       return {
@@ -6955,34 +7029,35 @@ function speakSchoolQuantity(school, opts = {}) {
             itemChanged = true;
           }
           const fqKey = rows => normalizeFieldQuantities(rows, false).map(r => normName(r.label) + ':' + r.qty).sort().join('|');
-          if (!p.userEditedRows && Array.isArray(a.fieldQuantities) && a.fieldQuantities.length) {
-            if (fqKey(p.fieldQuantities) !== fqKey(a.fieldQuantities)) {
-              p.fieldQuantities = pkMergeFieldQuantities(normalizeFieldQuantities(p.fieldQuantities, !!p.done), a.fieldQuantities, !!p.done);
+          if (!p.userEditedRows && Array.isArray(a.fieldQuantities)) {
+            const curRawFqs = Array.isArray(p.fieldQuantities) ? p.fieldQuantities : [];
+            const hasInvalidExisting = curRawFqs.some(q => !q || pkIsInvalidItemQty(q.label || q.item || q.name || '', Number(q.qty ?? q.plannedQty ?? 0)));
+            const curNormFqs = normalizeFieldQuantities(curRawFqs, !!p.done);
+            if (hasInvalidExisting || fqKey(curRawFqs) !== fqKey(a.fieldQuantities) || curRawFqs.length !== a.fieldQuantities.length) {
+              p.fieldQuantities = a.fieldQuantities.length
+                ? pkMergeFieldQuantities(curNormFqs, a.fieldQuantities, !!p.done)
+                : [];
               changed = true;
               itemChanged = true;
             }
-            if (a.qty && p.qty !== a.qty) { p.qty = a.qty; changed = true; }
+            if (p.qty !== a.qty) {
+              p.qty = a.qty;
+              changed = true;
+            }
           } else if (a.qty && (!p.qty || p.qty < a.qty)) {
             p.qty = a.qty;
             changed = true;
           }
-          if (Array.isArray(a.fieldQuantities) && a.fieldQuantities.length) {
-            const curFq = normalizeFieldQuantities(p.fieldQuantities, !!p.done);
-            if (curFq.length < a.fieldQuantities.length && !p.userEditedRows) {
-              p.fieldQuantities = pkMergeFieldQuantities(curFq, a.fieldQuantities, !!p.done);
-              changed = true;
-            } else if (Array.isArray(p.fieldQuantities) && p.fieldQuantities.length !== curFq.length) {
-              p.fieldQuantities = curFq;
-              changed = true;
-            }
-          }
           const hasMergedDups = Array.isArray(p.duplicateWorksTaskIds) && p.duplicateWorksTaskIds.length > 0;
-          if (typeof p.worksSummary !== 'string' || (itemChanged && !hasMergedDups)) {
+          if (!hasMergedDups) {
             const nextSum = summarizeWorksContent(p.title || '', p.worksContent || '', [p.school, a.school], p.items || '', p.fieldQuantities);
             if (p.worksSummary !== nextSum) {
               p.worksSummary = nextSum;
               changed = true;
             }
+          } else if (typeof p.worksSummary !== 'string') {
+            p.worksSummary = summarizeWorksContent(p.title || '', p.worksContent || '', [p.school, a.school], p.items || '', p.fieldQuantities);
+            changed = true;
           }
         }
         if (p.source === 'works-api' && p.schoolChecked === false) {
@@ -9283,8 +9358,8 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-31.1';
-    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-31.1';
+    var NK_APP_VERSION = '2026-12-31.2';
+    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-31.2';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
       'index.html',

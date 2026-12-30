@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-31.1",
-  "overlayVersion": "2026-12-31.1",
-  "swBuild": "integrated-20261231-fullfix1",
-  "updatedAt": "2026-12-31T00:30:00Z",
-  "notes": "보안·정합성·GPS·오버레이·확장 모듈·안드로이드 네이티브·CI 전체 개선"
+  "appVersion": "2026-12-31.2",
+  "overlayVersion": "2026-12-31.2",
+  "swBuild": "integrated-20261231-parserfix2",
+  "updatedAt": "2026-12-31T00:40:00Z",
+  "notes": "웍스 할 일 품목·수량 파서에서 주문번호·업무폰·요청 메타·날짜·인원수 오파싱 차단 및 자동 재정규화"
 }
