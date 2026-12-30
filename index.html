@@ -3998,7 +3998,7 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // ---------- map pin confirm modal ----------
-    let geoState = { schoolId: null, picked: null, lat: null, lng: null, map: null, marker: null, onDone: null };
+    let geoState = { schoolId: null, picked: null, lat: null, lng: null, map: null, marker: null, onDone: null, mapSeq: 0, mapTimer: null, mapInitPromise: null };
     async function ensureLeaflet() {
       if (!document.querySelector('link[data-nk-leaflet-css]')) {
         const link = document.createElement('link');
@@ -4010,13 +4010,18 @@ function speakSchoolQuantity(school, opts = {}) {
       }
       await loadScriptOnce('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', () => !!window.L);
     }
-    async function showGeoMap(lat, lng) {
-      try { await ensureLeaflet(); } catch (e) {
-        document.getElementById('geoMap').innerHTML = '<div class="p-4 text-xs text-slate-400">지도를 불러오지 못했습니다 (인터넷 연결 확인). 검색 결과를 골라 저장할 수는 있습니다.</div>';
-        return;
-      }
-      if (!geoState.map) {
-        geoState.map = L.map('geoMap', { zoomControl: true, attributionControl: true }).setView([lat, lng], 17);
+    async function ensureGeoMapInstance(lat, lng) {
+      if (geoState.map) return geoState.map;
+      if (geoState.mapInitPromise) return await geoState.mapInitPromise;
+      geoState.mapInitPromise = (async () => {
+        await ensureLeaflet();
+        if (geoState.map) return geoState.map;
+        const container = document.getElementById('geoMap');
+        if (!container) return null;
+        if (container._leaflet_id) {
+          try { delete container._leaflet_id; container.innerHTML = ''; } catch (e) {}
+        }
+        geoState.map = L.map(container, { zoomControl: true, attributionControl: true }).setView([lat, lng], 17);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(geoState.map);
         geoState.marker = L.marker([lat, lng], { draggable: true }).addTo(geoState.map);
         geoState.marker.on('dragend', () => {
@@ -4024,8 +4029,32 @@ function speakSchoolQuantity(school, opts = {}) {
           setGeoPick(geoState.picked, p.lat, p.lng, true);
         });
         geoState.map.on('click', (e) => { geoState.marker.setLatLng(e.latlng); setGeoPick(geoState.picked, e.latlng.lat, e.latlng.lng, true); });
+        return geoState.map;
+      })();
+      try {
+        return await geoState.mapInitPromise;
+      } finally {
+        geoState.mapInitPromise = null;
       }
-      setTimeout(() => { geoState.map.invalidateSize(); geoState.map.setView([lat, lng], 17); geoState.marker.setLatLng([lat, lng]); }, 60);
+    }
+    async function showGeoMap(lat, lng) {
+      const seq = ++geoState.mapSeq;
+      try {
+        const map = await ensureGeoMapInstance(lat, lng);
+        if (!map || seq !== geoState.mapSeq) return;
+      } catch (e) {
+        if (seq === geoState.mapSeq) {
+          document.getElementById('geoMap').innerHTML = '<div class="p-4 text-xs text-slate-400">지도를 불러오지 못했습니다 (인터넷 연결 확인). 검색 결과를 골라 저장할 수는 있습니다.</div>';
+        }
+        return;
+      }
+      clearTimeout(geoState.mapTimer);
+      geoState.mapTimer = setTimeout(() => {
+        if (seq !== geoState.mapSeq || !geoState.map) return;
+        geoState.map.invalidateSize();
+        geoState.map.setView([lat, lng], 17);
+        if (geoState.marker) geoState.marker.setLatLng([lat, lng]);
+      }, 60);
     }
     function setGeoPick(cand, lat, lng, moved) {
       geoState.picked = cand || null; geoState.lat = lat; geoState.lng = lng;
@@ -6876,7 +6905,7 @@ function speakSchoolQuantity(school, opts = {}) {
           opts.body = JSON.stringify(payload);
         }
         const res = await fetch(WORKS_BOT_URL + path, opts);
-        if (res.status === 401 && !_retried && sb && typeof sb.auth.refreshSession === 'function') {
+        if ((res.status === 401 || res.status === 403) && !_retried && sb && typeof sb.auth.refreshSession === 'function') {
           clearTimeout(tm);
           return await worksApi(path, method, payload, true);
         }
@@ -7469,9 +7498,26 @@ function speakSchoolQuantity(school, opts = {}) {
       openGeoModalTarget({
         name: pkGuessFullName(p.school), raw: p.school, variants: pkNameVariants(p.school), address: p.address, lat: p.lat, lng: p.lng,
         onSave: (cand, lat, lng) => {
-          p.lat = lat; p.lng = lng; if (cand && cand.address) p.address = cand.address;
-          savePickups(); renderPickups();
-          showToast(`${p.school} 위치 저장 완료 · 네이버 내비와 GPS 알림에 연결되었습니다.`);
+          const core = typeof pkSchoolDedupCore === 'function' ? pkSchoolDedupCore(p.school) : normName(p.school);
+          let updatedCount = 0;
+          PICKUPS.forEach(item => {
+            if (!item || item.done) return;
+            const sameCard = item.id === p.id;
+            const sameSchool = !sameCard && core.length >= 2 && (typeof pkSchoolDedupCore === 'function' ? pkSchoolDedupCore(item.school) : normName(item.school)) === core;
+            if (!sameCard && !sameSchool) return;
+            item.lat = lat;
+            item.lng = lng;
+            item._geoTriedOnce = true;
+            if (cand && cand.address && (sameCard || !item.address)) item.address = cand.address;
+            updatedCount++;
+          });
+          savePickups();
+          if (typeof scheduleSync === 'function') scheduleSync(50);
+          renderPickups();
+          renderList();
+          showToast(updatedCount > 1
+            ? `${p.school} 위치 저장 완료 (${updatedCount}건 함께 반영) · 네이버 내비와 GPS 알림에 연결되었습니다.`
+            : `${p.school} 위치 저장 완료 · 네이버 내비와 GPS 알림에 연결되었습니다.`);
           if (afterSave) afterSave();
         }
       });
@@ -8286,28 +8332,8 @@ function speakSchoolQuantity(school, opts = {}) {
       }
     }
 
-    var NK_LEGACY_SCRUB_FLAG_KEY = 'nk_legacy_cloud_secrets_scrubbed_v1';
-    async function scrubLegacyCloudSecrets() {
-      if (!sb || !syncUser) return;
-      const actor = syncActorId();
-      try {
-        if (localStorage.getItem(NK_LEGACY_SCRUB_FLAG_KEY) === actor) return;
-      } catch (e) {}
-      try {
-        const nowIso = new Date().toISOString();
-        const { error } = await sb.from('ec_records').upsert([
-          { kind: 'setting', rid: 'kakaoKey', value: null, deleted: true, updated_by: actor, updated_at: nowIso },
-          { kind: 'setting', rid: 'geminiKey', value: null, deleted: true, updated_by: actor, updated_at: nowIso }
-        ], { onConflict: 'kind,rid' });
-        if (!error) {
-          try { localStorage.setItem(NK_LEGACY_SCRUB_FLAG_KEY, actor); } catch (e) {}
-        }
-      } catch (e) {}
-    }
-
     async function syncStart(user) {
       syncUser = user;
-      setTimeout(() => { scrubLegacyCloudSecrets(); }, 600);
       setTimeout(() => { try { if (Date.now() - worksLastFetchAt > 45000) worksFetchPickups(true); } catch (e) {} }, 1800);
       setSyncState('loading');
       try { localStorage.removeItem(SYNC_PREF_KEY); } catch (e) {}
@@ -9409,8 +9435,8 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-31.3';
-    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-31.3';
+    var NK_APP_VERSION = '2026-12-31.4';
+    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-31.4';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
       'index.html',
