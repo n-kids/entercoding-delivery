@@ -5952,30 +5952,79 @@ function speakSchoolQuantity(school, opts = {}) {
       if (/^(시립|구립|국공립|고양시립|김포시립)/.test(s) || /어린이$/.test(s)) return s + '어린이집';
       return s;
     }
-    // "연천초병설 11월 마음빛깔 2번배송됨. 회수요청" 또는 "강화늘푸른 책상4개, 스파게티패드 1개, 선물용품 납품" + 본문 품목 → { school, items, qty, fieldQuantities }
+    const PK_REGION_TOKEN_RE = /^(?:고양시?|김포시?|파주시?|강화군?|인천시?|서울시?|연천군?|양주시?|일산|일산동구|일산서구|덕양구|운정|검단|부천시?|의정부시?|포천시?|동두천시?|남양주시?|구리시?|하남시?|시흥시?|광명시?|안양시?|수원시?|용인시?|성남시?|화성시?|고촌읍?|풍무동?|장기동?|구래동?|마산동?|운양동?|사우동?|북변동?|걸포동?|통진읍?|양촌읍?|대곶면?|월곶면?|하성면?)$/;
+    const PK_INST_PREFIX_TOKEN_RE = /^(?:시립|구립|군립|도립|국공립|공립|사립|고양시립|김포시립|파주시립)$/;
+    function pkIsRegionOnlyToken(tok) {
+      return PK_REGION_TOKEN_RE.test(String(tok || '').trim());
+    }
+    function pkIsRegionOrPrefixToken(tok) {
+      const s = String(tok || '').trim();
+      return PK_REGION_TOKEN_RE.test(s) || PK_INST_PREFIX_TOKEN_RE.test(s);
+    }
+
+    // "연천초병설 11월 마음빛깔 2번배송됨. 회수요청", "고양 다솔유치원 언어 2세트" 등 → { school, items, qty, fieldQuantities }
     function analyzePickupTitle(title, worksContent) {
       const rawTitle = String(title || '').replace(/^\s*\[[^\]]*\]\s*/, '').replace(/\s+/g, ' ').trim();
       const t = rawTitle;
-      // first word (without "(...)" and trailing action words) = school name as written
-      let first = (t.split(' ')[0] || '').replace(/[(\[].*$/, '').replace(/(샘플)?(회수|반품|수거|증정|선물|방문|납품|추가)(요청|하기)?[.]?$/, '');
-      if (first.length < 2) first = t.split(' ').slice(0, 2).join(' ');
+      const words = t.split(/\s+/).filter(Boolean);
+      const cleanTok = tok => String(tok || '')
+        .replace(/[(\[].*$/, '')
+        .replace(/(샘플)?(회수|반품|수거|증정|선물|방문|납품|추가)(요청|하기)?[.]?$/, '')
+        .trim();
+
+      let consumed = words.length ? 1 : 0;
+      let first = cleanTok(words[0] || '');
+      let fullPrefix = words[0] || '';
+
+      if (words.length >= 2) {
+        const c0 = cleanTok(words[0]);
+        const c1 = cleanTok(words[1]);
+        if (pkIsRegionOrPrefixToken(c0) && c1) {
+          consumed = 2;
+          if (words.length >= 3 && pkIsRegionOrPrefixToken(c1) && cleanTok(words[2])) {
+            consumed = 3;
+          }
+          fullPrefix = words.slice(0, consumed).join(' ');
+          // 순수 지역명("고양 다솔유치원", "김포 가온유치원")은 지역을 제외한 실제 원명을 우선 추출
+          if (pkIsRegionOnlyToken(c0)) {
+            first = words.slice(1, consumed).map((w, idx) => idx === consumed - 2 ? cleanTok(w) : w).join(' ').trim() || c1;
+          } else {
+            first = words.slice(0, consumed).map((w, idx) => idx === consumed - 1 ? cleanTok(w) : w).join(' ').trim();
+          }
+        } else if (c0.length < 2) {
+          consumed = 2;
+          fullPrefix = words.slice(0, 2).join(' ');
+          first = cleanTok(fullPrefix) || fullPrefix;
+        } else if (!/\d/.test(c0) && !/(?:유치원|어린이집|초등학교|초병설|병설유치원|병설)$/.test(c0) && /(?:유치원|어린이집|초등학교|초병설|병설유치원|병설)$/.test(c1)) {
+          consumed = 2;
+          fullPrefix = words.slice(0, 2).join(' ');
+          first = `${c0} ${c1}`.trim();
+        }
+      }
+
       // link to a delivery school only when the name really matches
+      const matchCands = [first, fullPrefix].filter((v, i, arr) => v && arr.indexOf(v) === i);
       let match = null, best = 0;
       SCHOOLS.forEach(s => {
-        let sc = nameScore(first, s.name);
+        let sc = 0;
+        for (const cand of matchCands) {
+          sc = Math.max(sc, nameScore(cand, s.name));
+        }
         if (sc < 0.9 && normName(t).includes(normName(s.name)) && normName(s.name).length >= 4) sc = 0.9;
         if (sc >= 0.9 && sc > best) { match = s; best = sc; }
       });
       let school = match ? match.name : first;
-      let rest = t;
-      if (first && t.indexOf(first) === 0) rest = t.slice(first.length);
+      let rest = consumed > 1
+        ? words.slice(consumed).join(' ')
+        : (first && t.indexOf(first) === 0 ? t.slice(first.length) : words.slice(consumed).join(' '));
       rest = rest.replace(/^[\s,.:·-]+/, '').trim();
-      const parsed = parseWorksTaskItems(rest, worksContent, [first, school]);
+      const schoolHints = [first, fullPrefix, school].filter((v, i, arr) => v && arr.indexOf(v) === i);
+      const parsed = parseWorksTaskItems(rest, worksContent, schoolHints);
       const qtyM = rest.match(/(\d{1,3})\s*(개|권|부|세트|박스|벌|set|ea)/i);
       const fallbackQty = qtyM ? parseInt(qtyM[1], 10) : 0;
       const qty = parsed.totalQty || (fallbackQty > 0 && fallbackQty <= 999 ? fallbackQty : 0);
       const items = parsed.combinedItems || rest;
-      const worksSummary = parsed.worksSummary || summarizeWorksContent(rawTitle, worksContent, [first, school], items, parsed.fieldQuantities);
+      const worksSummary = parsed.worksSummary || summarizeWorksContent(rawTitle, worksContent, schoolHints, items, parsed.fieldQuantities);
       return {
         school,
         schoolId: match ? match.id : null,
@@ -7018,9 +7067,11 @@ function speakSchoolQuantity(school, opts = {}) {
           if (!p.schoolId && a.schoolId) {
             p.schoolId = a.schoolId;
             p.school = a.school;
+            p.target = a.school;
             changed = true;
-          } else if (!p.school && a.school) {
+          } else if (a.school && (!p.school || (!p.userEditedSchool && pkIsRegionOrPrefixToken(p.school)))) {
             p.school = a.school;
+            if (!p.target || pkIsRegionOrPrefixToken(p.target)) p.target = a.school;
             changed = true;
           }
           if (a.items && !p.userEditedItems && p.items !== a.items) {
@@ -9358,8 +9409,8 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2026-12-31.2';
-    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-31.2';
+    var NK_APP_VERSION = '2026-12-31.3';
+    var NK_EXPECTED_OVERLAY_VERSION = '2026-12-31.3';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
       'index.html',
