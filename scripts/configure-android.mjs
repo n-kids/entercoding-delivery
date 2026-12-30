@@ -57,7 +57,7 @@ if (fs.existsSync(manifestPath)) {
   } else if (xml.includes('</application>')) {
     xml = xml.replace(
       '</application>',
-      `        <service\n            android:name="${bgServiceName}"\n            android:enabled="true"\n            android:exported="false"\n            android:foregroundServiceType="location" />\n    </application>`
+      `        <service\n            android:name="${bgServiceName}"\n            android:foregroundServiceType="location" />\n    </application>`
     );
   }
 
