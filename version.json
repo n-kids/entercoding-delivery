@@ -1,7 +1,7 @@
 {
-  "appVersion": "2027-01-02.1",
-  "overlayVersion": "2027-01-02.1",
-  "swBuild": "integrated-20270102-m3icons",
-  "updatedAt": "2027-01-02T07:15:00Z",
-  "notes": "Material Design 3 시맨틱 색상 토큰(m3-tokens.css) 통합, !important 대폭 감축, Google Material Icons 자체 호스팅 및 SW 오프라인 필수 캐시 연동, 하단 내비 Pill 인디케이터·접근성 강화, overlay.html 터치 영역(40~44px)·가독성(12px+) 보강 및 Android 24dp VectorDrawable 리소스 자산 추가"
+  "appVersion": "2027-01-02.2",
+  "overlayVersion": "2027-01-02.2",
+  "swBuild": "integrated-20270102-kakaocsp",
+  "updatedAt": "2027-01-02T11:28:00Z",
+  "notes": "카카오 지도 SDK 4.6.8의 실제 스크립트 호스트(https://*.kakaocdn.net)를 CSP script-src·style-src에 허용해 연결 실패 수정"
 }
