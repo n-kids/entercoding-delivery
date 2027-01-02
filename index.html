@@ -7493,10 +7493,34 @@ function speakSchoolQuantity(school, opts = {}) {
     });
 
     // ---- location for a pickup (reuses the map pin modal) ----
+    function pkIsRoughAddress(a) {
+      const s = String(a || '').trim();
+      return !s || /^대한민국(\s|$)/.test(s) || /^[\uAC00-\uD7A3]+(도|특별시|광역시|특별자치시|특별자치도)\s+[\uAC00-\uD7A3]+(시|군|구)$/.test(s);
+    }
     function pkOpenGeo(id, afterSave) {
       const p = PICKUPS.find(x => x.id === id); if (!p) return;
       const s = pkLinkedSchool(p);
-      if (s) { openGeoModal(s.id, { autoSearch: true, onDone: () => { renderPickups(); if (afterSave) afterSave(); } }); return; }
+      if (s) {
+        openGeoModal(s.id, {
+          autoSearch: true,
+          onDone: () => {
+            if (hasCoords(s)) {
+              p.lat = s.lat;
+              p.lng = s.lng;
+              p._geoTriedOnce = true;
+            }
+            if (s.address && (pkIsRoughAddress(p.address) || !p.address)) p.address = s.address;
+            else if (s.address) p.address = s.address;
+            savePickups();
+            if (typeof scheduleSync === 'function') scheduleSync(50);
+            renderPickups();
+            renderList();
+            if (typeof syncNativeAndDomOverlays === 'function') { try { syncNativeAndDomOverlays(); } catch (e) {} }
+            if (afterSave) afterSave();
+          }
+        });
+        return;
+      }
       openGeoModalTarget({
         name: pkGuessFullName(p.school), raw: p.school, variants: pkNameVariants(p.school), address: p.address, lat: p.lat, lng: p.lng,
         onSave: (cand, lat, lng) => {
@@ -7510,13 +7534,14 @@ function speakSchoolQuantity(school, opts = {}) {
             item.lat = lat;
             item.lng = lng;
             item._geoTriedOnce = true;
-            if (cand && cand.address && (sameCard || !item.address)) item.address = cand.address;
+            if (cand && cand.address && (sameCard || pkIsRoughAddress(item.address))) item.address = cand.address;
             updatedCount++;
           });
           savePickups();
           if (typeof scheduleSync === 'function') scheduleSync(50);
           renderPickups();
           renderList();
+          if (typeof syncNativeAndDomOverlays === 'function') { try { syncNativeAndDomOverlays(); } catch (e) {} }
           showToast(updatedCount > 1
             ? `${p.school} 위치 저장 완료 (${updatedCount}건 함께 반영) · 네이버 내비와 GPS 알림에 연결되었습니다.`
             : `${p.school} 위치 저장 완료 · 네이버 내비와 GPS 알림에 연결되었습니다.`);
@@ -7588,6 +7613,9 @@ function speakSchoolQuantity(school, opts = {}) {
       const el = document.getElementById('pkEdLocInfo');
       if (!p) { el.textContent = '저장하면 위치를 자동으로 찾습니다.'; return; }
       const s = pkLinkedSchool(p); const c = pkCoords(p);
+      // 위치 찾기에서 저장된 최신 주소를 입력칸에도 동기화 (이후 [저장] 클릭 시 구 주소로 덮어써지는 버그 방지)
+      const addrInp = document.getElementById('pkEdAddress');
+      if (addrInp) addrInp.value = (s && s.address) || p.address || '';
       el.innerHTML = s ? `📦 납품 목록의 <strong>${escapeHtml(s.name)}</strong>과 연결됨 (같은 위치 사용)` : hasCoords(c) ? `📍 위치 확인됨 <span class="text-slate-500">${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}</span>` : '<span class="text-rose-300">⚠️ 위치 미등록 · [📍 위치 찾기]로 지정해 주세요</span>';
     }
     function pkCollectEdit(p) {
@@ -9437,8 +9465,8 @@ function speakSchoolQuantity(school, opts = {}) {
     }
 
     // 3) 서비스 워커 등록 & 앱/미니창 무중단 자동 업데이트 매니저
-    var NK_APP_VERSION = '2027-01-02.2';
-    var NK_EXPECTED_OVERLAY_VERSION = '2027-01-02.2';
+    var NK_APP_VERSION = '2027-01-02.3';
+    var NK_EXPECTED_OVERLAY_VERSION = '2027-01-02.3';
     window.NK_APP_VERSION = NK_APP_VERSION;
     var NK_MAIN_ASSETS = [
       'index.html',

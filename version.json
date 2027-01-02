@@ -1,7 +1,7 @@
 {
-  "appVersion": "2027-01-02.2",
-  "overlayVersion": "2027-01-02.2",
-  "swBuild": "integrated-20270102-kakaocsp",
-  "updatedAt": "2027-01-02T11:28:00Z",
-  "notes": "카카오 지도 SDK 4.6.8의 실제 스크립트 호스트(https://*.kakaocdn.net)를 CSP script-src·style-src에 허용해 연결 실패 수정"
+  "appVersion": "2027-01-02.3",
+  "overlayVersion": "2027-01-02.3",
+  "swBuild": "integrated-20270102-geoaddr",
+  "updatedAt": "2027-01-02T11:36:00Z",
+  "notes": "회수·추가 납품 수정 모달에서 위치 찾기 저장 후 주소 입력칸(#pkEdAddress) 미동기화로 구 주소가 덮어써지던 버그 수정, 연계 원(SCHOOLS) 주소·좌표 동기화 및 엉성한 행정구역 주소 자동 덮어쓰기 보강"
 }
