@@ -2,7 +2,7 @@
 // 앱 파일 캐시와 시스템 알림을 담당합니다.
 // 원 정보·수량을 Service Worker가 직접 저장했다고 간주하지 않습니다.
 
-const BUILD = 'integrated-20261231-geofix4';
+const BUILD = 'integrated-20270102-m3icons';
 
 const SCOPE = new URL(self.registration.scope);
 
@@ -17,6 +17,9 @@ const REQUIRED_FILES = [
   'index.html',
   'overlay.html',
   'manifest.webmanifest',
+  'm3-tokens.css',
+  'fonts/material-icons.css',
+  'fonts/MaterialIcons-Regular.woff2',
   'save-sync-status.js',
   'return-manual-status.js',
   'delivery-convenience.js',

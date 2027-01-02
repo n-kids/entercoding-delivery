@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>납품알리미 미니창</title>
+<link rel="stylesheet" href="fonts/material-icons.css">
+<link rel="stylesheet" href="m3-tokens.css">
 <!--
   WEB_OVERLAY_SHELL_V1
   Android 미니창(내비 위 플로팅 창)의 화면입니다.
@@ -147,6 +149,12 @@
      ========================================================= */
   #drivingPill { display: none; flex-direction: column; gap: 5px; touch-action: none; }
   #w.collapsed #drivingPill { display: flex; }
+  #drivingPill .material-icons { font-size: 18px; line-height: 1; }
+  #w button .material-icons { font-size: 16px; line-height: 1; margin-right: 2px; vertical-align: -3px; }
+  #w button .material-icons.only-ico { margin-right: 0; font-size: 20px; }
+  #w button .material-icons.md-18 { font-size: 18px; }
+  #w button .material-icons.md-20 { font-size: 20px; }
+  #w button .material-icons.md-24 { font-size: 24px; }
   #w.collapsed #header,
   #w.collapsed #menu,
   #w.collapsed #cfgMenu,
@@ -184,10 +192,12 @@
   #colSpeak {
     min-width: 44px; min-height: 44px; padding: 0 8px; font-size: 13px; border-radius: 8px;
     color: var(--ov-ink); background: var(--ov-btn-bg); border: 1px solid var(--ov-btn-bd);
+    display: inline-flex; align-items: center; justify-content: center;
   }
   #colExpand {
     min-height: 44px; padding: 0 11px; font-size: 12px; font-weight: 900; border-radius: 8px;
     color: #FFFFFF; background: #2563EB; border: 1px solid #60A5FA; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
   }
   #colUrgent {
     display: none; font-size: 11.5px; font-weight: 800; line-height: 1.25;
@@ -235,32 +245,33 @@
   .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   .menu-sec-label {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 11px; color: #94A3B8; margin: 7px 0 3px; font-weight: 800;
+    font-size: 12px; color: #94A3B8; margin: 8px 0 4px; font-weight: 800;
   }
   .menu-sec-label strong { color: #38BDF8; font-weight: 800; }
   .menu-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
-  .menu-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .menu-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
   #menu button, #cfgMenu button, #holdMenu button, #smsMenu button {
-    min-height: 34px; font-size: 11.5px; color: #fff; background: #334155;
-    border: 1px solid rgba(100, 116, 139, 0.45); border-radius: 8px; padding: 4px 6px;
+    min-height: 40px; font-size: 12px; color: #fff; background: #334155;
+    border: 1px solid rgba(100, 116, 139, 0.45); border-radius: 9px; padding: 5px 6px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
   }
   #menu button.on, #cfgMenu button.on { background: #2563EB; border-color: #93C5FD; color: #fff; }
 
-  #quickList { display: flex; flex-direction: column; gap: 3px; }
+  #quickList { display: flex; flex-direction: column; gap: 4px; }
   .quick-target-btn {
-    display: flex !important; align-items: center; justify-content: space-between; gap: 4px;
-    width: 100%; text-align: left; padding: 6px 8px !important; min-height: 34px !important; font-size: 11.5px !important;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    width: 100%; text-align: left; padding: 6px 8px; min-height: 40px; font-size: 12px;
   }
   .quick-target-btn .qt-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .quick-target-btn .qt-meta { flex: none; font-size: 11px; opacity: 0.9; white-space: nowrap; }
+  .quick-target-btn .qt-meta { flex: none; font-size: 11.5px; opacity: 0.9; white-space: nowrap; }
 
-  .slider-row { display: flex; align-items: center; gap: 5px; }
+  .slider-row { display: flex; align-items: center; gap: 6px; }
   .slider-row .adj-btn {
-    flex: none; width: 32px; min-height: 32px !important; font-size: 14px !important; line-height: 1;
-    border-radius: 8px; padding: 0 !important;
+    flex: none; width: 40px; min-height: 40px; font-size: 18px; line-height: 1;
+    border-radius: 9px; padding: 0;
   }
   .slider-row input[type=range] {
-    flex: 1; min-width: 0; height: 22px; accent-color: #38BDF8; cursor: pointer; margin: 0;
+    flex: 1; min-width: 0; height: 28px; accent-color: #38BDF8; cursor: pointer; margin: 0;
   }
   #holdDoneToggle.on { background: #B45309 !important; border-color: #FBBF24 !important; color: #FEF3C7 !important; }
   #unlockNearBtn, #autoNearToggle.on, #autoDriveToggle.on, #themeSyncToggle.on {
@@ -273,8 +284,8 @@
     background: #D1FAE5 !important; border-color: #059669 !important; color: #065F46 !important;
   }
   #close {
-    width: 100%; margin-top: 7px; min-height: 38px !important; font-size: 12px !important; font-weight: 900;
-    color: #FECACA !important; background: #991B1B !important; border: 1px solid #EF4444 !important;
+    width: 100%; margin-top: 8px; min-height: 44px; font-size: 12.5px; font-weight: 900;
+    color: #FECACA; background: #991B1B; border: 1px solid #EF4444;
   }
 
   /* =========================================================
@@ -335,23 +346,24 @@
   }
 
   #addrBar {
-    display: none; margin-bottom: 4px; padding: 5px 7px; border-radius: 9px; font-size: 11px; line-height: 1.35;
+    display: none; margin-bottom: 4px; padding: 6px 8px; border-radius: 9px; font-size: 12px; line-height: 1.35;
     color: var(--ov-ink); background: var(--ov-card-bg); border: 1px solid var(--ov-card-bd);
-    align-items: center; justify-content: space-between; gap: 5px;
+    align-items: center; justify-content: space-between; gap: 6px;
   }
   #addrBar.open { display: flex; }
   #addrText { flex: 1; min-width: 0; word-break: keep-all; }
   #copyAddrBtn {
-    flex: none; font-size: 11px; padding: 4px 9px; min-height: 30px; border-radius: 7px;
+    flex: none; font-size: 12px; padding: 4px 10px; min-height: 40px; border-radius: 8px;
     color: #EFF6FF; background: #2563EB; border: 1px solid #60A5FA;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
   }
 
   #memoBtn {
-    display: block; width: 100%; text-align: left; margin-bottom: 4px; padding: 5px 7px; border-radius: 9px;
-    font-size: 11.5px; line-height: 1.3; font-weight: 700;
+    display: block; width: 100%; text-align: left; margin-bottom: 4px; padding: 6px 8px; border-radius: 9px;
+    font-size: 12px; line-height: 1.35; font-weight: 700; min-height: 40px;
     color: #BAE6FD; background: var(--ov-card-bg); border: 1px solid var(--ov-card-bd);
   }
-  #memoBtn.empty-memo { opacity: 0.78; font-size: 11px; }
+  #memoBtn.empty-memo { opacity: 0.85; font-size: 12px; }
   #memoText {
     display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
   }
@@ -359,22 +371,24 @@
     display: block; -webkit-line-clamp: unset; overflow: visible; white-space: pre-wrap; word-break: break-word;
   }
   #memoBtn.hidden { display: none !important; }
-  #memoChips { display: none; flex-wrap: wrap; gap: 3px; margin-bottom: 4px; }
+  #memoChips { display: none; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
   #memoChips.open { display: flex; }
   .memo-chip {
-    font-size: 11px; font-weight: 800; padding: 4px 8px; min-height: 30px; border-radius: 7px;
+    font-size: 12px; font-weight: 800; padding: 5px 10px; min-height: 40px; border-radius: 8px;
     color: #BAE6FD; background: rgba(30, 58, 95, 0.82); border: 1px solid rgba(56, 189, 248, 0.45);
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
   }
   .memo-chip.edit-chip { color: #FDE68A; background: rgba(120, 53, 15, 0.82); border-color: rgba(245, 158, 11, 0.55); }
 
   /* =========================================================
      6. LARGE TOUCH-FRIENDLY CHECKLIST
      ========================================================= */
-  #progressRow { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 1px 4px; }
-  #progress { flex: 1; min-width: 0; font-size: 11.5px; font-weight: 800; color: var(--ov-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #progressRow { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 3px 1px 5px; }
+  #progress { flex: 1; min-width: 0; font-size: 12px; font-weight: 800; color: var(--ov-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #checkAllBtn {
-    flex: none; font-size: 11px; padding: 4px 9px; min-height: 30px; border-radius: 7px;
+    flex: none; font-size: 12px; padding: 4px 10px; min-height: 40px; border-radius: 8px;
     color: #A7F3D0; background: rgba(6, 78, 59, 0.88); border: 1px solid #10B981;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
   }
   #checkAllBtn.hidden { display: none; }
 
@@ -419,7 +433,7 @@
     color: #022C22; background: #10B981; border: 1px solid #6EE7B7;
   }
   #safetyNote {
-    margin-top: 4px; text-align: center; font-size: 11px; font-weight: 700; color: #94A3B8;
+    margin-top: 4px; text-align: center; font-size: 11.5px; font-weight: 700; color: #94A3B8;
   }
   #w.theme-light #safetyNote { color: #475569; }
 
@@ -437,13 +451,15 @@
   .tools-grid-primary button {
     min-height: 44px; font-size: 12.5px; font-weight: 900; border-radius: 10px;
     padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
   }
   .tools-grid-secondary {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
   }
   .tools-grid-secondary button {
-    min-height: 44px; font-size: 11px; font-weight: 800; border-radius: 9px;
+    min-height: 44px; font-size: 12px; font-weight: 800; border-radius: 9px;
     padding: 3px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
   }
   .tools-grid-secondary #app { grid-column: span 2; }
   #w.sz-sm .tools-grid-primary button { min-height: 44px; font-size: 11.5px; }
@@ -488,6 +504,7 @@
   #actions button {
     position: relative; overflow: hidden;
     min-height: 44px; font-size: 13px; font-weight: 900; border-radius: 11px; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
   }
   #actions button:disabled {
     opacity: 0.42;
@@ -526,20 +543,20 @@
     <div class="pill-bottom">
       <span id="colQty">수량 확인</span>
       <div class="pill-btns">
-        <button id="colSpeak" type="button" title="수량 음성 듣기" aria-label="음성 읽기">🔊</button>
-        <button id="colExpand" type="button" aria-label="펼치기">펼침 ▾</button>
+        <button id="colSpeak" type="button" title="수량 음성 듣기" aria-label="음성 읽기"><span class="material-icons only-ico" aria-hidden="true">volume_up</span></button>
+        <button id="colExpand" type="button" aria-label="펼치기">펼침 <span class="material-icons md-18" aria-hidden="true" style="margin-right:0">expand_more</span></button>
       </div>
     </div>
     <div id="colUrgent"></div>
   </div>
 
-  <!-- 2. 도착 카드 깔끔한 헤더 (오터치 유발 ✕ 버튼 제거 → ◐ 설정 안으로 이동) -->
+  <!-- 2. 도착 카드 깔끔한 헤더 (오터치 유발 ✕ 버튼 제거 → 설정 안으로 이동) -->
   <div class="row" id="header">
     <span id="gpsDot" class="gps-dot" title="GPS 상태"></span>
-    <button id="badge" type="button" aria-haspopup="true" aria-expanded="false" aria-label="업무 종류 및 다음 원 빠른 이동">🧭 내비고정 ▾</button>
+    <button id="badge" type="button" aria-haspopup="true" aria-expanded="false" aria-label="업무 종류 및 다음 원 빠른 이동">내비고정 ▾</button>
     <div id="dist">거리 계산중</div>
-    <button id="alphaBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="투명도 및 화면 설정" title="투명도·테마·안전 창닫기">◐</button>
-    <button id="collapse" type="button" aria-label="주행 캡슐로 접기" title="주행 캡슐로 접기">➖</button>
+    <button id="alphaBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="투명도 및 화면 설정" title="투명도·테마·안전 창닫기"><span class="material-icons only-ico" aria-hidden="true">tune</span></button>
+    <button id="collapse" type="button" aria-label="주행 캡슐로 접기" title="주행 캡슐로 접기"><span class="material-icons only-ico" aria-hidden="true">remove</span></button>
   </div>
 
   <!-- 업무 종류 & 정거장 빠른 이동 메뉴 -->
@@ -548,9 +565,9 @@
       <button type="button" data-kind="delivery">납품</button>
       <button type="button" data-kind="return">반품·회수</button>
       <button type="button" data-kind="extra">추가 납품</button>
-      <button type="button" data-kind="auto">📍 가까운 순</button>
+      <button type="button" data-kind="auto"><span class="material-icons" aria-hidden="true">near_me</span>가까운 순</button>
     </div>
-    <button type="button" id="unlockNearBtn" style="display:none;width:100%;margin-top:4px">📍 내 기준 가까운 원으로 전환</button>
+    <button type="button" id="unlockNearBtn" style="display:none;width:100%;margin-top:4px"><span class="material-icons" aria-hidden="true">my_location</span>내 기준 가까운 원으로 전환</button>
     <div class="menu-sec-label"><span>다음 방문처 바로가기 (가까운 순)</span><strong id="remCountLabel"></strong></div>
     <div id="quickList"></div>
   </div>
@@ -581,10 +598,10 @@
 
     <div class="menu-sec-label"><span>화면 테마 (메인 앱 자동 동기화)</span></div>
     <div class="menu-grid" style="margin-bottom:4px">
-      <button type="button" data-theme="dark">🌙 야간</button>
-      <button type="button" data-theme="light">☀️ 주간</button>
+      <button type="button" data-theme="dark"><span class="material-icons" aria-hidden="true">dark_mode</span>야간</button>
+      <button type="button" data-theme="light"><span class="material-icons" aria-hidden="true">light_mode</span>주간</button>
     </div>
-    <button type="button" id="themeSyncToggle" style="width:100%">🔄 메인 앱 테마 자동동기화: 켜짐</button>
+    <button type="button" id="themeSyncToggle" style="width:100%">메인 앱 테마 자동동기화: 켜짐</button>
 
     <div class="menu-sec-label"><span>창 크기</span></div>
     <div class="menu-row3">
@@ -602,19 +619,19 @@
 
     <div class="menu-sec-label"><span>주행 자동전환 · 안전 조작</span></div>
     <div class="menu-grid" style="margin-bottom:4px">
-      <button type="button" id="snapEdgeBtn">⇄ 좌우 이동</button>
-      <button type="button" id="calibBtn">📍 좌표 보정</button>
+      <button type="button" id="snapEdgeBtn"><span class="material-icons" aria-hidden="true">swap_horiz</span>좌우 이동</button>
+      <button type="button" id="calibBtn"><span class="material-icons" aria-hidden="true">add_location_alt</span>좌표 보정</button>
     </div>
-    <button type="button" id="autoDriveToggle" style="width:100%;margin-bottom:4px">🚗 주행캡슐↔도착 자동전환: 켜짐</button>
-    <button type="button" id="autoNearToggle" style="width:100%;margin-bottom:4px">📍 가까운 원 자동전환: 켜짐</button>
-    <button type="button" id="holdDoneToggle" style="width:100%">🔒 완료 길게누르기: 켜짐 (0.6초)</button>
+    <button type="button" id="autoDriveToggle" style="width:100%;margin-bottom:4px">주행캡슐↔도착 자동전환: 켜짐</button>
+    <button type="button" id="autoNearToggle" style="width:100%;margin-bottom:4px">가까운 원 자동전환: 켜짐</button>
+    <button type="button" id="holdDoneToggle" style="width:100%">완료 길게누르기: 켜짐 (0.6초)</button>
 
-    <button id="close" type="button" aria-label="미니창 닫기">✕ 미니창 안전 닫기</button>
-    <div style="margin-top:5px;text-align:right;font-size:11px;opacity:0.76">미니창 v<span id="ovVerLabel"></span></div>
+    <button id="close" type="button" aria-label="미니창 닫기"><span class="material-icons" aria-hidden="true">close</span>미니창 안전 닫기</button>
+    <div style="margin-top:5px;text-align:right;font-size:11.5px;opacity:0.78">미니창 v<span id="ovVerLabel"></span></div>
   </div>
 
-  <button id="undoBar" type="button" aria-label="방금 완료 되돌리기">↩ 되돌리기</button>
-  <button id="restoreHiddenBar" type="button" aria-label="오늘 숨긴 보류·재방문 복구">🔓 오늘 숨김 복구</button>
+  <button id="undoBar" type="button" aria-label="방금 완료 되돌리기"><span class="material-icons" aria-hidden="true">undo</span>되돌리기</button>
+  <button id="restoreHiddenBar" type="button" aria-label="오늘 숨긴 보류·재방문 복구"><span class="material-icons" aria-hidden="true">visibility</span>오늘 숨김 복구</button>
 
   <!-- 3. 0.5초 시인성 수량 히어로 블록 -->
   <div id="heroCard">
@@ -631,7 +648,7 @@
 
     <div id="addrBar">
       <span id="addrText"></span>
-      <button id="copyAddrBtn" type="button">📋 복사</button>
+      <button id="copyAddrBtn" type="button"><span class="material-icons" aria-hidden="true">content_copy</span>복사</button>
     </div>
 
     <button id="memoBtn" type="button" class="hidden" aria-expanded="false"><span id="memoText"></span></button>
@@ -641,41 +658,41 @@
       <button type="button" class="memo-chip" data-chip="2층 교무실 전달">+교무실</button>
       <button type="button" class="memo-chip" data-chip="경비실 맡김">+경비실</button>
       <button type="button" class="memo-chip" data-chip="원내 부재중">+부재중</button>
-      <button type="button" class="memo-chip edit-chip" data-chip="__EDIT__">✏️ 편집</button>
+      <button type="button" class="memo-chip edit-chip" data-chip="__EDIT__"><span class="material-icons" aria-hidden="true">edit</span>편집</button>
     </div>
 
     <div id="progressRow">
       <div id="progress">품목 터치 시 즉시 체크</div>
-      <button id="checkAllBtn" type="button" class="hidden">✓ 전체체크</button>
+      <button id="checkAllBtn" type="button" class="hidden"><span class="material-icons" aria-hidden="true">done_all</span>전체체크</button>
     </div>
     <div id="items"></div>
 
     <!-- 4. 접이식 보조 도구 서랍 (주행 빈도 높은 2x2 대형 + 하단 정차용 5열) -->
     <div id="toolsDrawer" role="group" aria-label="보조 도구">
       <div class="tools-grid-primary">
-        <button id="naviBtn" type="button" title="내비 길안내 출발">🟢 내비</button>
-        <button id="callBtn" type="button" title="원 전화 걸기">📞 전화</button>
-        <button id="speakBtn" type="button" title="수량 음성 다시 듣기">🔊 읽기</button>
-        <button id="holdBtn" type="button" title="보류·재방문 상태 표시">⏸ 보류</button>
+        <button id="naviBtn" type="button" title="내비 길안내 출발"><span class="material-icons" aria-hidden="true">navigation</span>내비</button>
+        <button id="callBtn" type="button" title="원 전화 걸기"><span class="material-icons" aria-hidden="true">call</span>전화</button>
+        <button id="speakBtn" type="button" title="수량 음성 다시 듣기"><span class="material-icons" aria-hidden="true">volume_up</span>읽기</button>
+        <button id="holdBtn" type="button" title="보류·재방문 상태 표시"><span class="material-icons" aria-hidden="true">pause_circle</span>보류</button>
       </div>
       <div class="tools-grid-secondary">
-        <button id="smsBtn" type="button" title="도착·완료 문자 보내기">📩 문자</button>
-        <button id="photoBtn" type="button" title="납품 증빙 사진 촬영">📷 사진</button>
-        <button id="next" type="button" title="다음 정거장으로 이동">다음 ▶</button>
-        <button id="addrBtn" type="button" aria-expanded="false" title="주소 보기 및 복사">📍 주소</button>
-        <button id="app" type="button" title="메인 앱 화면 열기">📱 메인 앱 열기</button>
+        <button id="smsBtn" type="button" title="도착·완료 문자 보내기"><span class="material-icons" aria-hidden="true">sms</span>문자</button>
+        <button id="photoBtn" type="button" title="납품 증빙 사진 촬영"><span class="material-icons" aria-hidden="true">photo_camera</span>사진</button>
+        <button id="next" type="button" title="다음 정거장으로 이동">다음<span class="material-icons" aria-hidden="true" style="margin:0 0 0 2px">skip_next</span></button>
+        <button id="addrBtn" type="button" aria-expanded="false" title="주소 보기 및 복사"><span class="material-icons" aria-hidden="true">location_on</span>주소</button>
+        <button id="app" type="button" title="메인 앱 화면 열기"><span class="material-icons" aria-hidden="true">smartphone</span>메인 앱 열기</button>
       </div>
 
       <div id="holdMenu" role="group" aria-label="빠른 상태 기록">
-        <button type="button" data-status="보류">⏸ 보류</button>
-        <button type="button" data-status="재방문">🔁 재방문</button>
-        <button type="button" data-status="연락필요">📞 연락</button>
+        <button type="button" data-status="보류"><span class="material-icons" aria-hidden="true">pause_circle</span>보류</button>
+        <button type="button" data-status="재방문"><span class="material-icons" aria-hidden="true">replay</span>재방문</button>
+        <button type="button" data-status="연락필요"><span class="material-icons" aria-hidden="true">call</span>연락</button>
       </div>
 
       <div id="smsMenu" role="group" aria-label="문자 템플릿">
-        <button type="button" data-sms="arriving">🚚 곧 도착</button>
-        <button type="button" data-sms="delivered">✅ 전달완료</button>
-        <button type="button" data-sms="absent">🚪 부재연락</button>
+        <button type="button" data-sms="arriving"><span class="material-icons" aria-hidden="true">local_shipping</span>곧 도착</button>
+        <button type="button" data-sms="delivered"><span class="material-icons" aria-hidden="true">check_circle</span>전달완료</button>
+        <button type="button" data-sms="absent"><span class="material-icons" aria-hidden="true">door_front</span>부재연락</button>
       </div>
 
       <button id="nextPreview" type="button" title="터치하면 다음 정거장으로 이동">
@@ -686,22 +703,33 @@
 
     <div id="holdHint">완료 오작동 방지: 버튼을 0.6초 길게 누르세요</div>
 
-    <!-- 5. 대형 핵심 2버튼 + 보조도구 토글(⋯) -->
+    <!-- 5. 대형 핵심 2버튼 + 보조도구 토글 -->
     <div id="actions">
-      <button id="done" type="button"><span class="hold-fill"></span>✓ 완료</button>
-      <button id="doneNext" type="button"><span class="hold-fill"></span>완료 ▶ 내비</button>
-      <button id="toolsToggle" type="button" aria-expanded="false" aria-label="보조 도구 열기" title="내비·전화·읽기·보류·문자·사진·주소·앱">⋯</button>
+      <button id="done" type="button"><span class="hold-fill"></span><span class="material-icons" aria-hidden="true">check_circle</span>완료</button>
+      <button id="doneNext" type="button"><span class="hold-fill"></span>완료 <span class="material-icons" aria-hidden="true" style="margin:0 1px">navigation</span>내비</button>
+      <button id="toolsToggle" type="button" aria-expanded="false" aria-label="보조 도구 열기" title="내비·전화·읽기·보류·문자·사진·주소·앱"><span class="material-icons only-ico" aria-hidden="true">more_horiz</span></button>
     </div>
-    <div id="safetyNote">🔒 완료 길게누르기: 켜짐 (0.6초)</div>
+    <div id="safetyNote">완료 길게누르기: 켜짐 (0.6초)</div>
   </div>
 </div>
 <script>
 (function () {
   'use strict';
-  var VERSION = '2026-12-31.4';
+  var VERSION = '2027-01-02.1';
   var H = window.OverlayHost || null;
   var $ = function (id) { return document.getElementById(id); };
   var w = $('w');
+
+  function setBtnIconLabel(btn, iconName, label, onlyIco) {
+    if (!btn) return;
+    btn.textContent = '';
+    var sp = document.createElement('span');
+    sp.className = 'material-icons' + (onlyIco ? ' only-ico' : '');
+    sp.setAttribute('aria-hidden', 'true');
+    sp.textContent = iconName;
+    btn.appendChild(sp);
+    if (!onlyIco && label) btn.appendChild(document.createTextNode(label));
+  }
 
   var PRESETS = {
     solid: { bg: 0.96, win: 1.00 },
@@ -710,9 +738,9 @@
     ghost: { bg: 0.55, win: 0.85 }
   };
   var NAVI_META = {
-    naver: { text: '🟢 내비', title: '네이버 내비 길안내 출발', cls: '' },
-    kakao: { text: '🟡 카카오', title: '카카오내비 길안내 출발', cls: 'navi-kakao' },
-    tmap:  { text: '🔵 티맵', title: '티맵 길안내 출발', cls: 'navi-tmap' }
+    naver: { icon: 'navigation', text: '내비', title: '네이버 내비 길안내 출발', cls: '' },
+    kakao: { icon: 'navigation', text: '카카오', title: '카카오내비 길안내 출발', cls: 'navi-kakao' },
+    tmap:  { icon: 'navigation', text: '티맵', title: '티맵 길안내 출발', cls: 'navi-tmap' }
   };
 
   function clampNum(v, lo, hi, fallback) {
@@ -885,8 +913,8 @@
   }
 
   function compactBadge(raw, arrived) {
-    if (arrived) return '📍 도착 ▾';
-    var t = String(raw || '').replace('▾', '').trim();
+    if (arrived) return '도착 ▾';
+    var t = String(raw || '').replace('▾', '').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '').trim();
     var paren = t.indexOf('(');
     if (paren > 0) t = t.slice(0, paren).trim();
     t = t.replace('최단거리 자동', '가까운순')
@@ -943,7 +971,7 @@
 
     // Driving Capsule content
     $('colName').textContent = name;
-    $('colDist').textContent = p.arrived ? ('📍 ' + distShort) : distShort;
+    $('colDist').textContent = p.arrived ? ('도착 · ' + distShort) : distShort;
     var heroQtyStr = String(p.totalQtyLabel || '').trim();
     $('colQty').textContent = heroQtyStr || (p.collapsedSummary || '수량 확인');
     var colUrg = $('colUrgent');
@@ -953,7 +981,7 @@
     if (colUrgText) colUrg.textContent = colUrgText;
 
     // Header & Pop menus
-    $('badge').textContent = compactBadge(p.modeBadge || '📍 가까운순', !!p.arrived);
+    $('badge').textContent = compactBadge(p.modeBadge || '가까운순', !!p.arrived);
     $('badge').style.background = p.arrived ? '#F59E0B' : (p.modeColor || '#059669');
     $('badge').setAttribute('aria-expanded', String(state.menuOpen));
     $('alphaBtn').setAttribute('aria-expanded', String(state.cfgOpen));
@@ -964,7 +992,7 @@
     $('cfgMenu').classList.toggle('open', state.cfgOpen && !state.collapsed);
     $('toolsDrawer').classList.toggle('open', state.toolsOpen && !state.collapsed);
     $('toolsToggle').classList.toggle('is-open', state.toolsOpen);
-    $('toolsToggle').textContent = state.toolsOpen ? '▲' : '⋯';
+    setBtnIconLabel($('toolsToggle'), state.toolsOpen ? 'expand_less' : 'more_horiz', '', true);
     $('toolsToggle').setAttribute('aria-expanded', String(state.toolsOpen));
     $('holdMenu').classList.toggle('open', state.holdOpen && state.toolsOpen && !state.collapsed);
     $('smsMenu').classList.toggle('open', state.smsOpen && state.toolsOpen && !state.collapsed);
@@ -990,31 +1018,31 @@
     var tsBtn = $('themeSyncToggle');
     if (tsBtn) {
       tsBtn.classList.toggle('on', state.themeSync);
-      tsBtn.textContent = state.themeSync ? '🔄 메인 앱 테마 자동동기화: 켜짐' : '🔄 메인 앱 테마 자동동기화: 수동';
+      setBtnIconLabel(tsBtn, 'sync', state.themeSync ? '메인 앱 테마 자동동기화: 켜짐' : '메인 앱 테마 자동동기화: 수동');
     }
     var adBtn = $('autoDriveToggle');
     if (adBtn) {
       var radTxt = p.radiusMeters ? (' (' + p.radiusMeters + 'm)') : '';
       adBtn.classList.toggle('on', state.autoDrive);
-      adBtn.textContent = state.autoDrive
-        ? ('🚗 주행캡슐↔도착 자동전환: 켜짐' + radTxt)
-        : '🚗 주행캡슐↔도착 자동전환: 꺼짐';
+      setBtnIconLabel(adBtn, 'directions_car', state.autoDrive
+        ? ('주행캡슐↔도착 자동전환: 켜짐' + radTxt)
+        : '주행캡슐↔도착 자동전환: 꺼짐');
     }
     var anBtn = $('autoNearToggle');
     if (anBtn) {
       var autoOn = p.autoNearest !== false;
       anBtn.classList.toggle('on', autoOn);
-      anBtn.textContent = autoOn ? '📍 가까운 원 자동전환: 켜짐' : '🔒 고정 유지 (자동전환 꺼짐)';
+      setBtnIconLabel(anBtn, autoOn ? 'my_location' : 'lock', autoOn ? '가까운 원 자동전환: 켜짐' : '고정 유지 (자동전환 꺼짐)');
     }
     var unBtn = $('unlockNearBtn');
     if (unBtn) unBtn.style.display = p.isLocked ? 'block' : 'none';
 
     var hdBtn = $('holdDoneToggle');
     hdBtn.classList.toggle('on', state.holdDone);
-    hdBtn.textContent = state.holdDone ? '🔒 완료 길게누르기: 켜짐 (0.6초)' : '🔒 완료 길게누르기: 꺼짐';
+    setBtnIconLabel(hdBtn, state.holdDone ? 'lock' : 'lock_open', state.holdDone ? '완료 길게누르기: 켜짐 (0.6초)' : '완료 길게누르기: 꺼짐');
     var snEl = $('safetyNote');
     if (snEl) {
-      snEl.textContent = state.holdDone ? '🔒 완료 길게누르기: 켜짐 (0.6초)' : '⚠️ 완료 즉시 실행 중 (◐ 설정에서 안전잠금 권장)';
+      snEl.textContent = state.holdDone ? '완료 길게누르기: 켜짐 (0.6초)' : '주의: 완료 즉시 실행 중 (설정에서 안전잠금 권장)';
     }
 
     // Quick target switcher list inside #menu
@@ -1050,12 +1078,12 @@
     // Undo bar
     var undoText = String(p.undoLabel || '').trim();
     $('undoBar').classList.toggle('open', !!undoText && !state.collapsed);
-    if (undoText) $('undoBar').textContent = '↩ ' + undoText + ' 완료 취소';
+    if (undoText) setBtnIconLabel($('undoBar'), 'undo', undoText + ' 완료 취소');
     var hidCnt = Number(p.hiddenTodayCount || 0);
     var rhEl = $('restoreHiddenBar');
     if (rhEl) {
       rhEl.classList.toggle('open', hidCnt > 0 && !state.collapsed);
-      if (hidCnt > 0) rhEl.textContent = '🔓 오늘 숨김 ' + hidCnt + '건 · 최근 1건 복구';
+      if (hidCnt > 0) setBtnIconLabel(rhEl, 'visibility', '오늘 숨김 ' + hidCnt + '건 · 최근 1건 복구');
     }
 
     // Expanded Header distance
@@ -1111,7 +1139,7 @@
       memoBtn.classList.toggle('empty-memo', !memoStr);
       memoBtn.classList.toggle('expanded', state.memoExpanded);
       memoBtn.setAttribute('aria-expanded', String(state.memoExpanded));
-      $('memoText').textContent = memoStr ? ('📝 ' + memoStr) : '📝 + 현장 메모 추가';
+      $('memoText').textContent = memoStr ? ('메모: ' + memoStr) : '+ 현장 메모 추가';
       $('memoChips').classList.toggle('open', state.memoExpanded && !state.collapsed);
     } else {
       memoBtn.classList.add('hidden');
@@ -1121,17 +1149,17 @@
     // Secondary tools state
     var hasPhone = !!String(p.phone || '').replace(/[^0-9+*#]/g, '');
     $('callBtn').disabled = !hasPhone;
-    $('callBtn').textContent = hasPhone ? '📞 전화' : '📞 없음';
+    setBtnIconLabel($('callBtn'), 'call', hasPhone ? '전화' : '없음');
     $('smsBtn').disabled = !hasPhone;
-    $('smsBtn').textContent = hasPhone ? '📩 문자' : '📩 없음';
+    setBtnIconLabel($('smsBtn'), 'sms', hasPhone ? '문자' : '없음');
 
     var pCnt = Number(p.photoCount || 0);
     var canPhoto = !!(p.schoolId || p.targetKind === 'delivery');
     $('photoBtn').disabled = !hasTarget || !canPhoto;
-    $('photoBtn').textContent = pCnt > 0 ? ('📷 사진(' + pCnt + ')') : '📷 사진';
+    setBtnIconLabel($('photoBtn'), 'photo_camera', pCnt > 0 ? ('사진(' + pCnt + ')') : '사진');
 
     var nm = NAVI_META[state.naviApp] || NAVI_META.naver;
-    $('naviBtn').textContent = nm.text;
+    setBtnIconLabel($('naviBtn'), nm.icon || 'navigation', nm.text);
     $('naviBtn').title = nm.title;
     $('naviBtn').className = nm.cls;
 
@@ -1160,7 +1188,7 @@
         var gb = document.createElement('button');
         gb.type = 'button';
         gb.className = 'empty-guide-btn';
-        gb.textContent = '📱 메인 앱에서 원 선택';
+        setBtnIconLabel(gb, 'smartphone', '메인 앱에서 원 선택');
         gb.addEventListener('click', function () {
           if (H && H.openApp) H.openApp(); else log('openApp');
         });

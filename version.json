@@ -1,7 +1,7 @@
 {
-  "appVersion": "2026-12-31.4",
-  "overlayVersion": "2026-12-31.4",
-  "swBuild": "integrated-20261231-geofix4",
-  "updatedAt": "2026-12-31T01:15:00Z",
-  "notes": "위치 찾기 지도 이중 초기화 레이스 제거, 같은 원 카드 일괄 위치 저장, 웍스 API 403 토큰 재발급 재시도 및 레거시 setting 업서트 제거"
+  "appVersion": "2027-01-02.1",
+  "overlayVersion": "2027-01-02.1",
+  "swBuild": "integrated-20270102-m3icons",
+  "updatedAt": "2027-01-02T07:15:00Z",
+  "notes": "Material Design 3 시맨틱 색상 토큰(m3-tokens.css) 통합, !important 대폭 감축, Google Material Icons 자체 호스팅 및 SW 오프라인 필수 캐시 연동, 하단 내비 Pill 인디케이터·접근성 강화, overlay.html 터치 영역(40~44px)·가독성(12px+) 보강 및 Android 24dp VectorDrawable 리소스 자산 추가"
 }

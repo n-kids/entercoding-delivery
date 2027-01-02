@@ -1,0 +1,289 @@
+/* Material Design 3 시맨틱 디자인 토큰 (납품알리미 단일 기준)
+ * - 기본: 야간 운전용 다크 테마
+ * - body.nk-theme-sunlight / #w.theme-light: 주간 햇빛 고대비(라이트) 테마
+ * - 참조: https://m3.material.io/develop
+ */
+
+:root,
+body.nk-redesign {
+  /* M3 Surface & Background */
+  --md-sys-color-background: #0b1120;
+  --md-sys-color-surface: #0f172a;
+  --md-sys-color-surface-dim: #080f1d;
+  --md-sys-color-surface-container-lowest: #070d1a;
+  --md-sys-color-surface-container-low: #0f1b2e;
+  --md-sys-color-surface-container: #111e31;
+  --md-sys-color-surface-container-high: #17263d;
+  --md-sys-color-surface-container-highest: #1e293b;
+  --md-sys-color-header-scrim: rgba(15, 23, 42, 0.94);
+  --md-sys-color-nav-scrim: rgba(11, 19, 34, 0.97);
+  --md-sys-color-backdrop: rgba(2, 6, 23, 0.72);
+
+  /* M3 On-Surface & Outlines */
+  --md-sys-color-on-surface: #f1f5f9;
+  --md-sys-color-on-surface-strong: #ffffff;
+  --md-sys-color-on-surface-variant: #94a3b8;
+  --md-sys-color-on-surface-subtle: #cbd5e1;
+  --md-sys-color-outline: #475569;
+  --md-sys-color-outline-variant: #2c3b50;
+
+  /* M3 Primary / Secondary / Tertiary */
+  --md-sys-color-primary: #60a5fa;
+  --md-sys-color-on-primary: #0f172a;
+  --md-sys-color-primary-container: #2563eb;
+  --md-sys-color-on-primary-container: #ffffff;
+
+  --md-sys-color-secondary-container: rgba(59, 130, 246, 0.24);
+  --md-sys-color-on-secondary-container: #93c5fd;
+
+  --md-sys-color-tertiary: #f59e0b;
+  --md-sys-color-on-tertiary: #020617;
+  --md-sys-color-tertiary-container: #1e2d45;
+  --md-sys-color-on-tertiary-container: #fcd34d;
+  --md-sys-color-tertiary-outline: #354b6d;
+
+  /* M3 Semantic Status */
+  --md-sys-color-success: #10b981;
+  --md-sys-color-on-success: #022c22;
+  --md-sys-color-success-container: #122729;
+  --md-sys-color-success-outline: #315b50;
+  --md-sys-color-on-success-container: #9be1bd;
+
+  --md-sys-color-warning: #f59e0b;
+  --md-sys-color-warning-container: rgba(245, 158, 11, 0.16);
+  --md-sys-color-on-warning-container: #fde68a;
+
+  --md-sys-color-error: #f43f5e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: rgba(244, 63, 94, 0.18);
+  --md-sys-color-on-error-container: #fda4af;
+
+  /* Brand & Domain Accents */
+  --nk-brand-naver: #03c75a;
+  --nk-brand-naver-ink: #022c22;
+  --nk-hero-bg: linear-gradient(135deg, rgba(6, 78, 59, 0.88) 0%, rgba(15, 23, 42, 0.96) 100%);
+  --nk-hero-border: rgba(16, 185, 129, 0.6);
+  --nk-hero-track: rgba(2, 6, 23, 0.45);
+  --nk-hero-done-bg: rgba(16, 185, 129, 0.2);
+  --nk-hero-done-border: rgba(52, 211, 153, 0.55);
+  --nk-hero-done-ink: #a7f3d0;
+  --nk-hero-chip-bg: rgba(15, 23, 42, 0.6);
+  --nk-hero-chip-border: rgba(148, 163, 184, 0.3);
+  --nk-hero-chip-ink: #cbd5e1;
+  --nk-hero-go-bg: rgba(16, 185, 129, 0.16);
+  --nk-hero-go-border: rgba(52, 211, 153, 0.45);
+  --nk-hero-go-ink: #a7f3d0;
+  --nk-hero-voice-bg: rgba(15, 23, 42, 0.65);
+  --nk-hero-voice-border: rgba(148, 163, 184, 0.35);
+  --nk-hero-voice-ink: #e2e8f0;
+  --nk-hero-voice-on-bg: #dc2626;
+  --nk-hero-voice-on-border: #b91c1c;
+  --nk-hero-voice-on-ink: #ffffff;
+  --nk-hero-unlock-bg: rgba(244, 63, 94, 0.18);
+  --nk-hero-unlock-border: rgba(251, 113, 133, 0.5);
+  --nk-hero-unlock-ink: #fecdd3;
+  --nk-hero-restore-bg: rgba(245, 158, 11, 0.2);
+  --nk-hero-restore-border: rgba(245, 158, 11, 0.55);
+  --nk-hero-restore-ink: #fde68a;
+
+  /* Form / Input / Modal Tokens */
+  --nk-input-bg: #0b1526;
+  --nk-input-bg-hover: #0f1d34;
+  --nk-input-bg-focus: #091324;
+  --nk-input-border: #334a6b;
+  --nk-input-border-hover: #4e6d99;
+  --nk-input-focus: #f59e0b;
+  --nk-input-ring: rgba(245, 158, 11, 0.26);
+  --nk-input-text: #f8fafc;
+  --nk-input-placeholder: #7f97b8;
+  --nk-modal-bg: #101c30;
+  --nk-modal-card: #16253d;
+  --nk-modal-border: #314766;
+  --nk-modal-text: #f1f5f9;
+  --nk-modal-muted: #94a3b8;
+  --nk-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  /* Card Sub-component Badges */
+  --nk-memo-bg: #13233b;
+  --nk-memo-border: #2c4668;
+  --nk-memo-ink: #b9d8ff;
+  --nk-badge-driver-bg: #26364c;
+  --nk-badge-driver-border: #3b4f6e;
+  --nk-badge-driver-ink: #d3dded;
+  --nk-badge-course-bg: rgba(59, 130, 246, 0.16);
+  --nk-badge-course-border: rgba(96, 165, 250, 0.45);
+  --nk-badge-course-ink: #93c5fd;
+  --nk-badge-course-on-bg: rgba(234, 179, 8, 0.22);
+  --nk-badge-course-on-border: rgba(250, 204, 21, 0.55);
+  --nk-badge-course-on-ink: #fef08a;
+  --nk-badge-sms-bg: rgba(16, 185, 129, 0.18);
+  --nk-badge-sms-border: rgba(52, 211, 153, 0.45);
+  --nk-badge-sms-ink: #a7f3d0;
+  --nk-badge-photo-bg: rgba(99, 102, 241, 0.18);
+  --nk-badge-photo-border: rgba(129, 140, 248, 0.45);
+  --nk-badge-photo-ink: #c7d2fe;
+  --nk-badge-am-bg: rgba(245, 158, 11, 0.18);
+  --nk-badge-am-border: rgba(251, 191, 36, 0.45);
+  --nk-badge-am-ink: #fde68a;
+  --nk-toast-bg: rgba(15, 23, 42, 0.96);
+  --nk-toast-ink: #f8fafc;
+  --nk-toast-border: rgba(245, 158, 11, 0.55);
+  --nk-revisit-bg: #422331;
+  --nk-revisit-ink: #f7b4c4;
+  --nk-revisit-border: #7c3852;
+  --nk-revisit-chip-bg: rgba(244, 63, 94, 0.2);
+  --nk-revisit-chip-ink: #fda4af;
+  --nk-revisit-chip-border: rgba(244, 63, 94, 0.45);
+  --nk-cleanup-bg: #0f2922;
+  --nk-cleanup-border: #10b981;
+  --nk-cleanup-ink: #ecfdf5;
+  --nk-cleanup-sub: #a7f3d0;
+
+  /* M3 Elevation & Shape & Touch Target */
+  --md-sys-elevation-1: 0 3px 12px rgba(2, 6, 23, 0.35);
+  --md-sys-elevation-2: 0 10px 26px -10px rgba(2, 6, 23, 0.65);
+  --md-sys-elevation-3: 0 20px 50px rgba(2, 6, 23, 0.55);
+  --md-sys-shape-corner-sm: 8px;
+  --md-sys-shape-corner-md: 12px;
+  --md-sys-shape-corner-lg: 18px;
+  --md-sys-shape-corner-xl: 24px;
+  --md-sys-shape-corner-full: 9999px;
+  --md-sys-state-min-touch: 48px;
+  --md-sys-state-min-touch-compact: 40px;
+
+  color-scheme: dark;
+}
+
+/* =========================================================================
+ * M3 Light / Sunlight High-Contrast Theme
+ * 색상 역할 변수만 재정의하여 대규모 !important 오버라이드 없이 테마 전환
+ * ========================================================================= */
+body.nk-redesign.nk-theme-sunlight,
+#w.theme-light {
+  --md-sys-color-background: #eef2f7;
+  --md-sys-color-surface: #ffffff;
+  --md-sys-color-surface-dim: #e2e8f0;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f8fafc;
+  --md-sys-color-surface-container: #ffffff;
+  --md-sys-color-surface-container-high: #f1f5f9;
+  --md-sys-color-surface-container-highest: #e2e8f0;
+  --md-sys-color-header-scrim: rgba(255, 255, 255, 0.96);
+  --md-sys-color-nav-scrim: rgba(255, 255, 255, 0.98);
+  --md-sys-color-backdrop: rgba(15, 23, 42, 0.48);
+
+  --md-sys-color-on-surface: #0f172a;
+  --md-sys-color-on-surface-strong: #0f172a;
+  --md-sys-color-on-surface-variant: #475569;
+  --md-sys-color-on-surface-subtle: #1e293b;
+  --md-sys-color-outline: #94a3b8;
+  --md-sys-color-outline-variant: #cbd5e1;
+
+  --md-sys-color-primary: #1d4ed8;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #2563eb;
+  --md-sys-color-on-primary-container: #ffffff;
+
+  --md-sys-color-secondary-container: #dbeafe;
+  --md-sys-color-on-secondary-container: #1d4ed8;
+
+  --md-sys-color-tertiary: #d97706;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #fef3c7;
+  --md-sys-color-on-tertiary-container: #92400e;
+  --md-sys-color-tertiary-outline: #f59e0b;
+
+  --md-sys-color-success: #059669;
+  --md-sys-color-on-success: #ffffff;
+  --md-sys-color-success-container: #f0fdf4;
+  --md-sys-color-success-outline: #86efac;
+  --md-sys-color-on-success-container: #166534;
+
+  --md-sys-color-warning: #d97706;
+  --md-sys-color-warning-container: #fef3c7;
+  --md-sys-color-on-warning-container: #92400e;
+
+  --md-sys-color-error: #be123c;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #fff1f2;
+  --md-sys-color-on-error-container: #be123c;
+
+  --nk-hero-bg: linear-gradient(135deg, #ecfdf5 0%, #dbeafe 100%);
+  --nk-hero-border: #059669;
+  --nk-hero-track: rgba(15, 23, 42, 0.14);
+  --nk-hero-done-bg: #059669;
+  --nk-hero-done-border: #047857;
+  --nk-hero-done-ink: #ffffff;
+  --nk-hero-chip-bg: #ffffff;
+  --nk-hero-chip-border: #cbd5e1;
+  --nk-hero-chip-ink: #1e293b;
+  --nk-hero-go-bg: #d1fae5;
+  --nk-hero-go-border: #059669;
+  --nk-hero-go-ink: #065f46;
+  --nk-hero-voice-bg: #ffffff;
+  --nk-hero-voice-border: #cbd5e1;
+  --nk-hero-voice-ink: #0f172a;
+  --nk-hero-unlock-bg: #fff1f2;
+  --nk-hero-unlock-border: #fb7185;
+  --nk-hero-unlock-ink: #be123c;
+  --nk-hero-restore-bg: #fef3c7;
+  --nk-hero-restore-border: #f59e0b;
+  --nk-hero-restore-ink: #92400e;
+
+  --nk-input-bg: #ffffff;
+  --nk-input-bg-hover: #f8fafc;
+  --nk-input-bg-focus: #ffffff;
+  --nk-input-border: #94a3b8;
+  --nk-input-border-hover: #64748b;
+  --nk-input-focus: #2563eb;
+  --nk-input-ring: rgba(37, 99, 235, 0.2);
+  --nk-input-text: #0f172a;
+  --nk-input-placeholder: #64748b;
+  --nk-modal-bg: #ffffff;
+  --nk-modal-card: #f8fafc;
+  --nk-modal-border: #cbd5e1;
+  --nk-modal-text: #0f172a;
+  --nk-modal-muted: #475569;
+  --nk-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  --nk-memo-bg: #eff6ff;
+  --nk-memo-border: #93c5fd;
+  --nk-memo-ink: #1e40af;
+  --nk-badge-driver-bg: #e2e8f0;
+  --nk-badge-driver-border: #cbd5e1;
+  --nk-badge-driver-ink: #1e293b;
+  --nk-badge-course-bg: #eff6ff;
+  --nk-badge-course-border: #93c5fd;
+  --nk-badge-course-ink: #1d4ed8;
+  --nk-badge-course-on-bg: #fef08a;
+  --nk-badge-course-on-border: #eab308;
+  --nk-badge-course-on-ink: #713f12;
+  --nk-badge-sms-bg: #dcfce7;
+  --nk-badge-sms-border: #86efac;
+  --nk-badge-sms-ink: #166534;
+  --nk-badge-photo-bg: #e0e7ff;
+  --nk-badge-photo-border: #818cf8;
+  --nk-badge-photo-ink: #3730a3;
+  --nk-badge-am-bg: #fef3c7;
+  --nk-badge-am-border: #f59e0b;
+  --nk-badge-am-ink: #92400e;
+  --nk-toast-bg: rgba(255, 255, 255, 0.98);
+  --nk-toast-ink: #0f172a;
+  --nk-toast-border: #d97706;
+  --nk-revisit-bg: #fff1f2;
+  --nk-revisit-ink: #881337;
+  --nk-revisit-border: #fb7185;
+  --nk-revisit-chip-bg: #ffe4e6;
+  --nk-revisit-chip-ink: #9f1239;
+  --nk-revisit-chip-border: #fda4af;
+  --nk-cleanup-bg: #ecfdf5;
+  --nk-cleanup-border: #10b981;
+  --nk-cleanup-ink: #064e3b;
+  --nk-cleanup-sub: #047857;
+
+  --md-sys-elevation-1: 0 3px 12px rgba(15, 23, 42, 0.08);
+  --md-sys-elevation-2: 0 8px 22px -10px rgba(15, 23, 42, 0.18);
+  --md-sys-elevation-3: 0 20px 50px rgba(15, 23, 42, 0.22);
+
+  color-scheme: light;
+}

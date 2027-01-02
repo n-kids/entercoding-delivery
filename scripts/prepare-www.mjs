@@ -9,7 +9,10 @@ const WWW_DIR = path.join(ROOT, 'www');
 const required = [
   'index.html',
   'sw.js',
-  'manifest.webmanifest'
+  'manifest.webmanifest',
+  'm3-tokens.css',
+  'fonts/material-icons.css',
+  'fonts/MaterialIcons-Regular.woff2'
 ];
 
 const optional = [

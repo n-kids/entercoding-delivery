@@ -1,0 +1,54 @@
+/* Google Material Icons (Self-hosted, Apache License 2.0)
+ * 오프라인/지하 주차장 환경에서도 합자(ligature) 텍스트 노출 없이 벡터 아이콘을 안정적으로 렌더링합니다.
+ * 참조: https://developers.google.com/fonts/docs/material_icons?hl=ko
+ */
+@font-face {
+  font-family: 'Material Icons';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: local('Material Icons'),
+       local('MaterialIcons-Regular'),
+       url('./MaterialIcons-Regular.woff2') format('woff2');
+}
+
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px; /* M3 기본 권장 크기 */
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  flex-shrink: 0;
+  vertical-align: middle;
+
+  /* 모든 브라우저 지원 */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'liga';
+}
+
+/* 공식 권장 크기 규칙 (18 / 24 / 36 / 48px) */
+.material-icons.md-18 { font-size: 18px; }
+.material-icons.md-24 { font-size: 24px; }
+.material-icons.md-36 { font-size: 36px; }
+.material-icons.md-48 { font-size: 48px; }
+
+/* 밝은 배경용 어두운 아이콘 */
+.material-icons.md-dark { color: rgba(0, 0, 0, 0.54); }
+.material-icons.md-dark.md-inactive { color: rgba(0, 0, 0, 0.26); }
+
+/* 어두운 배경용 밝은 아이콘 */
+.material-icons.md-light { color: rgba(255, 255, 255, 1); }
+.material-icons.md-light.md-inactive { color: rgba(255, 255, 255, 0.3); }
+
+/* RTL(오른쪽→왼쪽) 방향성 아이콘 반전 대비 */
+html[dir="rtl"] .material-icons.rtl-mirror {
+  transform: scaleX(-1);
+}

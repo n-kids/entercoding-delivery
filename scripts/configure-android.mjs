@@ -1854,3 +1854,22 @@ public class DeliveryAppBridge {
     console.log('WebOverlayController: 미니창 화면을 overlay.html(웹)에서 불러오도록 연결 완료');
   }
 }
+
+// === Material Icons 24dp VectorDrawable 리소스 복사 (M3_VECTOR_DRAWABLES_V1) ===
+// android-overlay/drawable/*.xml -> android/app/src/main/res/drawable/
+{
+  const srcDrawableDir = path.join(ROOT, 'android-overlay/drawable');
+  const dstDrawableDir = path.join(ROOT, 'android/app/src/main/res/drawable');
+  if (fs.existsSync(srcDrawableDir) && fs.existsSync(path.join(ROOT, 'android/app/src/main/res'))) {
+    fs.mkdirSync(dstDrawableDir, { recursive: true });
+    let copied = 0;
+    for (const file of fs.readdirSync(srcDrawableDir)) {
+      if (!file.endsWith('.xml')) continue;
+      fs.copyFileSync(path.join(srcDrawableDir, file), path.join(dstDrawableDir, file));
+      copied += 1;
+    }
+    if (copied > 0) {
+      console.log(`Material Icons VectorDrawable(24dp) ${copied}개 복사 완료 -> res/drawable/`);
+    }
+  }
+}
